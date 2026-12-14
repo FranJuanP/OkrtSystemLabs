@@ -62,6 +62,17 @@ jobs:
         continue-on-error: true
         run: node tools/fetch-events.mjs
 
+      - name: Descargar las capas de ciberamenazas (IODA y RansomLook)
+        # Escribe data/ioda.json (cada despliegue, es decir, cada 15 min) y
+        # data/ransomware.json (como mucho una vez por hora), que el globo
+        # lee de su propio origen. Sin claves: las dos API son públicas.
+        # Si una fuente falla se vuelve a publicar la copia que ya estaba en
+        # la web; si tampoco la hay, el globo dice «SIN DATOS». Como los
+        # eventos, un fallo aquí no detiene el despliegue.
+        continue-on-error: true
+        timeout-minutes: 15
+        run: node tools/fetch-ciber.mjs
+
       - name: Construir
         run: npm run build
 

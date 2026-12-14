@@ -3,21 +3,26 @@
  * poder probarlas en las unitarias. Ver src/globe/eventos-capa.js.
  */
 
-/** Color y nombre por tipo de evento. */
-export const TIPOS = {
-  sismo:      { color: '#FF3DCB', nombre: 'SISMO' },
-  volcan:     { color: '#FF4A1C', nombre: 'VOLCÁN' },
-  incendio:   { color: '#FF9A1F', nombre: 'INCENDIO' },
-  tormenta:   { color: '#3DA9FF', nombre: 'TORMENTA' },
-  inundacion: { color: '#2EE6FF', nombre: 'INUNDACIÓN' },
-  sequia:     { color: '#E6C35C', nombre: 'SEQUÍA' },
-  salud:      { color: '#B8FF3D', nombre: 'SALUD' },
-  conflicto:  { color: '#E0245E', nombre: 'CONFLICTO' },
-  otro:       { color: '#C9D3E0', nombre: 'EVENTO' },
-};
+import { CATEGORIAS, CATEGORIA_DE_TIPO, GRAVEDAD } from './categorias.js';
 
-/** Tamaño del rombo por severidad. */
-export const ESCALA = { LOW: 0.75, MEDIUM: 1, HIGH: 1.35, CRITICAL: 1.8 };
+/**
+ * Color, forma y nombre por tipo de evento. El color y la forma salen de la
+ * categoría visual (categorias.js): igual en el marcador, el halo y el
+ * distintivo de la ficha y la leyenda.
+ */
+const NOMBRES = {
+  sismo: 'SISMO', volcan: 'VOLCÁN', incendio: 'INCENDIO', tormenta: 'TORMENTA',
+  inundacion: 'INUNDACIÓN', sequia: 'SEQUÍA', salud: 'SALUD', conflicto: 'CONFLICTO',
+  seguridad: 'SEGURIDAD', otro: 'EVENTO',
+};
+export const TIPOS = Object.fromEntries(Object.entries(NOMBRES).map(([k, nombre]) => {
+  const categoria = CATEGORIA_DE_TIPO[k] || 'otro';
+  const c = CATEGORIAS[categoria];
+  return [k, { nombre, categoria, color: c.color, forma: c.forma }];
+}));
+
+/** Tamaño del marcador por severidad. */
+export const ESCALA = Object.fromEntries(Object.entries(GRAVEDAD).map(([k, v]) => [k, v.escala]));
 export const SEV_ES = { CRITICAL: 'CRÍTICO', HIGH: 'ALTO', MEDIUM: 'MEDIO', LOW: 'BAJO' };
 
 /** El tipo de un evento normalizado. */

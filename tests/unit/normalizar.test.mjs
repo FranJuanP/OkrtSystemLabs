@@ -65,14 +65,14 @@ describe('USGS', () => {
     expect(con(4.7, 'green').severity).toBe('LOW');
     expect(con(5.2, null, 1).severity).toBe('HIGH');        // aviso de tsunami
     expect(con(5.6, 'red').impacts.PAGER).toBe('ROJA');
-    expect(con(5.6, null).impacts.PAGER).toBe('—');
+    expect(con(5.6, null).impacts.PAGER).toBe('Sin dato');
   });
 
   it('pone la magnitud en el título con un decimal', () => {
     const ev = normalizarUSGS({
       features: [{ id: 'x', properties: { mag: 6, place: 'Chile', time: AHORA }, geometry: { coordinates: [0, 0, 5] } }],
     }, AHORA)[0];
-    expect(ev.title).toBe('M6.0 — Chile');
+    expect(ev.title).toBe('M6.0 · Chile');
   });
 
   it('marca como nuevo solo lo de la última hora', () => {
@@ -93,7 +93,7 @@ describe('USGS', () => {
     expect(normalizarUSGS({ features: [] }, AHORA)).toEqual([]);
     const sinNada = normalizarUSGS({ features: [{ id: 'z', properties: {}, geometry: {} }] }, AHORA);
     expect(sinNada).toHaveLength(1);
-    expect(sinNada[0].title).toContain('Desconocido');
+    expect(sinNada[0].title).toContain('Lugar sin dato');
   });
 
   it('no devuelve más de 30 eventos', () => {

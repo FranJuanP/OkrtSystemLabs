@@ -7,10 +7,12 @@
  * EVENTOS (NASA EONET), que no trae perímetros. Se comprobó que no hay
  * solape: EONET publica sobre todo quemas prescritas y WFIGS incendios.
  *
- * Cada incendio es un cono de tres caras («▲») en el centro de su
- * perímetro, con tamaño por superficie (escala logarítmica: va de 1 acre a
- * cientos de miles) y color por contención. Los de más de 5.000 acres
- * llevan además el contorno, que se ve al acercar el globo.
+ * Cada incendio es un triángulo (la forma de la categoría INCENDIO, con su
+ * color: categorias.js) en el centro de su perímetro, con tamaño por
+ * superficie (escala logarítmica: va de 1 acre a cientos de miles). La
+ * contención no cambia el color: un incendio activo tiene el halo a plena
+ * intensidad y uno contenido, tenue. Los de más de 5.000 acres llevan
+ * además el contorno, que se ve al acercar el globo.
  *
  * Apagada por defecto; al activarla descarga y se refresca cada 30 min.
  */
@@ -21,11 +23,14 @@ import { ENLACES, TTL, pedirJSON, conCache, urlWFIGS, parsearWFIGS } from './fue
 import {
   botonCapa, fichaFlotante, colocarFicha, datosFicha, enlace, haceCuanto, cadaTanto,
 } from './capas-ui.js';
+import { CATEGORIAS, distintivo } from './categorias.js';
+import { geometria, materialHalo, orientacion } from './formas3d.js';
 
 const CLAVE = 'aether_vivo_wfigs_v1';
 const RADIO = 1.02;
-const COLOR_ACTIVO = '#FF5A1F';
-const COLOR_CONTENIDO = '#B07A4A';
+const COLOR = CATEGORIAS.incendio.color;
+const HALO_ACTIVO = 0.85;
+const HALO_CONTENIDO = 0.2;
 const MIN_CONTORNO = 5000;
 
 let activa = false;
@@ -78,7 +83,7 @@ function quitar() {
   for (const o of [conos, halos, contornos]) {
     if (!o) continue;
     globeGroup.remove(o);
-    o.geometry.dispose();
+    if (o === contornos) o.geometry.dispose(); // las demás son compartidas (formas3d.js)
     o.material.dispose();
   }
   conos = halos = contornos = null;
@@ -87,35 +92,29 @@ function quitar() {
 const _m = new THREE.Matrix4();
 const _q = new THREE.Quaternion();
 const _s = new THREE.Vector3();
-const _Y = new THREE.Vector3(0, 1, 0);
 
 function escala(acres) {
-  return Math.min(2.2, 0.7 + 0.3 * Math.log10(Math.max(1, acres)));
+  return Math.min(1.8, 0.6 + 0.25 * Math.log10(Math.max(1, acres)));
 }
 
 function construir() {
   quitar();
   const n = incendios.length;
   if (!n) return;
-  const geo = new THREE.ConeGeometry(0.011, 0.03, 3);
-  geo.translate(0, 0.015, 0); // la base sobre la superficie
-  conos = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({}), n);
-  halos = new THREE.InstancedMesh(
-    new THREE.SphereGeometry(0.024, 8, 6),
-    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false }),
-    n,
-  );
+  conos = new THREE.InstancedMesh(geometria('triangulo'), new THREE.MeshBasicMaterial({}), n);
+  halos = new THREE.InstancedMesh(geometria('triangulo', true), materialHalo(), n);
   const color = new THREE.Color();
   incendios.forEach((f, i) => {
     const pos = ll2v(f.lat, f.lng, RADIO);
-    _q.setFromUnitVectors(_Y, pos.clone().normalize());
+    orientacion(pos, _q);
     const k = escala(f.acres);
     _s.set(k, k, k);
     _m.compose(pos, _q, _s);
     conos.setMatrixAt(i, _m);
     halos.setMatrixAt(i, _m);
-    color.set(f.contencion === 100 ? COLOR_CONTENIDO : COLOR_ACTIVO);
+    color.set(COLOR);
     conos.setColorAt(i, color);
+    color.multiplyScalar(f.contencion === 100 ? HALO_CONTENIDO : HALO_ACTIVO);
     halos.setColorAt(i, color);
   });
   for (const im of [conos, halos]) {
@@ -140,7 +139,7 @@ function construir() {
   if (v.length) {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
-    contornos = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: COLOR_ACTIVO, transparent: true, opacity: 0.85 }));
+    contornos = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: COLOR, transparent: true, opacity: 0.6 }));
     contornos.visible = activa;
     globeGroup.add(contornos);
   }
@@ -152,15 +151,10 @@ function abrirFicha(f, evento) {
   const el = fichaFlotante();
   const cab = document.createElement('div');
   cab.className = 'evf-cab';
-  const chip = document.createElement('span');
-  chip.className = 'evf-tipo';
-  const col = f.contencion === 100 ? COLOR_CONTENIDO : COLOR_ACTIVO;
-  chip.style.color = col;
-  chip.style.borderColor = col;
-  chip.textContent = '▲ INCENDIO FORESTAL';
+  const chip = distintivo('incendio', 'INCENDIO FORESTAL');
   const est = document.createElement('span');
   est.className = 'evf-sev';
-  est.textContent = f.contencion == null ? 'CONTENCIÓN —' : f.contencion === 100 ? 'CONTENIDO' : 'ACTIVO';
+  est.textContent = f.contencion == null ? 'CONTENCIÓN SIN DATO' : f.contencion === 100 ? 'CONTENIDO' : 'ACTIVO';
   cab.append(chip, est);
   const titulo = document.createElement('div');
   titulo.className = 'evf-titulo';
@@ -173,7 +167,7 @@ function abrirFicha(f, evento) {
   el.append(cab, titulo, meta, datosFicha([
     ['SUPERFICIE', Math.round(f.acres).toLocaleString('es-ES') + ' acres'],
     ['KM²', f.km2.toLocaleString('es-ES', { maximumFractionDigits: f.km2 < 10 ? 1 : 0 })],
-    ['CONTENCIÓN', f.contencion == null ? '—' : f.contencion + ' %'],
+    ['CONTENCIÓN', f.contencion == null ? 'Sin dato' : f.contencion + ' %'],
     ['ID', f.id],
   ]));
   const acciones = document.createElement('div');

@@ -33,7 +33,7 @@ import {
 } from '../src/signal/normalizar.js';
 import { crearDiccionario, paisesDeEvento } from '../src/signal/paises.js';
 import { normalizarSWPC } from '../src/signal/normalizar.js';
-import { resumirPorPais, eventosDestacados } from '../src/signal/gdelt-geo.js';
+import { resumirPorPais, eventosDestacados, pasaCalidad } from '../src/signal/gdelt-geo.js';
 import { parsearPolymarket, parsearManifold, mercadosPorPais } from '../src/signal/mercados.js';
 import { descargarGdelt } from './data/gdelt.mjs';
 
@@ -161,15 +161,20 @@ async function main() {
   let conflicto = null;
   await intentar('gdeltgeo', 'GDELT · eventos geolocalizados', async () => {
     const r = await descargarGdelt(dic, { horas: HORAS_GDELT });
+    // Solo sucesos principales de su artículo y con dos fuentes o más
+    // (ver pasaCalidad); el resumen por país cuenta lo mismo que se pinta.
+    const buenas = r.filas.filter(pasaCalidad);
+    console.log(`  gdeltgeo calidad: ${buenas.length} de ${r.filas.length} filas pasan (IsRootEvent=1, NumSources≥2)`);
     conflicto = {
       horas: HORAS_GDELT,
       exportaciones: r.leidas,
       desde: r.desde,
       hasta: r.hasta,
       aviso: 'Eventos codificados por GDELT a partir de prensa: miden cobertura mediática, no víctimas.',
-      paises: resumirPorPais(r.filas),
+      calidad: { filas: r.filas.length, pasan: buenas.length, regla: 'IsRootEvent = 1 y NumSources ≥ 2' },
+      paises: resumirPorPais(buenas),
     };
-    return eventosDestacados(r.filas);
+    return eventosDestacados(buenas);
   });
 
   /* Mercados de predicción: no son eventos, van en su propia sección. */

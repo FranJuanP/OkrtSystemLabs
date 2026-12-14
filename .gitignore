@@ -14,3 +14,8 @@ data/aether-*.json
 # 48 commits al dia de un fichero que caduca en media hora.
 data/events.json
 preview.log
+
+# Capas de ciberamenazas: las descarga el despliegue (tools/fetch-ciber.mjs)
+# y viajan en el artefacto de Pages, como events.json.
+data/ioda.json
+data/ransomware.json

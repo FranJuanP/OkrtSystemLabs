@@ -19,19 +19,21 @@
  * Módulo puro: lo usan tools/fetch-events.mjs y las pruebas unitarias.
  */
 import { paisesEnTexto } from './paises.js';
+import { RAICES, etiquetaCameo } from './cameo.js';
+import { formatearLugarGdelt } from '../core/lugares.js';
 
-/** Columnas de la exportación de 61 campos. */
+/** Columnas de la exportación de 61 campos (GDELT 2.0). */
 export const COL = {
-  id: 0, rootCode: 28, quad: 29, goldstein: 30, menciones: 31, fuentes: 32,
+  id: 0,
+  a1Codigo: 5, a1Pais: 7, a1Tipo: 12,
+  a2Codigo: 15, a2Pais: 17, a2Tipo: 22,
+  esRaiz: 25, codigo: 26, rootCode: 28, quad: 29, goldstein: 30, menciones: 31, fuentes: 32,
   articulos: 33, tono: 34, geoTipo: 51, geoNombre: 52, geoPais: 53,
   lat: 56, lng: 57, fecha: 59, url: 60,
 };
 
-/** Raíces CAMEO de conflicto material, en español. */
-export const RAIZ_CAMEO = {
-  '14': 'Protesta', '15': 'Despliegue de fuerza', '16': 'Ruptura de relaciones',
-  '17': 'Coerción', '18': 'Agresión', '19': 'Combate', '20': 'Violencia masiva',
-};
+/** Raíces CAMEO en español (la tabla completa está en cameo.js). */
+export const RAIZ_CAMEO = RAICES;
 
 /** Las que se pintan en el globo: hechos violentos, no amenazas ni posturas. */
 export const RAICES_VIOLENTAS = new Set(['18', '19', '20']);
@@ -66,6 +68,11 @@ export function parsearExportacion(csv, dic) {
     filas.push({
       id: c[COL.id],
       raiz: String(c[COL.rootCode] || '').padStart(2, '0'),
+      codigo: String(c[COL.codigo] || '').trim(),
+      esRaiz: c[COL.esRaiz] === '1',
+      actor1: { codigo: c[COL.a1Codigo] || '', pais: c[COL.a1Pais] || '', tipo: c[COL.a1Tipo] || '' },
+      actor2: { codigo: c[COL.a2Codigo] || '', pais: c[COL.a2Pais] || '', tipo: c[COL.a2Tipo] || '' },
+      geoTipo: Number(c[COL.geoTipo]) || 0,
       quad,
       goldstein: Number(c[COL.goldstein]) || 0,
       articulos: Number(c[COL.articulos]) || 0,
@@ -108,10 +115,80 @@ export function resumirPorPais(filas) {
   return out;
 }
 
+/* ── Calidad, categoría y gravedad de los sucesos ───────────────────── */
+
+/**
+ * Calidad mínima de un suceso de GDELT para pintarse o contarse.
+ *
+ *   IsRootEvent = 1   el suceso es el principal de su artículo, no una
+ *                     mención de pasada («... como el atentado de 2015»)
+ *   NumSources ≥ 2    al menos dos medios distintos lo cuentan
+ */
+export function pasaCalidad(f) {
+  return !!f && f.esRaiz === true && Number(f.fuentes) >= 2;
+}
+
+/** Tipos de actor CAMEO (Actor1Type1Code / Actor2Type1Code). */
+export const TIPOS_SEGURIDAD = new Set(['COP', 'CRM', 'JUD']); // policía, delincuencia, justicia
+export const TIPOS_ARMADOS = new Set(['MIL', 'REB', 'INS']);   // ejército, rebeldes, insurgentes
+
+/** ¿El actor es un Estado? Su código es solo el país («RUS») o es su gobierno o su ejército. */
+function esEstado(a) {
+  if (!a || !a.pais) return false;
+  return a.codigo === a.pais || a.tipo === 'GOV' || a.tipo === 'MIL';
+}
+
+/**
+ * Categoría de un suceso por sus actores, no por su código CAMEO: un
+ * «193 Enfrentamiento con armas ligeras» entre policía y atracadores en
+ * Toronto no es un conflicto armado.
+ *
+ *   Seguridad   algún actor es COP, CRM o JUD (policía, delincuencia,
+ *               justicia). Va primero: si hay policía o tribunales, el
+ *               suceso es de orden público aunque el otro actor sea armado.
+ *   Conflicto   algún actor es MIL, REB o INS, o es un Estado contra otro
+ *               Estado (países distintos)
+ *   null        ninguno de los dos: no se pinta (civiles o actor sin tipo)
+ */
+export function categoriaPorActores(a1, a2) {
+  const t1 = String((a1 && a1.tipo) || '').toUpperCase();
+  const t2 = String((a2 && a2.tipo) || '').toUpperCase();
+  if (TIPOS_SEGURIDAD.has(t1) || TIPOS_SEGURIDAD.has(t2)) return 'seguridad';
+  if (TIPOS_ARMADOS.has(t1) || TIPOS_ARMADOS.has(t2)) return 'conflicto';
+  if (esEstado(a1) && esEstado(a2) && a1.pais !== a2.pais) return 'conflicto';
+  return null;
+}
+
+/**
+ * Gravedad de un suceso agrupado.
+ *
+ *   CRÍTICO   categoría Conflicto, al menos 3 fuentes y Goldstein ≤ −9.
+ *             Las tres a la vez: un tipo de evento extremo (Goldstein es
+ *             el valor teórico del código CAMEO, no la intensidad del
+ *             suceso), entre actores armados o Estados, y con varias
+ *             fuentes que lo confirman.
+ *   ALTO      al menos 3 fuentes y Goldstein ≤ −9 sin ser Conflicto, o
+ *             20 artículos o más
+ *   MEDIO     el resto
+ */
+export function gravedadSuceso({ categoria, fuentes, goldstein, articulos }) {
+  const extremo = Number(fuentes) >= 3 && Number(goldstein) <= -9;
+  if (categoria === 'conflicto' && extremo) return 'CRITICAL';
+  if (extremo || Number(articulos) >= 20) return 'HIGH';
+  return 'MEDIUM';
+}
+
+/** Qué significa la escala de Goldstein, para el tooltip de la ficha. */
+export const AYUDA_GOLDSTEIN = 'Valor que la escala de Goldstein asigna al TIPO de evento CAMEO, de −10 (más conflictivo) a +10 (más cooperativo). Es el mismo para todos los sucesos de ese tipo: no mide la intensidad de este suceso concreto.';
+
+const NOMBRE_CATEGORIA = { conflicto: 'Conflicto', seguridad: 'Seguridad' };
+
 /**
  * Los sucesos violentos más cubiertos, como eventos para el globo y el
- * panel. Se agrupan los que caen en el mismo sitio con la misma raíz CAMEO
- * (la misma noticia codificada varias veces) y se queda el de más artículos.
+ * panel. Solo los que pasan la calidad (pasaCalidad) y tienen categoría por
+ * sus actores. Se agrupan los que caen en el mismo sitio con la misma raíz
+ * y categoría (la misma noticia codificada varias veces) y se queda el de
+ * más artículos.
  *
  * @param {ReturnType<typeof parsearExportacion>} filas
  * @param {number} [max=40]
@@ -120,40 +197,53 @@ export function eventosDestacados(filas, max = 40) {
   const grupos = new Map();
   for (const f of filas) {
     if (f.quad !== 4 || !RAICES_VIOLENTAS.has(f.raiz)) continue;
-    if (f.lat == null || f.lng == null || f.fuentes < 2) continue;
-    const clave = `${f.raiz}:${f.lat.toFixed(1)}:${f.lng.toFixed(1)}`;
+    if (f.lat == null || f.lng == null || !pasaCalidad(f)) continue;
+    const categoria = categoriaPorActores(f.actor1, f.actor2);
+    if (!categoria) continue;
+    const clave = `${categoria}:${f.raiz}:${f.lat.toFixed(1)}:${f.lng.toFixed(1)}`;
     const g = grupos.get(clave);
-    if (!g) grupos.set(clave, { ...f, total: f.articulos });
+    if (!g) grupos.set(clave, { ...f, categoria, total: f.articulos, maxFuentes: f.fuentes });
     else {
       g.total += f.articulos;
-      if (f.articulos > g.articulos) Object.assign(g, { ...f, total: g.total });
+      g.maxFuentes = Math.max(g.maxFuentes, f.fuentes);
+      if (f.articulos > g.articulos) Object.assign(g, { ...f, categoria, total: g.total, maxFuentes: g.maxFuentes });
     }
   }
   return Array.from(grupos.values())
     .sort((a, b) => b.total - a.total)
     .slice(0, max)
-    .map((g) => ({
-      id: 'gdeltgeo_' + g.id,
-      source: 'GDELT · eventos',
-      fuente: 'gdeltgeo',
-      cat: 'conflict',
-      familia: 'conflicto',
-      lat: g.lat,
-      lng: g.lng,
-      title: `${RAIZ_CAMEO[g.raiz] || 'Conflicto'} · ${g.lugar}`,
-      location: g.lugar,
-      time: g.fecha || new Date().toISOString(),
-      severity: g.raiz === '20' ? 'CRITICAL' : g.total >= 20 ? 'HIGH' : 'MEDIUM',
-      url: g.url,
-      paises: [g.pais],
-      detail: `Suceso codificado por GDELT a partir de ${g.total} artículos de prensa. Es cobertura mediática: no es un recuento de víctimas.`,
-      impacts: {
-        'TIPO': RAIZ_CAMEO[g.raiz] || '—',
-        'ARTÍCULOS': String(g.total),
-        'GOLDSTEIN': g.goldstein.toFixed(1),
-        'FUENTE': 'GDELT 2.0',
-      },
-    }));
+    .map((g) => {
+      const tipo = etiquetaCameo(g.codigo) || RAICES[g.raiz] || 'Suceso';
+      const lugar = formatearLugarGdelt(g.lugar, g.geoTipo) || g.lugar;
+      // ActionGeo_Type 1: GDELT solo sabe el país; el punto es su centro.
+      const aproximada = g.geoTipo === 1;
+      return {
+        id: 'gdeltgeo_' + g.id,
+        source: 'GDELT · eventos',
+        fuente: 'gdeltgeo',
+        cat: 'conflict',
+        familia: g.categoria,
+        lat: g.lat,
+        lng: g.lng,
+        ubicacionAproximada: aproximada,
+        title: `${tipo} · ${lugar}`,
+        location: lugar,
+        time: g.fecha || new Date().toISOString(),
+        severity: gravedadSuceso({ categoria: g.categoria, fuentes: g.maxFuentes, goldstein: g.goldstein, articulos: g.total }),
+        url: g.url,
+        paises: [g.pais],
+        detail: `${NOMBRE_CATEGORIA[g.categoria]}: suceso codificado por GDELT (CAMEO ${g.codigo || g.raiz}) a partir de ${g.total} artículos de ${g.maxFuentes} fuentes.`
+          + (aproximada ? ' Ubicación aproximada: GDELT solo da el país.' : '')
+          + ' Es cobertura mediática: no es un recuento de víctimas.',
+        impacts: {
+          'TIPO': tipo + (g.codigo ? ` (CAMEO ${g.codigo})` : ''),
+          'FUENTES': String(g.maxFuentes),
+          'ARTÍCULOS': String(g.total),
+          'Escala Goldstein (teórica)': g.goldstein.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+        },
+        ayuda: { 'Escala Goldstein (teórica)': AYUDA_GOLDSTEIN },
+      };
+    });
 }
 
 /** Las URL de las exportaciones de las últimas `horas`, desde la última. */

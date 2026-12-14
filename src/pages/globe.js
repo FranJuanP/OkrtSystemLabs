@@ -22,6 +22,7 @@ import '../globe/touch.js';
 import '../globe/functional-boost.js';
 import '../globe/eventos-capa.js';
 // Capas en vivo, apagadas hasta que se activan, y el modo de vista.
+import '../globe/capa-sismos.js';
 import '../globe/capa-ciber.js';
 import '../globe/capa-incendios.js';
 import '../globe/modo-vista.js';

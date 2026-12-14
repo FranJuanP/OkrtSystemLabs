@@ -205,7 +205,8 @@ export function paisesDeEvento(ev, dic) {
   // Ver la cabecera: el país de GDELT es el del medio, no el del suceso.
   if (fuente.startsWith('gdelt')) return [];
   if (fuente === 'usgs' || fuente === 'gdacs' || fuente === 'relief') {
-    return paisesEnTexto(ev.location, dic);
+    // USGS guarda el texto original en inglés: el lugar ya va en español.
+    return paisesEnTexto(ev.lugarOriginal || ev.location, dic);
   }
   if (fuente === 'who' || fuente.startsWith('oms')) {
     const p = paisesEnTexto(ev.location, dic);

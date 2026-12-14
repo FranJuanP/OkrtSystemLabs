@@ -132,7 +132,9 @@ export function etiquetaFuente(ev) {
 export function textoConflicto(conflicto, iso) {
   const r = conflicto && conflicto.paises && conflicto.paises[iso];
   if (!r) return '';
-  return `GDELT ${conflicto.horas || 24} h: ${r.conflicto_material} eventos de conflicto material, `
+  // Cuenta solo sucesos principales de su artículo y con dos fuentes o más
+  // (pasaCalidad en gdelt-geo.js), los mismos que se pintan.
+  return `GDELT ${conflicto.horas || 24} h, con 2 fuentes o más: ${r.conflicto_material} eventos de conflicto material, `
     + `${r.conflicto_verbal} de conflicto verbal y ${r.cooperacion} de cooperación`;
 }
 

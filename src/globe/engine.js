@@ -89,7 +89,7 @@ const TENSION_ARCS = [
   // CONFLICTOS ARMADOS ACTIVOS — CRÍTICO
   // ══════════════════════════════════════════
   { a:"Rusia",          b:"Ucrania",          type:"CRITICAL",  col:0xFF4060, cssType:"t-c", label:"CONFLICTO ARMADO ACTIVO",      signal:"Línea de contacto activa >1.000 km. Flujos de armamento OTAN continuos. Amenaza nuclear táctica como disuasión." },
-  { a:"Israel",         b:"Palestina",        type:"CRITICAL",  col:0xFF4060, cssType:"t-c", label:"CONFLICTO ACTIVO GAZA",         signal:"Operación militar activa. Colapso humanitario Gaza documentado. West Bank con violencia creciente." },
+  { a:"Israel",         b:"Palestina",        type:"CRITICAL",  col:0xFF4060, cssType:"t-c", label:"CONFLICTO ACTIVO GAZA",         signal:"Operación militar activa. Colapso humanitario Gaza documentado. Cisjordania con violencia creciente." },
   { a:"Irán",           b:"Israel",           type:"CRITICAL",  col:0xFF4060, cssType:"t-c", label:"CONFRONTACIÓN DIRECTA",        signal:"Ataques directos cruzando umbral histórico. Proxies en Yemen, Líbano, Iraq. Escalada simétrica: abierta." },
   { a:"Corea del Norte",b:"Corea del Sur",    type:"CRITICAL",  col:0xFF4060, cssType:"t-c", label:"ARMISTICIO SIN PAZ",           signal:"DPRK destruyó carreteras intercoreanas. Declaró a Corea del Sur 'estado enemigo'. Sin comunicación oficial activa." },
   { a:"Corea del Norte",b:"Japón",            type:"CRITICAL",  col:0xFF4060, cssType:"t-c", label:"AMENAZA BALÍSTICA",            signal:"Misiles sobre espacio aéreo japonés en frecuencia histórica. Coordinación trilateral EE.UU.–Japón–Corea Sur." },
@@ -207,6 +207,8 @@ const TENSION_ARCS = [
 const RISK_HEX = { CRITICAL:'#FF4060', HIGH:'#FF8030', MEDIUM:'#FFB020', LOW:'#00FFC8' };
 const RISK_INT = { CRITICAL:0xFF4060, HIGH:0xFF8030, MEDIUM:0xFFB020, LOW:0x00FFC8 };
 const BADGE_CLS= { CRITICAL:'bc', HIGH:'bh', MEDIUM:'bm', LOW:'bl2' };
+// Tipo de arco en español, con los mismos nombres que los botones de filtro.
+const TIPO_ARCO_ES = { CRITICAL:'CONFLICTO', HIGH:'TENSIÓN', SANCTION:'SANCIÓN', ENERGY:'ENERGÍA', ALLIANCE:'ALIANZA', PROXY:'PROXY' };
 
 // ── PROGRESS ──
 function prog(p, m) {
@@ -749,7 +751,7 @@ function drawReticle(dt){
   if(reticle.scanT>0.3){
     const progress = (reticle.scanT-0.3)/0.7;
     const latStr  = c.lat>0?c.lat.toFixed(2)+'°N':Math.abs(c.lat).toFixed(2)+'°S';
-    const lngStr  = c.lng>0?c.lng.toFixed(2)+'°E':Math.abs(c.lng).toFixed(2)+'°W';
+    const lngStr  = c.lng>0?c.lng.toFixed(2)+'°E':Math.abs(c.lng).toFixed(2)+'°O';
     const fullStr = latStr+'  '+lngStr;
     const shown   = fullStr.slice(0, Math.floor(progress*fullStr.length));
     lctx.font='8px "Space Mono",monospace';
@@ -757,7 +759,7 @@ function drawReticle(dt){
     lctx.fillText(shown, x+R1+8, y+4);
     // risk level tag
     if(progress>0.6){
-      lctx.fillText(c.risk, x+R1+8, y+16);
+      lctx.fillText(ETIQUETA_NIVEL.get(c.risk) || c.risk, x+R1+8, y+16);
     }
   }
 
@@ -833,12 +835,12 @@ function showPanelBase(c){
   reticle.lat=c.lat; reticle.lng=c.lng;
   reticle.color=RISK_HEX[c.risk];
   document.getElementById('pName').textContent=c.name;
-  document.getElementById('pBadge').textContent=c.risk;
+  document.getElementById('pBadge').textContent=ETIQUETA_NIVEL.get(c.risk) || c.risk;
   document.getElementById('pBadge').className='pb '+BADGE_CLS[c.risk];
   document.getElementById('pCat').textContent='// '+c.cat;
   document.getElementById('pSig').textContent=c.signal;
   const lat=c.lat>0?c.lat.toFixed(2)+'°N':Math.abs(c.lat).toFixed(2)+'°S';
-  const lng=c.lng>0?c.lng.toFixed(2)+'°E':Math.abs(c.lng).toFixed(2)+'°W';
+  const lng=c.lng>0?c.lng.toFixed(2)+'°E':Math.abs(c.lng).toFixed(2)+'°O';
   document.getElementById('pCoords').textContent=lat+'   '+lng;
   const related=TENSION_ARCS.filter(a=>arcoToca(a, c.iso));
   const sec=document.getElementById('arcSection'), lst=document.getElementById('arcList');
@@ -858,7 +860,7 @@ function showPanelBase(c){
 
       const type=document.createElement('span');
       type.className=`arc-type ${arc.cssType}`;
-      type.textContent=arc.type;
+      type.textContent=TIPO_ARCO_ES[arc.type]||arc.type;
 
       const label=document.createElement('div');
       label.className='arc-label';

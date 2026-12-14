@@ -17,9 +17,9 @@ const paises = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'data/latest.
 const dic = crearDiccionario(paises);
 
 /** Una fila de 61 columnas con lo que importa en su sitio. */
-function fila({ id = '1', raiz = '19', quad = 4, gold = -10, art = 10, fuentes = 3, lugar = 'Khartoum, Khartoum, Sudan', lat = 15.55, lng = 32.53, fecha = '20261115120000', url = 'https://ejemplo.org/a' } = {}) {
+function fila({ id = '1', raiz = '19', codigo = '', quad = 4, gold = -10, art = 10, fuentes = 3, lugar = 'Khartoum, Khartoum, Sudan', geo = 4, lat = 15.55, lng = 32.53, fecha = '20261115120000', url = 'https://ejemplo.org/a', t1 = 'MIL', t2 = 'REB', raizEv = '1' } = {}) {
   const c = new Array(61).fill('');
-  Object.assign(c, { 0: id, 28: raiz, 29: String(quad), 30: String(gold), 32: String(fuentes), 33: String(art), 52: lugar, 56: String(lat), 57: String(lng), 59: fecha, 60: url });
+  Object.assign(c, { 0: id, 12: t1, 22: t2, 25: raizEv, 26: codigo || raiz + '0', 28: raiz, 29: String(quad), 30: String(gold), 32: String(fuentes), 33: String(art), 51: String(geo), 52: lugar, 56: String(lat), 57: String(lng), 59: fecha, 60: url });
   return c.join('\t');
 }
 
@@ -45,12 +45,16 @@ describe('GDELT geolocalizado', () => {
     expect(r.FRA.cooperacion).toBe(1);
   });
 
-  it('los destacados son solo violencia, agrupados y con su país', () => {
+  it('los destacados son solo violencia, agrupados, con su país y el lugar en español', () => {
     const d = eventosDestacados(filas);
     expect(d).toHaveLength(2);
-    expect(d[0]).toMatchObject({ fuente: 'gdeltgeo', familia: 'conflicto', paises: ['SDN'] });
+    expect(d[0]).toMatchObject({ fuente: 'gdeltgeo', familia: 'conflicto', paises: ['SDN'], location: 'Jartum, Sudán' });
     expect(d[0].impacts['ARTÍCULOS']).toBe('40');
-    expect(d.find((e) => e.paises[0] === 'UKR').severity).toBe('CRITICAL'); // violencia masiva
+    expect(d[0].title).toBe('Uso de fuerza convencional · Jartum, Sudán');
+    const ucr = d.find((e) => e.paises[0] === 'UKR');
+    expect(ucr.location).toBe('Járkov, Ucrania');
+    // 3 fuentes y Goldstein −10 entre actores armados: crítico.
+    expect(ucr.severity).toBe('CRITICAL');
   });
 
   it('calcula las URL de las exportaciones hacia atrás cada 15 minutos', () => {

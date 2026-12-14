@@ -74,12 +74,14 @@ Construido sobre **Three.js**:
 - **Textura NASA Blue Marble** con mezcla día/noche en un shader GLSL y luces de ciudades en la cara nocturna
 - **Capa de nubes** animada y 5.000 estrellas de fondo
 - **217 países** con marcadores por nivel de riesgo, los mismos números que el panel
-- **Eventos de las últimas 72 horas** como rombos, con color por tipo (sismo, volcán, incendio, tormenta, inundación, sequía, salud, conflicto) y tamaño por severidad. Al pulsar uno se abre su ficha con fuente, cifras y enlace
+- **Eventos de las últimas 72 horas** con color y forma por categoría (conflicto rombo, seguridad cuadrado, sismo círculo con ondas, incendio triángulo, ciber hexágono; volcán, clima, salud y otros en gris con su forma). La gravedad va en el tamaño y el brillo del halo: los colores de categoría no usan rojo, naranja, amarillo ni verde, que son la escala de riesgo de los países, y se distinguen con deuteranopía y protanopía y sobre el globo de día y de noche. Leyenda plegable abajo a la izquierda. Al pulsar uno se abre su ficha con fuente, cifras y enlace
+- **Sucesos de GDELT** con su código CAMEO completo en español (p. ej. «193 Enfrentamiento con armas ligeras»), clasificados por sus actores: Seguridad si interviene policía, delincuencia o justicia; Conflicto si hay ejército, rebeldes, insurgentes o un Estado contra otro. Solo sucesos principales de su artículo y con dos fuentes o más. CRÍTICO exige Conflicto, al menos 3 fuentes y Goldstein ≤ −9
 - **92 arcos geopolíticos** en 6 tipos (conflicto, tensión, sanción, energía, alianza y proxy). Empiezan ocultos y se muestran con GLOBAL o con un tipo
 - **Panel del país**: puntuación, categoría dominante, eventos recientes, conflicto GDELT y tensiones relacionadas
-- **Capas en vivo** (arriba a la derecha, apagadas hasta que se activan; el navegador consulta las fuentes directamente, sin clave ni proxy):
-  - **◉ CIBER**: caídas de conectividad a Internet por país en las últimas 24 h (IODA), como un anillo alrededor del marcador del país con el color de su gravedad, y un panel con las vulnerabilidades que CISA ha añadido al catálogo KEV en los últimos 7 días, cada una con su probabilidad EPSS (FIRST). Refresco cada 15 min (IODA) y cada hora (KEV)
-  - **▲ INCENDIOS**: incendios forestales en curso en EEUU con su perímetro (NIFC · WFIGS), tamaño por superficie y color por contención. Refresco cada 30 min
+- **Capas en vivo** (arriba a la derecha; sin clave ni proxy):
+  - **◎ SISMOS** (encendida): terremotos M4,5+ de las últimas 24 h, leídos de USGS por el navegador cada 5 min, con tamaño por magnitud; el nivel PAGER va solo en la ficha
+  - **⬡ CIBER**: caídas de conectividad a Internet por país en las últimas 24 h (IODA) como un hexágono en el marcador del país, recuento de publicaciones de víctimas de ransomware (RansomLook) y un panel con las vulnerabilidades que CISA ha añadido al catálogo KEV en los últimos 7 días, cada una con su probabilidad EPSS (FIRST). IODA y RansomLook los descarga GitHub Actions (`tools/fetch-ciber.mjs`, cada 15 min y cada hora) y el globo los lee del propio sitio (`data/ioda.json`, `data/ransomware.json`); KEV y EPSS, el navegador cada hora
+  - **▲ INCENDIOS**: incendios forestales en curso en EEUU con su perímetro (NIFC · WFIGS), tamaño por superficie y halo según contención. Refresco cada 30 min
   - **◐ VISTA**: modo térmico FLIR o de visión nocturna, con un pase de shader sobre el render del globo
   - Cada lectura se guarda en el navegador; si una fuente falla, la capa enseña la última copia de menos de 24 h, marcada como tal, o «SIN DATOS», y el resto sigue funcionando
 
@@ -154,7 +156,7 @@ La formulación completa está en [`METHODOLOGY.md`](METHODOLOGY.md).
 
 **Mercados de predicción** (cada despliegue, sin clave): Polymarket · Manifold.
 
-**Capas en vivo del globo** (desde el navegador, sin clave): IODA (Georgia Tech) · CISA KEV (espejo oficial en GitHub, porque el JSON de cisa.gov no manda cabeceras de CORS) · FIRST EPSS · NIFC WFIGS. RansomLook no se consulta: su API no manda cabeceras de CORS.
+**Capas en vivo del globo** (sin clave): USGS, CISA KEV (espejo oficial en GitHub, porque el JSON de cisa.gov no manda cabeceras de CORS), FIRST EPSS y NIFC WFIGS desde el navegador; IODA (Georgia Tech) y RansomLook desde GitHub Actions, publicados como JSON estático en el propio sitio.
 
 **Vector:** Banco Mundial · FMI · BIS.
 
@@ -252,8 +254,8 @@ npm run mcp
 - GDELT mide cobertura de prensa, no víctimas. Los mercados de predicción son el precio de preguntas concretas, no una medida del riesgo.
 - Los 92 arcos del globo y los temas de vigilancia del panel son capas editoriales escritas a mano.
 - ReliefWeb no se consulta hasta tener un `appname` aprobado.
-- El globo no dibuja el contorno de los países, así que las caídas de IODA se marcan con un anillo en la capital y no rellenando el país. La gravedad cuenta cuántas fuentes de medida de IODA ven la caída a la vez y cuánto tiempo hay caída (la unión de sus intervalos); los `score` de IODA no se comparan entre fuentes. Con la capa activa, pulsar un país con caída abre la ficha de la caída, que tiene su botón para ver el país.
-- La API de eventos de IODA puede tardar alrededor de un minuto en responder.
+- El globo no dibuja el contorno de los países, así que las caídas de IODA se marcan con un hexágono en la capital y no rellenando el país. Con una sola fuente de IODA no se marca. Con dos o más a la vez, la gravedad sale de cuánto cae la señal de cada fuente respecto a su línea base (mediana de los 7 días anteriores), dividido por una caída de referencia propia de cada fuente (BGP 5 %, sondeo activo 25 %, telescopio y Google 50 %), tomando la segunda mayor: la que al menos dos fuentes confirman. GRAVE ≥ 2, MODERADA ≥ 1, LEVE ≥ 0,5. Los `score` de IODA no se usan.
+- RansomLook no trae el país de la víctima, así que no hay reparto por país; solo el recuento y los grupos. Nunca se publican nombres de víctimas.
 
 ---
 

@@ -1,7 +1,8 @@
 name: Refrescar eventos
 
-# Dispara un despliegue cada media hora para que la web publicada lleve los
-# eventos recientes de Signal.
+# Dispara un despliegue cada 15 minutos para que la web publicada lleve los
+# eventos recientes de Signal y las caídas de Internet de IODA (la capa
+# CIBER del globo; RansomLook se descarga como mucho una vez por hora).
 #
 # Antes este trabajo DESCARGABA los eventos y los CONFIRMABA en main: hasta
 # 48 commits al día de un fichero que cambia constantemente, engordando el
@@ -13,9 +14,9 @@ name: Refrescar eventos
 
 on:
   schedule:
-    # Cada media hora, en los minutos 7 y 37: en punto y y media es cuando se
-    # acumulan los trabajos programados de todo GitHub.
-    - cron: '7,37 * * * *'
+    # Cada 15 minutos, en los minutos 7, 22, 37 y 52: en punto y y media es
+    # cuando se acumulan los trabajos programados de todo GitHub.
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
 
 permissions:

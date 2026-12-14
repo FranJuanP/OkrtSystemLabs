@@ -2,17 +2,21 @@
  * AETHER Globe · capa «Ciberamenazas».
  *
  *   IODA   caídas de conectividad a Internet por país en las últimas 24 h.
- *          El globo no tiene polígonos de países (solo la textura y un
- *          marcador por capital), así que cada país con caída se marca con
- *          un anillo alrededor de su marcador, del color de su gravedad.
- *          No es un relleno del país.
+ *          Las descarga GitHub Actions cada 15 min (tools/fetch-ciber.mjs)
+ *          y las publica en data/ioda.json, en el propio origen: el
+ *          navegador no espera el minuto que tarda la API. Cada país con
+ *          caída marcada lleva un hexágono (forma y color de CIBER) en su
+ *          marcador; la gravedad va en el tamaño y el halo. Con una sola
+ *          fuente de IODA no se marca.
+ *   RANSOMWARE  recuento de publicaciones de víctimas (RansomLook, cada
+ *          hora, data/ransomware.json). Por país solo si la fuente trae el
+ *          país; hoy no lo trae.
  *   KEV    vulnerabilidades que CISA ha añadido al catálogo de explotadas
  *          en los últimos 7 días, en el panel lateral, cada una con su
  *          probabilidad de explotación EPSS (FIRST).
  *
- * Empieza apagada y no pide nada hasta que se activa: así no se castiga a
- * las fuentes con cada visita ni pesa en la carga del globo. Mientras está
- * activa se refresca cada 15 min (IODA) y cada hora (KEV).
+ * Empieza apagada y no pide nada hasta que se activa. Mientras está activa
+ * relee cada 15 min (IODA y ransomware) y cada hora (KEV).
  *
  * Si una fuente falla, su parte dice «SIN DATOS» (o enseña la última copia
  * de menos de 24 h, marcada como tal) y lo demás sigue funcionando.
@@ -22,67 +26,79 @@ import {
   globeGroup, ll2v, COUNTRIES_DEDUP, showPanel, registerPickLayer, registerBeforeFrame,
 } from './engine.js';
 import { AETHER_STORAGE } from '../core/storage.js';
-import { cargarDatos } from '../core/datos.js';
 import {
-  URLS, ENLACES, TTL, NIVELES_IODA, pedirJSON, conCache, urlIODA, resumirIODA,
+  URLS, ENLACES, TTL, NIVELES_IODA, pedirJSON, conCache,
   kevRecientes, lotes, urlEPSS, fusionarEPSS,
 } from './fuentes-vivas.js';
+import { CATEGORIAS, distintivo } from './categorias.js';
+import { geometria, materialHalo, orientacion } from './formas3d.js';
+import { nombrePaisES } from '../core/lugares.js';
 import {
   botonCapa, lineaEstado, enlace, fichaFlotante, colocarFicha, datosFicha,
   duracion, haceCuanto, cadaTanto, aislarDelGlobo,
 } from './capas-ui.js';
 
-const CLAVE_IODA = 'aether_vivo_ioda_v1';
+const CLAVE_IODA = 'aether_vivo_ioda_v2';
+const CLAVE_RANSOM = 'aether_vivo_ransom_v1';
 const CLAVE_KEV = 'aether_vivo_kev_v1';
-const RADIO = 1.012;
+// Justo por encima del marcador del país y mayor que él, para rodearlo. Más
+// alto se desplaza por paralaje hacia el país vecino cerca del borde.
+const RADIO = 1.016;
+const TAM = 2;
+const COLOR = CATEGORIAS.ciber.color;
 
 let activa = false;
 let boton = null;
 let panel = null;
-let anillos = null;
-let discos = null;        // zona de toque invisible: el anillo es fino y hueco
-let puntos = [];          // [{p: resumen IODA, pais}]
+let marcas = null;
+let halos = null;
+let puntos = [];          // [{p: país de data/ioda.json, pais}]
 let lecturaIODA = null;
+let lecturaRansom = null;
 let lecturaKEV = null;
 let paradas = [];
-let iso2a3 = null;
 let cargandoIODA = false;
+let cargandoRansom = false;
 let cargandoKEV = false;
 
 /* ── Datos ──────────────────────────────────────────────────────────── */
 
-async function mapaIso() {
-  if (iso2a3) return iso2a3;
-  const m = new Map();
-  try {
-    const { datos } = await cargarDatos();
-    for (const [iso3, p] of Object.entries(datos.paises || {})) {
-      if (p && typeof p.iso2 === 'string') m.set(p.iso2.toUpperCase(), iso3);
-    }
-  } catch (_e) { /* sin tabla: los países se listan, pero no se sitúan */ }
-  iso2a3 = m;
-  return m;
+/** Un fichero de data/ publicado por el despliegue, en el propio origen. */
+async function leerPropio(nombre) {
+  const url = new URL('data/' + nombre, document.baseURI).href;
+  const j = await pedirJSON(url, { timeoutMs: 20000 });
+  if (!j || j.esquema !== 1 || !Number.isFinite(Date.parse(j.descargado))) throw new Error(nombre + ' no disponible');
+  // Una copia de más de 24 h no vale como dato «vivo».
+  if (Date.now() - Date.parse(j.descargado) > 24 * 3600000) throw new Error(nombre + ' caducado');
+  return j;
 }
 
 async function leerIODA(forzar = false) {
   if (cargandoIODA) return;
   cargandoIODA = true;
   try {
-    const tabla = await mapaIso();
-    lecturaIODA = await conCache(AETHER_STORAGE, CLAVE_IODA, TTL.ioda, async () => {
-      const ahora = Date.now();
-      // /outages/events tardaba ~60 s en responder el 14 dic 2026 (/alerts
-      // responde en ~12 s, pero trae casi solo BGP y no deja contar fuentes
-      // concordantes). Con la copia de 15 min solo se espera la primera vez.
-      const json = await pedirJSON(urlIODA(ahora), { timeoutMs: 120000 });
-      if (!json || !Array.isArray(json.data)) throw new Error('respuesta de IODA sin datos');
-      return resumirIODA(json, tabla, { ahora });
-    }, { forzar });
+    lecturaIODA = await conCache(AETHER_STORAGE, CLAVE_IODA, TTL.ioda, () => leerPropio('ioda.json'), { forzar });
   } finally {
     cargandoIODA = false;
   }
-  construirAnillos();
+  construirMarcas();
   pintarPanel();
+}
+
+async function leerRansom(forzar = false) {
+  if (cargandoRansom) return;
+  cargandoRansom = true;
+  try {
+    lecturaRansom = await conCache(AETHER_STORAGE, CLAVE_RANSOM, TTL.ioda, () => leerPropio('ransomware.json'), { forzar });
+  } finally {
+    cargandoRansom = false;
+  }
+  pintarPanel();
+}
+
+function paisesIODA() {
+  const d = lecturaIODA && lecturaIODA.datos;
+  return d && Array.isArray(d.paises) ? d.paises.filter((p) => p && NIVELES_IODA[p.nivel]) : [];
 }
 
 async function leerKEV(forzar = false) {
@@ -108,69 +124,56 @@ async function leerKEV(forzar = false) {
   pintarPanel();
 }
 
-/* ── Anillos sobre el globo ─────────────────────────────────────────── */
+/* ── Hexágonos sobre el globo ───────────────────────────────────────── */
 
 const _m = new THREE.Matrix4();
 const _q = new THREE.Quaternion();
 const _s = new THREE.Vector3();
-const _Z = new THREE.Vector3(0, 0, 1);
-const ESCALA = { 1: 1, 2: 1.3, 3: 1.7 };
 
-function quitarAnillos() {
-  for (const o of [anillos, discos]) {
+function quitarMarcas() {
+  for (const o of [marcas, halos]) {
     if (!o) continue;
     globeGroup.remove(o);
-    o.geometry.dispose();
-    o.material.dispose();
+    o.material.dispose(); // geometrías compartidas (formas3d.js)
   }
-  anillos = discos = null;
+  marcas = halos = null;
 }
 
-function construirAnillos() {
-  quitarAnillos();
+function construirMarcas() {
+  quitarMarcas();
   const porIso = new Map(COUNTRIES_DEDUP.map((c) => [c.iso, c]));
-  const lista = lecturaIODA && Array.isArray(lecturaIODA.datos) ? lecturaIODA.datos : [];
+  const lista = paisesIODA();
   puntos = lista.filter((p) => p.iso3 && porIso.has(p.iso3)).map((p) => ({ p, pais: porIso.get(p.iso3) }));
-  if (boton) boton.textContent = '◉ CIBER' + (lecturaIODA && lecturaIODA.estado !== 'sin-datos' ? ' · ' + lista.length : '');
+  if (boton) boton.textContent = '⬡ CIBER' + (lecturaIODA && lecturaIODA.estado === 'sin-datos' ? ' · SIN DATOS' : lecturaIODA ? ' · ' + lista.length : '');
   if (!puntos.length) return;
-  anillos = new THREE.InstancedMesh(
-    new THREE.RingGeometry(0.026, 0.036, 40),
-    new THREE.MeshBasicMaterial({
-      transparent: true, opacity: 0.85, side: THREE.DoubleSide,
-      blending: THREE.AdditiveBlending, depthWrite: false,
-    }),
-    puntos.length,
-  );
-  /* Zona de toque: un disco entero, algo mayor que el anillo, que no se
-     dibuja nunca (three.js hace raycast aunque visible sea false). Cubre
-     también el marcador: con la capa activa, pulsar un país con caída abre
-     la ficha de la caída, que tiene su botón para ver el país. */
-  discos = new THREE.InstancedMesh(
-    new THREE.CircleGeometry(0.042, 16),
-    new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }),
-    puntos.length,
-  );
-  discos.visible = false;
+  marcas = new THREE.InstancedMesh(geometria('hexagono'), new THREE.MeshBasicMaterial({}), puntos.length);
+  halos = new THREE.InstancedMesh(geometria('hexagono', true), materialHalo(), puntos.length);
   const color = new THREE.Color();
   puntos.forEach(({ p, pais }, i) => {
     const pos = ll2v(pais.lat, pais.lng, RADIO);
-    _q.setFromUnitVectors(_Z, pos.clone().normalize());
-    const k = ESCALA[p.nivel] || 1;
-    _s.set(k, k, k);
+    orientacion(pos, _q);
+    const n = NIVELES_IODA[p.nivel];
+    _s.set(n.escala * TAM, n.escala * TAM, n.escala * TAM);
     _m.compose(pos, _q, _s);
-    anillos.setMatrixAt(i, _m);
-    discos.setMatrixAt(i, _m);
-    color.set(NIVELES_IODA[p.nivel].color);
-    anillos.setColorAt(i, color);
+    marcas.setMatrixAt(i, _m);
+    halos.setMatrixAt(i, _m);
+    color.set(COLOR);
+    marcas.setColorAt(i, color);
+    color.multiplyScalar(n.halo);
+    halos.setColorAt(i, color);
   });
-  anillos.instanceMatrix.needsUpdate = true;
-  if (anillos.instanceColor) anillos.instanceColor.needsUpdate = true;
-  anillos.matrixAutoUpdate = false;
-  anillos.visible = activa;
-  anillos.renderOrder = 3;
-  discos.instanceMatrix.needsUpdate = true;
-  discos.matrixAutoUpdate = false;
-  globeGroup.add(anillos, discos);
+  for (const im of [marcas, halos]) {
+    im.instanceMatrix.needsUpdate = true;
+    if (im.instanceColor) im.instanceColor.needsUpdate = true;
+    im.matrixAutoUpdate = false;
+    im.visible = activa;
+    im.renderOrder = 3;
+    globeGroup.add(im);
+  }
+}
+
+function pct(x) {
+  return x == null ? 'Sin dato' : '−' + Math.round(x * 100) + ' %';
 }
 
 /* ── Ficha de un país con caída ─────────────────────────────────────── */
@@ -180,27 +183,22 @@ function abrirFicha({ p, pais }, evento) {
   const nivel = NIVELES_IODA[p.nivel];
   const cab = document.createElement('div');
   cab.className = 'evf-cab';
-  const chip = document.createElement('span');
-  chip.className = 'evf-tipo';
-  chip.style.color = '#00FFC8';
-  chip.style.borderColor = '#00FFC8';
-  chip.textContent = '◉ CAÍDA DE CONECTIVIDAD';
+  const chip = distintivo('ciber', 'CAÍDA DE CONECTIVIDAD');
   const sev = document.createElement('span');
   sev.className = 'evf-sev';
-  sev.style.color = nivel.color;
-  sev.style.borderColor = nivel.color;
   sev.textContent = nivel.nombre;
   cab.append(chip, sev);
   const titulo = document.createElement('div');
   titulo.className = 'evf-titulo';
-  titulo.textContent = pais ? pais.name : p.nombre;
+  titulo.textContent = pais ? pais.name : (nombrePaisES(p.iso2) || p.nombre);
   const meta = document.createElement('div');
   meta.className = 'evf-meta';
   meta.textContent = 'IODA · Georgia Tech · empezó ' + haceCuanto(p.inicio) + (p.abierta ? ' · sigue abierta' : ' · cerrada');
+  const caidas = (p.caidas || []).map((c) => c.nombre + ' ' + pct(c.caida)).join(' · ') || 'Sin dato';
   el.append(cab, titulo, meta, datosFicha([
+    ['CAÍDA FRENTE A SU BASE', caidas],
+    ['A LA VEZ', p.aLaVez + ' fuentes · ' + duracion(p.concurrente || 0)],
     ['DURACIÓN', duracion(p.duracion)],
-    ['FUENTES', p.fuentes.join(', ')],
-    ['A LA VEZ', p.aLaVez + (p.aLaVez === 1 ? ' fuente' : ' fuentes')],
     ['EVENTOS', p.eventos],
   ]));
   const acciones = document.createElement('div');
@@ -209,7 +207,7 @@ function abrirFicha({ p, pais }, evento) {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'evf-btn';
-    b.textContent = 'VER ' + pais.name.toUpperCase();
+    b.textContent = 'Ver ' + pais.name;
     b.addEventListener('click', () => { el.classList.remove('open'); showPanel(pais); });
     acciones.appendChild(b);
   }
@@ -238,7 +236,7 @@ function seccion(titulo) {
   return s;
 }
 
-function pct(x) {
+function pctEPSS(x) {
   return (x * 100).toLocaleString('es-ES', { maximumFractionDigits: x < 0.1 ? 2 : 1 }) + ' %';
 }
 
@@ -252,14 +250,9 @@ function pintarPanel() {
 
   /* IODA */
   const s1 = seccion('CAÍDAS DE CONECTIVIDAD · 24 H');
-  const lista = lecturaIODA && Array.isArray(lecturaIODA.datos) ? lecturaIODA.datos : [];
-  s1.appendChild(lineaEstado('IODA', lecturaIODA, lecturaIODA && lecturaIODA.datos ? lista.length + ' países' : ''));
-  if (!lecturaIODA) {
-    const m = document.createElement('div');
-    m.className = 'cp-nota';
-    m.textContent = 'IODA puede tardar hasta un minuto en responder.';
-    s1.appendChild(m);
-  }
+  const lista = paisesIODA();
+  const datosIODA = lecturaIODA && lecturaIODA.datos;
+  s1.appendChild(lineaEstado('IODA', lecturaIODA, datosIODA ? lista.length + ' países · publicado ' + haceCuanto(Date.parse(datosIODA.descargado)) : ''));
   if (lista.length) {
     const ul = document.createElement('ul');
     ul.className = 'cp-lista';
@@ -268,29 +261,54 @@ function pintarPanel() {
       const li = document.createElement('li');
       li.className = 'cp-ioda';
       const dot = document.createElement('i');
-      dot.style.background = NIVELES_IODA[p.nivel].color;
+      dot.style.background = COLOR;
+      dot.style.opacity = String(0.35 + 0.65 * NIVELES_IODA[p.nivel].halo);
       const pais = p.iso3 ? porIso.get(p.iso3) : null;
-      const nom = enlace(p.url, pais ? pais.name : p.nombre, 'cp-nombre');
+      const nom = enlace(p.url, pais ? pais.name : (nombrePaisES(p.iso2) || p.nombre), 'cp-nombre');
       const met = document.createElement('span');
       met.className = 'cp-meta';
-      met.textContent = NIVELES_IODA[p.nivel].nombre + ' · ' + duracion(p.duracion) + ' de caída · ' + p.aLaVez + ' fte. a la vez';
+      met.textContent = NIVELES_IODA[p.nivel].nombre + ' · ' + (p.caidas || []).map((c) => c.nombre + ' ' + pct(c.caida)).join(' · ');
       li.append(dot, nom, met);
       ul.appendChild(li);
     }
     s1.appendChild(ul);
-    if (lista.length > 12) {
-      const m = document.createElement('div');
-      m.className = 'cp-nota';
-      m.textContent = `y ${lista.length - 12} más; todas marcadas en el globo si su país tiene marcador.`;
-      s1.appendChild(m);
-    }
-  } else if (lecturaIODA && lecturaIODA.estado !== 'sin-datos') {
+  } else if (datosIODA) {
     const m = document.createElement('div');
     m.className = 'cp-nota';
-    m.textContent = 'Ninguna caída por país en las últimas 24 h.';
+    m.textContent = 'Ningún país con caída confirmada por dos fuentes de IODA a la vez.';
+    s1.appendChild(m);
+  }
+  if (datosIODA && datosIODA.resumen) {
+    const r = datosIODA.resumen;
+    const m = document.createElement('div');
+    m.className = 'cp-nota';
+    m.textContent = `${r.conEventos} países con algún evento en IODA; ${r.unaFuente} con una sola fuente y ${r.variasSinMarcar} con caída concordante pequeña no se marcan.`;
     s1.appendChild(m);
   }
   panel.appendChild(s1);
+
+  /* Ransomware */
+  const sR = seccion('RANSOMWARE · PUBLICACIONES DE VÍCTIMAS');
+  const dR = lecturaRansom && lecturaRansom.datos;
+  sR.appendChild(lineaEstado('RansomLook', lecturaRansom, dR ? dR.ultimas24h + ' en 24 h · publicado ' + haceCuanto(Date.parse(dR.descargado)) : ''));
+  if (dR) {
+    const paises = Object.entries(dR.porPais || {}).sort((a, b) => b[1] - a[1]);
+    const m = document.createElement('div');
+    m.className = 'cp-nota';
+    if (paises.length) {
+      m.textContent = 'Por país: ' + paises.slice(0, 10).map(([c, n]) => (nombrePaisES(c) || c) + ' ' + n).join(' · ');
+    } else {
+      m.textContent = `Últimas ${dR.total} publicaciones de los grupos; ${dR.ultimas24h} en las últimas 24 h. Sin reparto por país: la fuente no trae el país de la víctima.`;
+    }
+    sR.appendChild(m);
+    if (Array.isArray(dR.grupos) && dR.grupos.length) {
+      const g = document.createElement('div');
+      g.className = 'cp-meta';
+      g.textContent = 'Grupos más activos: ' + dR.grupos.slice(0, 5).map((x) => x.grupo + ' ' + x.n).join(' · ');
+      sR.appendChild(g);
+    }
+  }
+  panel.appendChild(sR);
 
   /* KEV + EPSS */
   const s2 = seccion('KEV · EXPLOTADAS · 7 DÍAS');
@@ -314,7 +332,7 @@ function pintarPanel() {
       fila.appendChild(enlace(ENLACES.kev(k.cve), k.cve, 'cp-cve'));
       const epss = k.epss == null
         ? Object.assign(document.createElement('span'), { className: 'cp-epss cp-epss-nd', textContent: 'EPSS —', title: 'FIRST aún no ha puntuado este CVE' })
-        : enlace(ENLACES.epss(k.cve), 'EPSS ' + pct(k.epss), 'cp-epss' + (k.epss >= 0.5 ? ' cp-epss-alto' : k.epss >= 0.1 ? ' cp-epss-medio' : ''));
+        : enlace(ENLACES.epss(k.cve), 'EPSS ' + pctEPSS(k.epss), 'cp-epss' + (k.epss >= 0.5 ? ' cp-epss-alto' : k.epss >= 0.1 ? ' cp-epss-medio' : ''));
       if (k.epss != null && k.percentil != null) epss.title = 'Probabilidad de explotación en 30 días · percentil ' + Math.round(k.percentil * 100);
       fila.appendChild(epss);
       if (k.ransomware) {
@@ -347,9 +365,10 @@ function pintarPanel() {
   pie.append(
     'Fuentes: ',
     enlace('https://ioda.inetintel.cc.gatech.edu/', 'IODA', ''), ' · ',
+    enlace('https://www.ransomlook.io/', 'RansomLook', ''), ' · ',
     enlace('https://www.cisa.gov/known-exploited-vulnerabilities-catalog', 'CISA KEV', ''), ' · ',
     enlace('https://www.first.org/epss/', 'FIRST EPSS', ''),
-    '. Víctimas de ransomware por país: sin fuente pública consultable desde el navegador.',
+    '. IODA y RansomLook los descarga el despliegue y se leen del propio sitio.',
   );
   panel.appendChild(pie);
 }
@@ -361,7 +380,7 @@ function conmutar(b) {
   b.classList.toggle('active', activa);
   b.setAttribute('aria-pressed', String(activa));
   panel.hidden = !activa;
-  if (anillos) anillos.visible = activa;
+  for (const o of [marcas, halos]) if (o) o.visible = activa;
   paradas.forEach((f) => f());
   paradas = [];
   if (!activa) {
@@ -370,8 +389,10 @@ function conmutar(b) {
   }
   pintarPanel();
   leerIODA();
+  leerRansom();
   leerKEV();
   paradas.push(cadaTanto(() => leerIODA(true), TTL.ioda));
+  paradas.push(cadaTanto(() => leerRansom(true), TTL.ioda));
   paradas.push(cadaTanto(() => leerKEV(true), TTL.kev));
 }
 
@@ -379,23 +400,23 @@ function iniciar() {
   crearPanel();
   boton = botonCapa({
     id: 'btn-capa-ciber',
-    texto: '◉ CIBER',
-    titulo: 'Ciberamenazas: caídas de Internet por país (IODA) y vulnerabilidades explotadas de la última semana (CISA KEV con EPSS)',
+    texto: '⬡ CIBER',
+    titulo: 'Ciberamenazas: caídas de Internet por país (IODA), publicaciones de ransomware (RansomLook) y vulnerabilidades explotadas de la última semana (CISA KEV con EPSS)',
     orden: 1,
     alPulsar: conmutar,
   });
 
-  // Latido suave de los anillos; nada que hacer con la capa apagada.
+  // Latido suave del halo; nada que hacer con la capa apagada.
   registerBeforeFrame(() => {
-    if (!activa || !anillos) return;
-    anillos.material.opacity = 0.6 + 0.3 * Math.sin(performance.now() / 420);
+    if (!activa || !halos) return;
+    halos.material.opacity = 0.4 + 0.25 * Math.sin(performance.now() / 420);
   });
 
   registerPickLayer({
     tocar(raycaster) {
-      if (!activa || !discos) return null;
+      if (!activa || !halos) return null;
       const o = raycaster.ray.origin;
-      const hit = raycaster.intersectObject(discos).find((h) => h.point.dot(o) > h.point.lengthSq());
+      const hit = raycaster.intersectObject(halos).find((h) => h.point.dot(o) > h.point.lengthSq());
       if (!hit || typeof hit.instanceId !== 'number') return null;
       return puntos[hit.instanceId] || null;
     },

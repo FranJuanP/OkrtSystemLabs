@@ -34,6 +34,8 @@
  *
  * Un aviso de tsunami sube la severidad al menos a HIGH, con o sin PAGER.
  */
+import { formatearLugarUSGS } from '../core/lugares.js';
+
 const ORDEN_SEV = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
 const SEV_PAGER = { red: 'CRITICAL', orange: 'HIGH', yellow: 'MEDIUM' };
 export function severidadSismo(mag, alerta, tsunami) {
@@ -65,17 +67,20 @@ export function normalizarUSGS(d, ahora = Date.now()) {
       lat: coords[1] != null ? Number(coords[1]) : null,
       lng: coords[0] != null ? Number(coords[0]) : null,
       familia: 'sismo',
-      title: `M${mag.toFixed(1)} — ${p.place || 'Desconocido'}`,
-      location: p.place || '—',
+      // «M4.9 · 28 km al SSO de Mendi, Papúa Nueva Guinea». El texto de
+      // USGS se guarda aparte: la asignación de país compara en inglés.
+      title: `M${mag.toFixed(1)} · ${formatearLugarUSGS(p.place) || 'Lugar sin dato'}`,
+      location: formatearLugarUSGS(p.place) || 'Sin dato',
+      lugarOriginal: p.place || '',
       time: new Date(p.time),
       severity: sev,
       url: p.url,
-      detail: `Terremoto de magnitud ${mag.toFixed(1)} registrado en ${p.place}. Profundidad: ${prof.toFixed(1)} km. Estado USGS: ${p.status || 'revisado'}.`,
+      detail: `Terremoto de magnitud ${mag.toFixed(1)} registrado ${/^\d/.test(formatearLugarUSGS(p.place)) ? 'a ' : 'en '}${formatearLugarUSGS(p.place) || 'lugar sin dato'}. Profundidad: ${prof.toFixed(1)} km. Estado USGS: ${p.status === 'reviewed' ? 'revisado' : p.status === 'automatic' ? 'automático' : (p.status || 'revisado')}.`,
       impacts: {
         'MAGNITUD': mag.toFixed(1),
-        'PROFUNDIDAD': prof.toFixed(0) + 'km',
+        'PROFUNDIDAD': prof.toFixed(0) + ' km',
         // Sin PAGER no es «verde»: es que USGS no ha estimado el impacto.
-        'PAGER': ({ green: 'VERDE', yellow: 'AMARILLA', orange: 'NARANJA', red: 'ROJA' })[String(p.alert || '').toLowerCase()] || '—',
+        'PAGER': ({ green: 'VERDE', yellow: 'AMARILLA', orange: 'NARANJA', red: 'ROJA' })[String(p.alert || '').toLowerCase()] || 'Sin dato',
         'TSUNAMI': p.tsunami ? 'SÍ' : 'NO',
       },
       isNew: (ahora - new Date(p.time).getTime()) < 3600000,
