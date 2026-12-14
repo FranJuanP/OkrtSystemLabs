@@ -990,6 +990,9 @@ const clock3=new THREE.Clock();
 // Sun direction rotates slowly (full orbit ~120s)
 const sunDir = new THREE.Vector3(1, 0.3, 0).normalize();
 
+/** Pase de render alternativo, o null para el render normal (ver animate). */
+let renderPass = null;
+
 
 /**
  * Un fotograma del globo.
@@ -1031,7 +1034,14 @@ function animate(){
   updateArcs(dt);
   drawLabels();
   drawReticle(dt);
-  renderer.render(scene,camera);
+  if(renderPass){
+    // Modo de vista (FLIR / visión nocturna, ver modo-vista.js). Si el pase
+    // falla, se suelta y se vuelve al render normal en este mismo fotograma.
+    try { renderPass(renderer, scene, camera, t); }
+    catch (err) { console.warn('AETHER Globe: modo de vista desactivado:', err); renderPass = null; renderer.render(scene,camera); }
+  } else {
+    renderer.render(scene,camera);
+  }
 }
 
 // ── INIT ──
@@ -1487,6 +1497,9 @@ export function registerAfterShowPanel(fn){ if (typeof fn === 'function') afterS
 /** Hooks que corren al principio de cada fotograma. */
 const beforeFrameHooks = [];
 export function registerBeforeFrame(fn){ if (typeof fn === 'function') beforeFrameHooks.push(fn); }
+/** Pase de render alternativo (modo de vista), o null para el render normal. */
+export function setRenderPass(fn){ renderPass = typeof fn === 'function' ? fn : null; }
+
 /** Añade una capa pulsable (ver capasPulsables). */
 export function registerPickLayer(capa){
   if (capa && typeof capa.tocar === 'function' && typeof capa.abrir === 'function') capasPulsables.push(capa);

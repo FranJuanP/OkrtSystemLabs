@@ -58,6 +58,10 @@ var SCHEMAS = {
   aether_globe_scores: { type: 'object', fallback: {} },
   aether_globe_context: { type: 'object', fallback: {} },
   aether_watchlist_v3: { type: 'array', fallback: [], maxItems: 50 },
+  // Copias locales de las capas en vivo del globo: { t, datos }.
+  aether_vivo_ioda_v1: { type: 'object', fallback: {} },
+  aether_vivo_kev_v1: { type: 'object', fallback: {} },
+  aether_vivo_wfigs_v1: { type: 'object', fallback: {} },
   aether_region_snapshots_v3: { type: 'object', fallback: {} },
   aether_brief_history_v3: { type: 'array', fallback: [], maxItems: 18 },
 };

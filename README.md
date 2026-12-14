@@ -77,6 +77,11 @@ Construido sobre **Three.js**:
 - **Eventos de las últimas 72 horas** como rombos, con color por tipo (sismo, volcán, incendio, tormenta, inundación, sequía, salud, conflicto) y tamaño por severidad. Al pulsar uno se abre su ficha con fuente, cifras y enlace
 - **92 arcos geopolíticos** en 6 tipos (conflicto, tensión, sanción, energía, alianza y proxy). Empiezan ocultos y se muestran con GLOBAL o con un tipo
 - **Panel del país**: puntuación, categoría dominante, eventos recientes, conflicto GDELT y tensiones relacionadas
+- **Capas en vivo** (arriba a la derecha, apagadas hasta que se activan; el navegador consulta las fuentes directamente, sin clave ni proxy):
+  - **◉ CIBER**: caídas de conectividad a Internet por país en las últimas 24 h (IODA), como un anillo alrededor del marcador del país con el color de su gravedad, y un panel con las vulnerabilidades que CISA ha añadido al catálogo KEV en los últimos 7 días, cada una con su probabilidad EPSS (FIRST). Refresco cada 15 min (IODA) y cada hora (KEV)
+  - **▲ INCENDIOS**: incendios forestales en curso en EEUU con su perímetro (NIFC · WFIGS), tamaño por superficie y color por contención. Refresco cada 30 min
+  - **◐ VISTA**: modo térmico FLIR o de visión nocturna, con un pase de shader sobre el render del globo
+  - Cada lectura se guarda en el navegador; si una fuente falla, la capa enseña la última copia de menos de 24 h, marcada como tal, o «SIN DATOS», y el resto sigue funcionando
 
 **Controles:** arrastrar para rotar · scroll para zoom · pulsar un país o un evento para ver su detalle
 
@@ -148,6 +153,8 @@ La formulación completa está en [`METHODOLOGY.md`](METHODOLOGY.md).
 **Eventos** (cada despliegue, sin clave): USGS · NASA EONET · OMS · GDACS · GDELT (noticias y exportación de eventos) · NOAA SWPC.
 
 **Mercados de predicción** (cada despliegue, sin clave): Polymarket · Manifold.
+
+**Capas en vivo del globo** (desde el navegador, sin clave): IODA (Georgia Tech) · CISA KEV (espejo oficial en GitHub, porque el JSON de cisa.gov no manda cabeceras de CORS) · FIRST EPSS · NIFC WFIGS. RansomLook no se consulta: su API no manda cabeceras de CORS.
 
 **Vector:** Banco Mundial · FMI · BIS.
 
@@ -245,6 +252,8 @@ npm run mcp
 - GDELT mide cobertura de prensa, no víctimas. Los mercados de predicción son el precio de preguntas concretas, no una medida del riesgo.
 - Los 92 arcos del globo y los temas de vigilancia del panel son capas editoriales escritas a mano.
 - ReliefWeb no se consulta hasta tener un `appname` aprobado.
+- El globo no dibuja el contorno de los países, así que las caídas de IODA se marcan con un anillo en la capital y no rellenando el país. La gravedad cuenta cuántas fuentes de medida de IODA ven la caída a la vez y cuánto tiempo hay caída (la unión de sus intervalos); los `score` de IODA no se comparan entre fuentes. Con la capa activa, pulsar un país con caída abre la ficha de la caída, que tiene su botón para ver el país.
+- La API de eventos de IODA puede tardar alrededor de un minuto en responder.
 
 ---
 

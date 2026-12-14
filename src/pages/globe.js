@@ -21,6 +21,10 @@ import '../globe/engine.js';
 import '../globe/touch.js';
 import '../globe/functional-boost.js';
 import '../globe/eventos-capa.js';
+// Capas en vivo, apagadas hasta que se activan, y el modo de vista.
+import '../globe/capa-ciber.js';
+import '../globe/capa-incendios.js';
+import '../globe/modo-vista.js';
 
 /* Los botones de filtro de arco los engancha el propio motor
    (bindArcControlButtons). Aquí se enganchaban otra vez, así que cada

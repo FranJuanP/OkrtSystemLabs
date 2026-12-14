@@ -12,13 +12,15 @@
        un <style> inyectado queda bloqueado; un atributo style= no.
      - img-src y font-src sin terceros: las banderas (250, WebP) y las
        tipografias estan en el repositorio.
-     - connect-src con la lista exacta de origenes que se consultan.
+     - connect-src con la lista exacta de origenes que se consultan. Las
+       capas en vivo del globo anaden IODA, el espejo de KEV en GitHub,
+       EPSS (FIRST) y WFIGS (ArcGIS de NIFC).
      - worker-src para el Web Worker del motor (T28).
      - Sin frame-ancestors: el navegador la ignora en <meta>. La sustituye
        src/core/frame-buster.js.
      - Sin upgrade-insecure-requests: convertiria http://localhost:11434 en
        https y romperia la IA local. Los demas origenes ya son https. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self'; style-src-attr 'unsafe-inline'; font-src 'self' data:; script-src 'self'; connect-src 'self' https://earthquake.usgs.gov https://eonet.gsfc.nasa.gov https://api.reliefweb.int https://api.gdeltproject.org https://api.worldbank.org http://localhost:11434 http://127.0.0.1:11434; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self'; style-src-attr 'unsafe-inline'; font-src 'self' data:; script-src 'self'; connect-src 'self' https://earthquake.usgs.gov https://eonet.gsfc.nasa.gov https://api.reliefweb.int https://api.gdeltproject.org https://api.worldbank.org https://api.ioda.inetintel.cc.gatech.edu https://raw.githubusercontent.com https://api.first.org https://services3.arcgis.com http://localhost:11434 http://127.0.0.1:11434; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <!-- T4: Permissions-Policy retirada. Solo es valida como cabecera HTTP;
      en <meta> el navegador la descarta por completo. -->
