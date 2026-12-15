@@ -190,7 +190,7 @@ export async function legado(browser, { base, ok, shots, size: [name, w, h] }) {
   const mm = d2.q.match(/^(\d+) × (\d+) \+ (\d+)$/);
   ok(mm && +mm[1] <= 10 && +mm[2] <= 10 && +mm[3] <= 50, `Templo del dragón, prueba 2: ${d2.q}`);
   const good = mm ? +mm[1] * +mm[2] + +mm[3] : -1;
-  ok(d2.ans[d2.a + 1] === good && new Set(d2.ans).size === 3 && d2.ans.every(v => Math.abs(v - good) <= 12), `Templo del dragón, prueba 2: respuestas ${d2.ans.join(', ')}`);
+  ok(d2.ans[d2.a + 1] === good && new Set(d2.ans).size === 3 && d2.ans.every(v => Math.abs(v - good) <= 22) && d2.ans[1] - d2.ans[0] >= 2 && d2.ans[2] - d2.ans[1] >= 2, `Templo del dragón, prueba 2: respuestas ${d2.ans.join(', ')}`);
   ok(await page.locator('#padsT button').nth(d2.a + 1).textContent() === String(good), 'Templo del dragón, prueba 2: los botones muestran las respuestas');
   await page.locator('#padsT button').nth(d2.a + 1).click();
   const w1 = await page.waitForFunction(() => window.TYO.test.legacy.dragon.state().win === 1, null, { timeout: 25000 }).then(() => true, () => false);

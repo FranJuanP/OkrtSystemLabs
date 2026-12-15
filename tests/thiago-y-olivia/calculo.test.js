@@ -119,17 +119,36 @@ describe('Templo del dragón, prueba 2', () => {
     }
   });
 
-  it('tres respuestas distintas, ordenadas, cercanas a la buena, y el carril correcto', () => {
-    const rnd = seeded(12);
-    const lanes = new Set();
-    for (let n = 1; n < 300; n++) {
+  it('10.000 preguntas: carril correcto repartido (28 a 38 % en cada posición) y ninguna opción consecutiva', () => {
+    const rnd = seeded(12), lanes = { '-1': 0, 0: 0, 1: 0 };
+    let close = 0;
+    const N = 10000;
+    for (let n = 1; n <= N; n++) {
       const o = K.dragonQuestion(n % 8, n, rnd, 7);
       expect(new Set(o.ans).size).toBe(3);
       expect([...o.ans].sort((x, y) => x - y)).toEqual(o.ans);
       expect(o.ans[o.a + 1]).toBe(o.answer);
-      for (const v of o.ans) { expect(v).toBeGreaterThan(0); expect(Math.abs(v - o.answer)).toBeLessThanOrEqual(12); }
-      lanes.add(o.a);
+      expect(o.ans.every(v => v > 0)).toBe(true);
+      if (o.ans[1] - o.ans[0] < K.MIN_GAP || o.ans[2] - o.ans[1] < K.MIN_GAP) close++;
+      lanes[o.a]++;
     }
-    expect([...lanes].sort()).toEqual([-1, 0, 1]);
+    expect(close).toBe(0);
+    for (const k of ['-1', '0', '1']) {
+      expect(lanes[k] / N).toBeGreaterThanOrEqual(0.28);
+      expect(lanes[k] / N).toBeLessThanOrEqual(0.38);
+    }
+  });
+
+  it('los errores son los típicos: un factor de más o de menos, despiste de decenas, raíz uno arriba o abajo', () => {
+    const rnd = seeded(13);
+    for (let n = 1; n <= 2000; n++) {
+      const o = K.dragonQuestion(n % 8, n, rnd, 7);
+      const wrong = o.ans.filter(v => v !== o.answer);
+      const m = o.q.match(/^(\d+) × (\d+) \+ (\d+)$/);
+      const ok = m ? [+m[1], +m[2], 10, +m[1] + 10, +m[2] + 10] : [10, 9, 11, 20]; // raíz ±1 va con el despiste de decenas (±9, ±11)
+      for (const v of wrong) expect(ok).toContain(Math.abs(v - o.answer));
+      expect(o.errors.length).toBe(2);
+      for (const t of o.errors) expect(m ? ['factor', 'decenas', 'factor-decenas'] : ['decenas', 'raiz-decenas']).toContain(t);
+    }
   });
 });

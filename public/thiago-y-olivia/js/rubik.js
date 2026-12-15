@@ -3,6 +3,7 @@
 // comprobación del resultado y modo libre con mezcla y pista.
 import { T, testing, now as gnow, after, cancel, frame, cancelFrame, registerWorld, screen, load, save, celebrate, reduced, sky, sparkles, star } from './nucleo.js';
 import * as C from './rubik-modelo.js';
+import * as K from './rubik-capas.js';
 
 const KEY = 'tyoRubik';
 const blank = () => ({ v: 1, steps: {}, libre: 0 });
@@ -265,20 +266,21 @@ function free(n) {
   layout(`<small>Modo libre · mezcla de ${n}</small><h2>¡A resolverlo!</h2><p class="say" data-msg>Gira el cubo con los botones o arrastrando las pegatinas.</p>
     <div class="row"><button class="cta" data-hint>Pista</button><button data-new>Otra mezcla</button><button data-view>Vista inicial</button></div>`);
   const sc = C.scramble(n);
-  const s = session = { kind: 'free', n, hist: [...sc], moves: 0, hints: 0 };
+  const s = session = { kind: 'free', n, hist: [...sc], moves: 0, hints: 0, plan: null };
   cube.state = C.applyAlg(C.solved(), sc); cube.arrow = null; cube.draw();
   say('Cubo mezclado. ¡A resolverlo! Si te atascas, pulsa la pista.');
   const msg = t => { S.main.querySelector('[data-msg]').textContent = t; };
   S.main.querySelector('[data-new]').onclick = () => free(n);
   S.main.querySelector('[data-view]').onclick = () => { cube.view = { ...VIEW0 }; cube.draw(); };
+  // pista del método por capas (la misma del Cubo 3D del Universo): se sigue el plan mientras el niño lo haga
   S.main.querySelector('[data-hint]').onclick = () => {
-    const back = C.simplify(s.hist), last = back.at(-1);
-    if (!last) return;
-    const m = C.quarters([C.invertMove(last)])[0];
+    if (cube.busy) return;
+    if (!s.plan || s.plan.i >= s.plan.moves.length) s.plan = { ...K.planFrom(cube.state), i: 0 };
+    const m = s.plan.moves[s.plan.i];
+    if (!m) return;
     s.hints++;
     cube.arrow = m; markWant(m); cube.draw();
-    const st = C.nextStage(cube.state);
-    const t = `Ahora toca ${STAGE_NAMES[Math.min(st, 5)]}. Una pista: gira ${C.MOVE_TEXT[m]}.`;
+    const t = `Ahora toca ${s.plan.part}. Una pista: gira ${C.MOVE_TEXT[m]}.`;
     msg(t); say(t);
   };
   s.onMove = async m => {
@@ -286,6 +288,7 @@ function free(n) {
     cube.busy = true; cube.arrow = null; markWant(null);
     await cube.turn(m); cube.busy = false;
     s.hist.push(m); s.moves++;
+    if (s.plan && s.plan.moves[s.plan.i] === m) s.plan.i++; else s.plan = null;
     if (C.isSolved(cube.state)) {
       read(); data.libre++; write();
       T().award('thiago', 'rubik', 'libre');
@@ -295,6 +298,7 @@ function free(n) {
       session = null;
     }
   };
+  if (testing()) testHook.hint = () => S.main.querySelector('[data-hint]').click();
   if (testing()) testHook.solveFree = async () => { for (const m of C.invertAlg(C.simplify(s.hist)).flatMap(x => C.quarters([x]))) await s.onMove(m); };
 }
 

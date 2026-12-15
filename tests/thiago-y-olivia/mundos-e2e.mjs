@@ -117,6 +117,9 @@ export default [
       await page.waitForTimeout(300);
       await page.click('#rubik [data-hint]');
       await page.waitForTimeout(300);
+      const libreTxt = await page.locator('#rubik [data-msg]').textContent();
+      h.ok(/^Ahora toca (la cruz blanca|las esquinas blancas|la segunda capa|la cruz amarilla|toda la cara amarilla|colocar las esquinas|colocar las aristas)\. Una pista: gira /.test(libreTxt) && await page.locator('#rubik [data-m].want').count() === 1,
+        'cubo: la pista del modo libre sigue el método por capas (' + libreTxt.slice(0, 34) + '...)');
       await shot(page, h, 'rubik-libre');
       await page.evaluate(() => window.TYO.test.rubik.hook.solveFree());
       await page.waitForTimeout(600);
