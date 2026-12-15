@@ -2,6 +2,6 @@
 // fallara, el resto del juego (y los mundos de siempre) siguen funcionando.
 import './nucleo.js';
 
-const MODULES = [];
+const MODULES = ['./ajedrez.js'];
 
 for (const m of MODULES) import(m).catch(e => console.warn('No se pudo cargar ' + m, e));

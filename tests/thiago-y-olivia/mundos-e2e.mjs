@@ -1,0 +1,49 @@
+// Recorridos de los mundos nuevos para e2e.mjs: abrir, completar un reto con
+// el hook de prueba (window.TYO.test, solo con window.__TYO_TEST__) y salir.
+import path from 'node:path';
+
+async function openWorld(page, h, kid, title, sel) {
+  await h.pickKid(page, kid);
+  await shot(page, h, 'mundos-' + kid);
+  const card = page.locator('#lvList .lv', { hasText: title });
+  await card.scrollIntoViewIfNeeded();
+  await card.click();
+  await page.waitForSelector(sel + ':not(.hide)');
+  h.ok(true, `${title} abre`);
+}
+const exit = (page, sel) => page.evaluate(s => document.querySelector(s + ' [data-exit]').click(), sel);
+const shot = (page, h, n) => h.shots && page.screenshot({ path: path.join(h.shots, `${h.name}-${n}.png`) });
+
+export default [
+  {
+    kid: 'thiago',
+    async run(page, h) {
+      await openWorld(page, h, 'thiago', 'Castillo del ajedrez', '#chess');
+      await shot(page, h, 'ajedrez-menu');
+      await page.evaluate(() => window.TYO.test.ajedrez.lesson(0));
+      await page.waitForTimeout(300);
+      await page.evaluate(() => window.TYO.test.ajedrez.hook.solveLesson());
+      await page.waitForTimeout(500);
+      h.ok(await page.evaluate(() => !!window.TYO.test.ajedrez.data().lessons.r), 'ajedrez: lección de la torre superada');
+      await shot(page, h, 'ajedrez-leccion');
+      // jugada real con toques: problema 1, torre de a1 a a8
+      await page.evaluate(() => window.TYO.test.ajedrez.puzzle(0));
+      await page.waitForTimeout(400);
+      const box = await page.locator('#chess .board canvas').boundingBox();
+      const tap = async n => { const f = 'abcdefgh'.indexOf(n[0]), r = 8 - +n[1]; await page.mouse.click(box.x + (f + .5) * box.width / 8, box.y + (r + .5) * box.height / 8); await page.waitForTimeout(150); };
+      await tap('a1'); await tap('a8');
+      await page.waitForTimeout(800);
+      h.ok(await page.evaluate(() => !!window.TYO.test.ajedrez.data().mates[0]), 'ajedrez: mate con toques en el tablero');
+      await page.waitForTimeout(2300);
+      await page.evaluate(() => window.TYO.test.ajedrez.puzzle(20));
+      await page.waitForTimeout(300);
+      await page.evaluate(() => window.TYO.test.ajedrez.hook.solvePuzzle());
+      await page.waitForTimeout(700);
+      h.ok(await page.evaluate(() => !!window.TYO.test.ajedrez.data().mates[20]), 'ajedrez: mate en 1 resuelto');
+      await shot(page, h, 'ajedrez-mate');
+      await page.waitForTimeout(1800);
+      await exit(page, '#chess');
+      await page.waitForSelector('#scrLevels:not(.hide)');
+    },
+  },
+];

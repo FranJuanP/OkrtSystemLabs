@@ -13,7 +13,7 @@ import { defineConfig } from 'vitest/config';
  */
 export default defineConfig({
   test: {
-    include: ['tests/unit/**/*.test.mjs'],
+    include: ['tests/unit/**/*.test.mjs', 'tests/thiago-y-olivia/**/*.test.js'],
     environment: 'node',
     reporters: ['default'],
   },

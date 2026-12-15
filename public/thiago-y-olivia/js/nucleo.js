@@ -29,6 +29,7 @@ const CSS = `
  padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
  font-family:'Fredoka','Trebuchet MS',system-ui,sans-serif;--mint:#72f9d1;--acc:#72f9d1}
 .tyo *{box-sizing:border-box}
+.tyo canvas{position:static;inset:auto;display:block}
 .tyo button{background:#263763;color:#fff;padding:11px 16px;border:1px solid #6b81b86b;border-radius:16px;font-weight:800;font-size:clamp(15px,2.2vmin,21px);box-shadow:0 3px #090f29;min-height:48px;touch-action:manipulation}
 .tyo button:active{transform:translateY(2px);filter:brightness(1.2)}
 .tyo button.cta{background:var(--acc);color:#082c3c}
@@ -99,6 +100,7 @@ export const $$ = (root, sel) => [...root.querySelectorAll(sel)];
 /* ---------- celebración: confeti + mensaje (respeta reduced motion) ---------- */
 export function celebrate(text, ms = 2200) {
   style();
+  document.querySelectorAll('.tyo-cele').forEach(e => e.remove());
   const box = document.createElement('div'); box.className = 'tyo-cele';
   box.innerHTML = '<canvas></canvas><div></div>';
   box.querySelector('div').textContent = text;
@@ -118,7 +120,7 @@ export function celebrate(text, ms = 2200) {
       b.vy += 900 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.r += b.w * dt;
       g.save(); g.translate(b.x, b.y); g.rotate(b.r); g.fillStyle = b.c; g.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2); g.restore();
     }
-    if (now - t0 < ms) requestAnimationFrame(frame); else box.remove();
+    if (now - t0 < ms && box.isConnected) requestAnimationFrame(frame); else box.remove();
   }
   requestAnimationFrame(frame);
   return new Promise(r => setTimeout(r, ms));
