@@ -1,0 +1,147 @@
+// Pegatinas en los mundos de siempre, superando niveles reales (?test=1).
+// Los ganchos de prueba de index.html solo existen con ?test=1 y no ganan nada
+// por sí mismos: colocan al jugador o leen el estado, y el nivel se supera con
+// las entradas normales del juego (teclado, botones, toques), así que el álbum
+// recibe la pegatina por el mismo camino que cuando juegan los niños.
+import path from 'node:path';
+
+const L = 'window.TYO.test.legacy';
+const jsClick = (page, sel) => page.evaluate(s => document.querySelector(s).click(), sel);
+const has = (page, kid, id) => page.evaluate(([k, i]) => !!window.TYO.test.album.data().kids[k].have[i], [kid, id]);
+const visible = (page, sel) => page.evaluate(s => { const e = document.querySelector(s); return !!e && !e.classList.contains('hide'); }, sel);
+
+export async function legado(browser, { base, ok, shots, size: [name, w, h] }) {
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, deviceScaleFactor: 1 });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('pageerror', e => errors.push(String(e)));
+  const shot = n => shots && page.screenshot({ path: path.join(shots, `${name}-legado-${n}.png`) });
+  await page.addInitScript(() => { try { if (!sessionStorage.tyoBorrado) { localStorage.clear(); sessionStorage.tyoBorrado = 1; } } catch { /* nada */ } });
+  await page.goto(base + '?test=1', { waitUntil: 'load' });
+  await page.waitForFunction(() => document.getElementById('okrtTap')?.style.opacity === '1', null, { timeout: 15000 });
+  await page.click('#okrtSplash');
+  await page.waitForFunction(() => !document.getElementById('okrtSplash'));
+  ok(await page.evaluate(() => !!window.TYO.test?.legacy?.plat), 'con ?test=1 están los ganchos de prueba');
+  const pick = async kid => {
+    if (!(await visible(page, '#scrTitle'))) await jsClick(page, '#lvBack');
+    await page.click(`.kid[data-kid="${kid}"]`);
+    await page.waitForSelector('#scrLevels:not(.hide)');
+    await page.waitForTimeout(3500); // deja pasar la sorpresa del día
+  };
+  const card = async n => { const c = page.locator('#lvList .lv').nth(n); await c.scrollIntoViewIfNeeded(); await c.click(); await page.waitForTimeout(500); };
+  const toast = async label => {
+    const seen = await page.waitForSelector('.stk-toast', { timeout: 5000 }).then(() => true, () => false);
+    ok(seen, `${label}: aparece la animación de pegatina nueva`);
+    await shot(label.split(':')[0].replace(/\W+/g, '-'));
+  };
+
+  /* 1. Plataformas de Olivia (showDone): Palacio arcoíris, nivel 1 */
+  await pick('olivia');
+  await card(0);
+  await page.waitForSelector('#hud:not(.hide)');
+  await page.waitForTimeout(1200);
+  ok(await page.evaluate(() => window.TYO.test.legacy.plat.warp()), 'plataformas: Olivia aparece cerca de la meta');
+  await page.keyboard.down('ArrowRight');
+  const done1 = await page.waitForSelector('#scrDone:not(.hide)', { timeout: 25000 }).then(() => true, () => false);
+  await page.keyboard.up('ArrowRight');
+  ok(done1, 'plataformas: Olivia cruza la meta andando y sale la pantalla de nivel superado');
+  await toast('plataformas de Olivia: Palacio 1');
+  ok(await has(page, 'olivia', '3:nivel0'), 'álbum de Olivia: pegatina del Palacio arcoíris nivel 1');
+  await jsClick(page, '#doneMenu'); await page.waitForSelector('#scrLevels:not(.hide)');
+
+  /* 2. Copa clásica de Thiago (showDone; es la que sale sin WebGL): 5 goles */
+  await pick('thiago');
+  await page.evaluate(() => window.TYO.test.legacy.cup.start(1));
+  await page.waitForTimeout(800);
+  const t0 = Date.now();
+  while (!(await visible(page, '#scrDone')) && Date.now() - t0 < 60000) {
+    const s = await page.evaluate(() => window.TYO.test.legacy.cup.state());
+    if (s && s.state === 'play' && s.mode === 'shot' && !s.flight && !s.delay) {
+      // dispara arriba, al lado más lejos del portero, con las teclas 1-3 del juego
+      const col = [0, 1, 2].sort((a, b) => Math.abs(b - 1 - s.keeper) - Math.abs(a - 1 - s.keeper))[0];
+      await page.keyboard.press(String(col + 1));
+    }
+    await page.waitForTimeout(120);
+  }
+  ok(await visible(page, '#scrDone'), 'Copa clásica: cinco goles y pantalla de nivel superado');
+  await toast('Copa clásica: tiros a puerta');
+  ok(await has(page, 'thiago', '0:copa1'), 'álbum de Thiago: pegatina de la Copa (tiros a puerta)');
+  await jsClick(page, '#doneMenu'); await page.waitForSelector('#scrLevels:not(.hide)');
+  await page.waitForTimeout(800);
+
+  /* 3. Copa Thiago 3D (summary): prueba 1, las 12 puertas */
+  await card(0);
+  await page.waitForSelector('#arena:not(.hide)');
+  const gl = await page.evaluate(() => !!window.TYO.test.legacy.stadium.state().active);
+  ok(gl, 'Copa 3D: arranca con WebGL');
+  await page.locator('#trials button').first().click();
+  await page.click('#mStart');
+  await page.waitForTimeout(800);
+  ok(await page.evaluate(() => window.TYO.test.legacy.stadium.warp()), 'Copa 3D: Thiago llega a la última puerta (como al reintentar)');
+  const sum = await page.waitForFunction(() => document.getElementById('mTitle')?.textContent === 'Prueba superada' && !document.getElementById('brief').classList.contains('hide'), null, { timeout: 15000 }).then(() => true, () => false);
+  ok(sum, 'Copa 3D: cruza la puerta 12 y sale "Prueba superada"');
+  await toast('Copa 3D: prueba 1');
+  ok(await has(page, 'thiago', '0:3d0'), 'álbum de Thiago: pegatina de la Copa 3D prueba 1');
+  await jsClick(page, '#mBack'); await page.waitForSelector('#scrLevels:not(.hide)');
+  await page.waitForTimeout(800);
+
+  /* 4. Universo del cubo (complete): Cálculo extremo, 8 operaciones con el teclado numérico */
+  await card(1);
+  await page.waitForSelector('#isles:not(.hide)');
+  await page.click('#lab [data-try="0"]');
+  for (let q = 0; q < 8; q++) {
+    await page.waitForFunction(i => { const s = window.TYO.test.legacy.cube.state(); return s.mode === 0 && s.idx === i && !s.locked; }, q, { timeout: 10000 });
+    const ans = await page.evaluate(() => window.TYO.test.legacy.cube.state().answer);
+    for (const d of String(ans)) await page.click(`#lab [data-v="${d}"]`);
+    if (q === 0) await shot('cubo-calculo');
+    await page.click('#lab [data-v="✓"]');
+  }
+  const comp = await page.waitForSelector('#lab #redo', { timeout: 10000 }).then(() => true, () => false);
+  ok(comp, 'Universo del cubo: ocho operaciones tecleadas y reto completado');
+  await toast('Universo del cubo: cálculo');
+  ok(await has(page, 'thiago', '1:reto0'), 'álbum de Thiago: pegatina del reto de cálculo');
+  await jsClick(page, '#isleExit'); await page.waitForSelector('#scrLevels:not(.hide)');
+  await page.waitForTimeout(800);
+
+  /* 5. Templo del dragón: el paso de las nubes, 15 soles con los botones */
+  await card(2);
+  await page.waitForSelector('#tem:not(.hide)');
+  await page.locator('#txtT button').first().click();
+  await page.locator('#txtT button', { hasText: '¡Vamos!' }).click();
+  const pads = page.locator('#padsT button');
+  const t1 = Date.now();
+  let won = false;
+  while (Date.now() - t1 < 90000) {
+    const s = await page.evaluate(() => window.TYO.test.legacy.dragon.state());
+    if (!s.run) {
+      won = await page.locator('#txtT h2', { hasText: 'superada' }).count() > 0 || await page.locator('#txtT h2', { hasText: 'Maestro' }).count() > 0;
+      if (won) break;
+      await page.locator('#txtT button', { hasText: 'Repetir' }).click(); // perdió los corazones: otra vez
+      continue;
+    }
+    if (s.a !== null && s.lane !== s.a) await pads.nth(s.a === 0 ? 1 : s.a > s.lane ? 2 : 0).click();
+    await page.waitForTimeout(60);
+  }
+  ok(won, 'Templo del dragón: 15 soles atrapados con los botones');
+  await toast('Templo del dragón: nubes');
+  ok(await has(page, 'thiago', '2:prueba0'), 'álbum de Thiago: pegatina del Templo del dragón');
+  await jsClick(page, '#leaveT'); await page.waitForSelector('#scrLevels:not(.hide)');
+
+  /* 6. Se ven en el álbum, en la página de cada mundo */
+  for (const [kid, pg, ids] of [['thiago', 0, ['copa1', '3d0']], ['thiago', 1, ['reto0']], ['thiago', 2, ['prueba0']], ['olivia', 0, ['nivel0']]]) {
+    if ((await page.evaluate(() => window.TYO.kid)) !== kid) { await pick(kid); }
+    await page.waitForTimeout(600);
+    await page.click('#albumBtn');
+    await page.waitForSelector('#album:not(.hide)');
+    await page.evaluate(n => window.TYO.test.album.page(n), pg);
+    await page.waitForTimeout(300);
+    const owned = await page.locator('#album .slot:not(.no) span').allTextContents();
+    ok(owned.length === ids.length, `álbum de ${kid}, página ${pg + 1}: ${owned.length} pegatina(s) visibles (${owned.join(', ')})`);
+    await shot(`album-${kid}-${pg}`);
+    await page.evaluate(() => document.querySelector('#album [data-exit]').click());
+    await page.waitForSelector('#scrLevels:not(.hide)');
+  }
+  ok(errors.length === 0, 'mundos de siempre con ?test=1: sin errores de consola' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));
+  await ctx.close();
+}

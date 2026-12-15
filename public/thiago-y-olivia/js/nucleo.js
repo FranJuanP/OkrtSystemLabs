@@ -2,7 +2,25 @@
 // guardado seguro, celebraciones y utilidades de dibujo para las tarjetas.
 // Todo lo del juego original se usa a través del puente window.TYO.
 
+import { makeClock } from './pausa.js';
+
 export const T = () => window.TYO;
+/** ganchos de prueba: solo con ?test=1 en la dirección (o desde las pruebas automáticas) */
+export const testing = () => { try { return !!window.__TYO_TEST__ || /[?&]test=1(&|$)/.test(location.search); } catch { return false; } };
+
+/* ---------- tiempo de juego (se congela en la pausa) ---------- */
+export const clock = makeClock();
+export const now = () => clock.now();
+export const after = (fn, ms) => clock.after(fn, ms);
+export const cancel = id => clock.cancel(id);
+/** como requestAnimationFrame, con el tiempo de juego; en pausa espera a reanudar */
+export function frame(fn) {
+  const tok = { dead: false, id: 0 };
+  const go = () => { if (tok.dead) return; if (clock.paused) clock.hold(() => { tok.id = requestAnimationFrame(go); }); else fn(clock.now()); };
+  tok.id = requestAnimationFrame(go);
+  return tok;
+}
+export function cancelFrame(tok) { if (tok && typeof tok === 'object') { tok.dead = true; cancelAnimationFrame(tok.id); } }
 export const reduced = () => {
   try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; }
 };
@@ -36,6 +54,9 @@ const CSS = `
 .tyo button.cta{background:var(--acc);color:#082c3c}
 .tyo button[disabled]{opacity:.45}
 .tyo>header{display:flex;align-items:center;justify-content:space-between;gap:6px;max-width:1180px;width:100%;margin:0 auto 8px;flex:none}
+.tyo>header .tyo-r{display:flex;gap:6px;align-items:center}
+.tyo>header [data-pause]{width:52px;padding:0;font-size:22px}
+.tyo-pause{z-index:150}
 .tyo>header b{font-size:clamp(13px,2.2vmin,20px);letter-spacing:1px;text-align:center;text-transform:uppercase}
 .tyo>main{margin:auto;width:min(100%,1120px);padding:6px 0;flex:1;display:flex;flex-direction:column;justify-content:center}
 .tyo .sheet{background:#0b1536f2;border:1px solid #7790db69;padding:clamp(12px,3vmin,28px);box-shadow:0 14px 36px #05082766;border-radius:24px}
@@ -63,14 +84,17 @@ function style() {
 }
 
 /* ---------- pantalla a pantalla completa ----------
-   screen({id,title,accent,bg,onExit,extra}) -> {root, main, head, show, hide, title(text)} */
-export function screen({ id, title, accent = '#72f9d1', bg, onExit, extra }) {
+   screen({id,title,accent,bg,onExit,extra,pause}) -> {root, main, show, hide, title(text), extra, exit, pause, resume}
+   pause: {onPause(), onResume()} añade el botón ⏸ con el panel Continuar / Salir al menú.
+   onResume() puede devolver false para que la música siga callada (piano tocando). */
+let pausedScreen = null;
+export function screen({ id, title, accent = '#72f9d1', bg, onExit, extra, pause }) {
   style();
   let root = document.getElementById(id);
   if (!root) {
     root = document.createElement('section');
     root.id = id; root.className = 'tyo hide';
-    root.innerHTML = '<header><button data-exit>‹ Mundos</button><b></b><span data-extra></span></header><main></main>';
+    root.innerHTML = '<header><button data-exit>‹ Mundos</button><b></b><span class="tyo-r"><span data-extra></span><button data-pause aria-label="Pausa" hidden>⏸</button></span></header><main></main>';
     document.body.appendChild(root);
   }
   root.style.setProperty('--acc', accent);
@@ -87,12 +111,55 @@ export function screen({ id, title, accent = '#72f9d1', bg, onExit, extra }) {
       if (!label) return;
       const b = document.createElement('button'); b.textContent = label; b.onclick = fn; slot.appendChild(b);
     },
-    exit() { try { onExit && onExit(); } catch { /* nada */ } root.classList.add('hide'); T().quiet(); T().showLevels(); },
+    exit() {
+      pausedScreen = null; closePanel(); if (clock.paused) clock.resume();
+      try { onExit && onExit(); } catch { /* nada */ } root.classList.add('hide'); T().quiet(); T().showLevels();
+    },
+    get paused() { return pausedScreen === api; },
+    pause() {
+      if (!pause || pausedScreen || root.classList.contains('hide')) return false;
+      pausedScreen = api; clock.pause();
+      try { pause.onPause && pause.onPause(); } catch { /* nada */ }
+      T().quiet(); T().soundtrack.pause(); T().sfx && T().tone(520, .12, 'triangle', .06, 380);
+      openPanel(api);
+      T().say('Pausa. Toca el botón amarillo para seguir jugando.');
+      return true;
+    },
+    resume() {
+      if (pausedScreen !== api) return false;
+      pausedScreen = null; closePanel(); T().quiet();
+      clock.resume();
+      let music = true;
+      try { music = !pause.onResume || pause.onResume() !== false; } catch { /* nada */ }
+      if (music) T().soundtrack.resume();
+      return true;
+    },
   };
   root.querySelector('[data-exit]').onclick = () => api.exit();
+  const pb = root.querySelector('[data-pause]');
+  pb.hidden = !pause;
+  pb.onclick = () => api.pause();
+  if (pause && !root.dataset.pauseWired) {
+    root.dataset.pauseWired = '1';
+    document.addEventListener('visibilitychange', () => { if (document.hidden) api.pause(); });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && !root.classList.contains('hide')) { e.preventDefault(); if (api.paused) api.resume(); else api.pause(); } });
+  }
   if (extra) api.extra(extra[0], extra[1]);
   return api;
 }
+
+/* panel de pausa con el mismo estilo que el del juego (.ov .box .btn) */
+let panel = null;
+function openPanel(api) {
+  closePanel();
+  panel = document.createElement('div');
+  panel.className = 'ov dim tyo-pause';
+  panel.innerHTML = '<div class="box"><p class="msg">Pausa</p><div class="row"><button class="btn" data-go>Continuar</button><button class="btn alt" data-out>Salir al menú</button></div></div>';
+  panel.querySelector('[data-go]').onclick = () => { T().sfx.star(); api.resume(); };
+  panel.querySelector('[data-out]').onclick = () => api.exit();
+  document.body.appendChild(panel);
+}
+function closePanel() { if (panel) { panel.remove(); panel = null; } }
 
 export function html(el, s) { el.innerHTML = s; return el; }
 export const $ = (root, sel) => root.querySelector(sel);
@@ -113,26 +180,26 @@ export function celebrate(text, ms = 2200) {
   const bits = reduced() ? [] : Array.from({ length: 90 }, () => ({
     x: W / 2, y: H * .45, vx: (Math.random() - .5) * 900, vy: -Math.random() * 800 - 200,
     r: Math.random() * 6, s: 6 + Math.random() * 8, c: cols[Math.random() * cols.length | 0], w: Math.random() * 10 }));
-  let last = performance.now(), t0 = last;
-  function frame(now) {
-    const dt = Math.min(.05, (now - last) / 1000); last = now;
+  let last = now(), t0 = last;
+  function step(t) {
+    const dt = Math.min(.05, (t - last) / 1000); last = t;
     g.clearRect(0, 0, W, H);
     for (const b of bits) {
       b.vy += 900 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.r += b.w * dt;
       g.save(); g.translate(b.x, b.y); g.rotate(b.r); g.fillStyle = b.c; g.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2); g.restore();
     }
-    if (now - t0 < ms && box.isConnected) requestAnimationFrame(frame); else box.remove();
+    if (t - t0 < ms && box.isConnected) frame(step); else box.remove();
   }
-  requestAnimationFrame(frame);
-  return new Promise(r => setTimeout(r, ms));
+  frame(step);
+  return new Promise(r => after(r, ms));
 }
 
 /* ---------- temporizador de inactividad (para repetir la consigna) ---------- */
 export function idle(fn, ms = 8000) {
   let t = 0, on = true;
-  const arm = () => { clearTimeout(t); if (on) t = setTimeout(() => { if (on) { fn(); arm(); } }, ms); };
+  const arm = () => { cancel(t); if (on) t = after(() => { if (on) { fn(); arm(); } }, ms); };
   arm();
-  return { poke: arm, stop() { on = false; clearTimeout(t); } };
+  return { poke: arm, stop() { on = false; cancel(t); } };
 }
 
 /* ---------- utilidades de dibujo para tarjetas (canvas 480x240) ---------- */
@@ -173,4 +240,7 @@ export function shadowText(g, text, x, y, size, color = '#fff') {
 }
 
 /* ---------- espera ---------- */
-export const wait = ms => new Promise(r => setTimeout(r, ms));
+export const wait = ms => new Promise(r => after(r, ms));
+
+/* ---------- gancho de prueba: el reloj de juego ---------- */
+if (testing() && T()) { T().test = T().test || {}; T().test.clock = clock; }

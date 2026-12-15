@@ -1,7 +1,7 @@
 // Álbum de pegatinas (los dos niños): botón "Mi álbum" en la pantalla de
 // mundos, páginas por mundo, contador X de Y, página final con todas,
 // animación de pegatina nueva y sorpresa diaria por jugar.
-import { T, screen, load, save } from './nucleo.js';
+import { T, testing, screen, load, save } from './nucleo.js';
 import * as A from './album-datos.js';
 import { drawSticker } from './album-pegatinas.js';
 
@@ -197,7 +197,7 @@ const B = T();
 if (B) {
   B.album = { award, daily, open, data: read };
   B.levelsHooks.push(levelsHook);
-  if (window.__TYO_TEST__) {
+  if (testing()) {
     B.test = B.test || {};
     B.test.album = { open, page: n => { page = n; render(T().kid); }, data: read, daily, award, counts: kid => A.counts(read(), kid) };
   }

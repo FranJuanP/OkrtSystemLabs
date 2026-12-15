@@ -1,5 +1,5 @@
 // Mundo "Piano" (Thiago): teclado de octava y media, notas que caen y tres modos.
-import { T, registerWorld, screen, load, save, celebrate, reduced, sky, sparkles, star, rr } from './nucleo.js';
+import { T, testing, now as gnow, after, cancel, frame, cancelFrame, registerWorld, screen, load, save, celebrate, reduced, sky, sparkles, star, rr } from './nucleo.js';
 import * as P from './piano-musica.js';
 
 const KEY = 'tyoPiano';
@@ -92,12 +92,12 @@ function home() {
   S.main.querySelectorAll('[data-m]').forEach(b => (b.onclick = () => start(songIdx, MODES[+b.dataset.m].id)));
 }
 function preview(song) { // las cuatro primeras notas
-  let t = 0; song.notes.slice(0, 4).forEach(([n, b]) => { if (n) setTimeout(() => { noteOn(n, .7); setTimeout(() => noteOff(n), 250); }, t); t += b * 60000 / song.bpm * .8; });
+  let t = 0; song.notes.slice(0, 4).forEach(([n, b]) => { if (n) after(() => { noteOn(n, .7); after(() => noteOff(n), 250); }, t); t += b * 60000 / song.bpm * .8; });
 }
 
 function stop() {
   if (!run) return;
-  cancelAnimationFrame(run.raf); run.ro.disconnect();
+  cancelFrame(run.raf); run.ro.disconnect();
   for (const n of [...voices.keys()]) noteOff(n, true);
   run = null;
 }
@@ -113,7 +113,7 @@ function start(i, mode) {
   const cv = S.main.querySelector('canvas'), g = cv.getContext('2d');
   const kb = P.keyboard();
   const R = run = {
-    song, mode, notes, cv, g, kb, time: 0, last: performance.now(), held: new Map(), lit: new Map(), sparks: [], msg: '', msgT: 0,
+    song, mode, notes, cv, g, kb, time: 0, last: gnow(), held: new Map(), lit: new Map(), sparks: [], msg: '', msgT: 0,
     next: 0, scorer: mode === 'play' ? new P.Scorer(notes) : null, waiting: false, ended: false, speed: 1, auto: false, idle: 0,
   };
   const fit = () => {
@@ -147,13 +147,13 @@ function start(i, mode) {
   const up = e => { const n = R.held.get(e.pointerId); if (n !== undefined) { R.held.delete(e.pointerId); release(n); } };
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => cv.addEventListener(t, up));
   T().say(M.say);
-  R.raf = requestAnimationFrame(loop);
+  R.raf = frame(loop);
 }
 
 function press(n) {
   const R = run; if (!R || R.ended) return;
   noteOn(n);
-  R.lit.set(n, performance.now()); R.idle = 0;
+  R.lit.set(n, gnow()); R.idle = 0;
   if (R.mode === 'learn') {
     const x = R.notes[R.next];
     if (x && R.waiting) {
@@ -168,12 +168,12 @@ function press(n) {
 function release(n) { noteOff(n); }
 function good(x, kind) {
   const R = run, { kw, hit } = R.geo(), k = R.kb.keys.find(k => k.n === x.n);
-  R.msg = kind === 'perfect' ? '¡Perfecto!' : '¡Bien!'; R.msgT = performance.now();
+  R.msg = kind === 'perfect' ? '¡Perfecto!' : '¡Bien!'; R.msgT = gnow();
   if (!reduced()) for (let j = 0; j < 14; j++) R.sparks.push({ x: (k.x + k.w / 2) * kw, y: hit, vx: (Math.random() - .5) * 500 * R.dpr, vy: -Math.random() * 600 * R.dpr, life: .6, c: P.noteColor(x.n) });
   x.done = true;
 }
 let lastSay = 0;
-function say1(t) { const now = performance.now(); if (now - lastSay > 2500) { lastSay = now; T().say(t); } }
+function say1(t) { const now = gnow(); if (now - lastSay > 2500) { lastSay = now; T().say(t); } }
 
 function loop(now) {
   const R = run; if (!R) return;
@@ -183,23 +183,23 @@ function loop(now) {
     const x = R.notes[R.next];
     if (x && R.time >= x.t) { R.time = x.t; if (!R.waiting) { R.waiting = true; R.idle = 0; } R.idle += dt; if (R.idle > 8) { R.idle = 0; say1(`Toca el ${P.spokenName(x.n)}.`); } }
     else R.time += dt;
-    if (R.auto && R.waiting) press(x.n), setTimeout(() => release(x.n), 60);
+    if (R.auto && R.waiting) press(x.n), after(() => release(x.n), 60);
     if (!x && R.time > (R.notes.at(-1).t + R.notes.at(-1).d + .4)) finish();
   } else {
     R.time += dt;
     if (R.mode === 'listen') while (R.next < R.notes.length && R.notes[R.next].t <= R.time) {
       const x = R.notes[R.next++]; noteOn(x.n, .9); R.lit.set(x.n, now); x.done = true;
-      setTimeout(() => noteOff(x.n), Math.max(120, x.d * 1000 / R.speed * .9));
+      after(() => noteOff(x.n), Math.max(120, x.d * 1000 / R.speed * .9));
     }
     if (R.mode === 'play') {
-      if (R.auto) for (const x of R.notes) if (!x.hit && R.time >= x.t) press(x.n), setTimeout(() => release(x.n), 60);
+      if (R.auto) for (const x of R.notes) if (!x.hit && R.time >= x.t) press(x.n), after(() => release(x.n), 60);
       R.scorer.expire(R.time);
     }
     if (R.time > end) finish();
   }
   if (!run) return;
   draw(now);
-  R.raf = requestAnimationFrame(loop);
+  R.raf = frame(loop);
 }
 
 function draw(now) {
@@ -317,12 +317,14 @@ function paintCard(g, w, h) {
 function launch() {
   if (!S) {
     const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
-    S = screen({ id: 'piano', title: 'Piano', accent: '#38b6ff', bg: 'radial-gradient(circle at 70% 0,#3b1a7a,#0d0828 70%)', onExit: () => stop() });
-    document.addEventListener('visibilitychange', () => { if (document.hidden && run) home(); });
+    S = screen({ id: 'piano', title: 'Piano', accent: '#38b6ff', bg: 'radial-gradient(circle at 70% 0,#3b1a7a,#0d0828 70%)', onExit: () => stop(), pause: {
+      onPause() { for (const n of [...voices.keys()]) noteOff(n, true); if (run) run.held.clear(); },
+      onResume: () => !run, // mientras suena una canción, la música de fondo sigue callada
+    } });
     addEventListener('keydown', e => {
       if (!run || e.repeat) return;
       const map = 'asdfghjklñ'.indexOf(e.key.toLowerCase());
-      if (map >= 0) { const n = P.keyboard().keys.filter(k => !k.black)[map]?.n; if (n) press(n), setTimeout(() => noteOff(n), 200); }
+      if (map >= 0) { const n = P.keyboard().keys.filter(k => !k.black)[map]?.n; if (n) press(n), after(() => noteOff(n), 200); }
     });
   }
   S.show(); home();
@@ -331,7 +333,7 @@ function launch() {
 
 registerWorld({ id: 'piano', order: 2, kid: 'thiago', name: 'Piano mágico', hint: '6 canciones · Escuchar, aprender y tocar', paint: paintCard, launch });
 
-if (window.__TYO_TEST__) {
+if (testing()) {
   window.TYO.test = window.TYO.test || {};
   window.TYO.test.piano = {
     start: (i, mode) => { songIdx = i; start(i, mode); },

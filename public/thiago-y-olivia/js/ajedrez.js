@@ -1,5 +1,5 @@
 // Mundo "Ajedrez" (Thiago): lecciones con un personaje por pieza y problemas de mate en 1.
-import { T, registerWorld, screen, load, save, celebrate, reduced, sky, sparkles, star, wait } from './nucleo.js';
+import { T, testing, now as gnow, after, cancel, frame, cancelFrame, registerWorld, screen, load, save, celebrate, reduced, sky, sparkles, star, wait } from './nucleo.js';
 import * as E from './ajedrez-motor.js';
 import { LESSONS, PUZZLES, LEVEL_NAMES, MATE_MILESTONES } from './ajedrez-datos.js';
 import { drawPiece } from './ajedrez-piezas.js';
@@ -47,11 +47,11 @@ function makeBoard(host) {
   };
   cv.addEventListener('pointerdown', e => { e.preventDefault(); st.down = at(e); if (st.onTap) st.onTap(st.down, 'down'); });
   cv.addEventListener('pointerup', e => { const s = at(e); if (s >= 0 && s !== st.down && st.onTap) st.onTap(s, 'drop'); st.down = -1; });
-  function loop() { draw(); if (st.anim || st.reveal) requestAnimationFrame(loop); }
-  st.kick = () => requestAnimationFrame(loop);
+  function loop() { draw(); if (st.anim || st.reveal) frame(loop); }
+  st.kick = () => frame(loop);
   function draw() {
     const { g, size } = st; if (!size) return;
-    const q = size / 8, now = performance.now();
+    const q = size / 8, now = gnow();
     for (let i = 0; i < 64; i++) {
       const x = (i & 7) * q, y = (i >> 3) * q;
       g.fillStyle = ((i & 7) + (i >> 3)) % 2 ? DARK : LIGHT; g.fillRect(x, y, q, q);
@@ -92,8 +92,8 @@ function makeBoard(host) {
     }
   }
   st.draw = draw;
-  st.animate = (from, to, piece) => new Promise(r => { st.anim = { from, to, piece, t0: performance.now(), dur: 260, done: r }; st.kick(); });
-  requestAnimationFrame(fit);
+  st.animate = (from, to, piece) => new Promise(r => { st.anim = { from, to, piece, t0: gnow(), dur: 260, done: r }; st.kick(); });
+  frame(fit);
   return st;
 }
 
@@ -136,7 +136,7 @@ function lesson(i) {
   const demo = E.sq(l.demo);
   board.faces = true;
   board.pieces = Array(64).fill(null); board.pieces[demo] = l.piece.toUpperCase();
-  const show = () => { board.targets = E.pieceTargets(l.piece, demo, []); board.reveal = performance.now(); board.kick(); say(l.talk); };
+  const show = () => { board.targets = E.pieceTargets(l.piece, demo, []); board.reveal = gnow(); board.kick(); say(l.talk); };
   show();
   S.main.querySelector('[data-again]').onclick = show;
   S.main.querySelector('[data-go]').onclick = () => challenge(i, false);
@@ -187,7 +187,7 @@ function challenge(i, guided) {
   };
   S.main.querySelector('[data-reset]').onclick = () => challenge(i, m.guided);
   S.main.querySelector('[data-learn]').onclick = () => lesson(i);
-  if (window.__TYO_TEST__) testHook.solveLesson = async () => {
+  if (testing()) testHook.solveLesson = async () => {
     while (mode === m && m.stars.length) await go(E.bestStarStep(l.piece, m.at, m.stars));
   };
 }
@@ -265,7 +265,7 @@ function puzzle(i) {
   S.main.querySelector('[data-hint]').onclick = showHint;
   S.main.querySelector('[data-prev]').onclick = () => i && puzzle(i - 1);
   S.main.querySelector('[data-next]').onclick = () => (i < PUZZLES.length - 1 ? puzzle(i + 1) : home());
-  if (window.__TYO_TEST__) testHook.solvePuzzle = () => play(mates.find(x => !x.promo || x.promo === 'Q'));
+  if (testing()) testHook.solvePuzzle = () => play(mates.find(x => !x.promo || x.promo === 'Q'));
 }
 
 const art = p => ({ p: 'el peón', n: 'el caballo', b: 'el alfil', r: 'la torre', q: 'la dama', k: 'el rey' })[p.toLowerCase()];
@@ -317,7 +317,7 @@ const testHook = {};
 function launch() {
   if (!S) {
     const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
-    S = screen({ id: 'chess', title: 'Ajedrez', accent: '#ffd23f', bg: 'radial-gradient(circle at 20% 0,#4b2a8a,#140c36 70%)', onExit: () => { mode = null; } });
+    S = screen({ id: 'chess', title: 'Ajedrez', accent: '#ffd23f', bg: 'radial-gradient(circle at 20% 0,#4b2a8a,#140c36 70%)', onExit: () => { mode = null; }, pause: {} });
   }
   T().soundtrack.play('ajedrez');
   S.show(); home();
@@ -326,7 +326,7 @@ function launch() {
 
 registerWorld({ id: 'ajedrez', order: 1, kid: 'thiago', name: 'Castillo del ajedrez', hint: 'Lecciones · Mate en 1', paint: paintCard, launch });
 
-if (window.__TYO_TEST__) {
+if (testing()) {
   window.TYO.test = window.TYO.test || {};
   window.TYO.test.ajedrez = { lesson: i => challenge(i, false), puzzle, hook: testHook, data: () => (read(), data) };
 }

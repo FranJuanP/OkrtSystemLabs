@@ -12,6 +12,27 @@ async function openWorld(page, h, kid, title, sel) {
   h.ok(true, `${title} abre`);
 }
 const exit = (page, sel) => page.evaluate(s => document.querySelector(s + ' [data-exit]').click(), sel);
+// pausa: congela el tiempo de juego, Continuar sigue donde estaba
+async function pauseCheck(page, h, sel, label, extra) {
+  await page.click(sel + ' [data-pause]');
+  await page.waitForSelector('.tyo-pause');
+  const t1 = await page.evaluate(() => window.TYO.test.clock.now());
+  const before = extra && await extra();
+  await page.waitForTimeout(1500);
+  const t2 = await page.evaluate(() => window.TYO.test.clock.now());
+  const during = extra && await extra();
+  h.ok(t1 === t2 && JSON.stringify(before) === JSON.stringify(during), `${label}: la pausa congela el tiempo`);
+  h.ok(await page.locator('.tyo-pause .btn', { hasText: 'Continuar' }).count() === 1 && await page.locator('.tyo-pause .btn', { hasText: 'Salir al menú' }).count() === 1, `${label}: panel Continuar / Salir al menú`);
+  await shot(page, h, label + '-pausa');
+  return { t2, before };
+}
+async function resumeCheck(page, h, label) {
+  await page.click('.tyo-pause [data-go]');
+  await page.waitForTimeout(400);
+  const t3 = await page.evaluate(() => window.TYO.test.clock.now());
+  h.ok(!(await page.$('.tyo-pause')) && !(await page.evaluate(() => window.TYO.test.clock.paused)), `${label}: Continuar reanuda`);
+  return t3;
+}
 const shot = (page, h, n) => h.shots && page.screenshot({ path: path.join(h.shots, `${h.name}-${n}.png`) });
 
 export default [
@@ -26,6 +47,7 @@ export default [
       await page.waitForTimeout(500);
       h.ok(await page.evaluate(() => !!window.TYO.test.ajedrez.data().lessons.r), 'ajedrez: lección de la torre superada');
       await shot(page, h, 'ajedrez-leccion');
+      await pauseCheck(page, h, '#chess', 'ajedrez'); await resumeCheck(page, h, 'ajedrez');
       // jugada real con toques: problema 1, torre de a1 a a8
       await page.evaluate(() => window.TYO.test.ajedrez.puzzle(0));
       await page.waitForTimeout(400);
@@ -61,6 +83,11 @@ export default [
       const box = await page.locator('#piano .stage canvas').boundingBox();
       await page.mouse.click(box.x + box.width / 22, box.y + box.height - 20);
       await shot(page, h, 'piano-tocar');
+      const st = () => page.evaluate(() => window.TYO.test.piano.state().time);
+      const { before: tp } = await pauseCheck(page, h, '#piano', 'piano', st);
+      await resumeCheck(page, h, 'piano');
+      const tq = await st();
+      h.ok(tq >= tp && tq - tp < 1, `piano: la canción sigue donde estaba (${tp.toFixed(2)} s -> ${tq.toFixed(2)} s)`);
       await page.evaluate(() => window.TYO.test.piano.auto(3));
       await page.waitForFunction(() => !window.TYO.test.piano.state() || window.TYO.test.piano.state().ended, null, { timeout: 30000 });
       h.ok(await page.evaluate(() => (window.TYO.test.piano.data().songs.boton?.stars || 0) >= 1), 'piano: Debajo un botón tocada con estrellas');
@@ -95,8 +122,10 @@ export default [
       await page.waitForTimeout(600);
       h.ok(await page.evaluate(() => window.TYO.test.rubik.data().libre >= 1), 'cubo: modo libre resuelto');
       await page.waitForTimeout(2300);
-      await exit(page, '#rubik');
+      await pauseCheck(page, h, '#rubik', 'cubo');
+      await page.click('.tyo-pause [data-out]');
       await page.waitForSelector('#scrLevels:not(.hide)');
+      h.ok(!(await page.$('.tyo-pause')) && !(await page.evaluate(() => window.TYO.test.clock.paused)), 'cubo: Salir al menú desde la pausa');
     },
   },
   {
@@ -124,7 +153,14 @@ export default [
       await page.evaluate(() => window.TYO.test.escuela.start(0));
       await page.waitForTimeout(2200); await ready();
       await shot(page, h, 'escuela-colores');
-      for (let k = 0; k < 5; k++) { await ready(); await page.evaluate(() => window.TYO.test.escuela.answer()); await page.waitForTimeout(300); }
+      await ready(); await page.evaluate(() => window.TYO.test.escuela.answer()); await page.waitForTimeout(200);
+      const es = () => page.evaluate(() => window.TYO.test.escuela.state());
+      const { before: e0 } = await pauseCheck(page, h, '#school', 'escuela', es);
+      h.ok(e0.locked, 'escuela: la pausa llega con la ronda siguiente pendiente');
+      await resumeCheck(page, h, 'escuela');
+      await ready();
+      h.ok(!(await es()).locked, 'escuela: al reanudar llega la ronda siguiente');
+      for (let k = 1; k < 5; k++) { await ready(); await page.evaluate(() => window.TYO.test.escuela.answer()); await page.waitForTimeout(300); }
       await page.waitForFunction(() => window.TYO.test.escuela.state()?.reward, null, { timeout: 30000 });
       await page.waitForTimeout(900);
       await shot(page, h, 'escuela-premio');

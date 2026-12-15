@@ -1,5 +1,5 @@
 // Cambia VERSION cada vez que subas una versión nueva del juego.
-const VERSION = 'v38';
+const VERSION = 'v39';
 const CACHE = 'thiago-olivia-' + VERSION;
 const FILES = [
   './',
@@ -20,6 +20,7 @@ const FILES = [
   './js/escuela.js',
   './js/inicio.js',
   './js/nucleo.js',
+  './js/pausa.js',
   './js/piano-musica.js',
   './js/piano.js',
   './js/rubik-modelo.js',

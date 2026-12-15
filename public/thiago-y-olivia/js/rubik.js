@@ -1,7 +1,7 @@
 // Mundo "Entrenador del cubo" (Thiago): método por capas a partir de las dos
 // primeras caras, con flechas sobre el cubo 3D, giros con botones o arrastrando,
 // comprobación del resultado y modo libre con mezcla y pista.
-import { T, registerWorld, screen, load, save, celebrate, reduced, sky, sparkles, star } from './nucleo.js';
+import { T, testing, now as gnow, after, cancel, frame, cancelFrame, registerWorld, screen, load, save, celebrate, reduced, sky, sparkles, star } from './nucleo.js';
 import * as C from './rubik-modelo.js';
 
 const KEY = 'tyoRubik';
@@ -120,15 +120,15 @@ function makeCube(host, onMove) {
   }
   K.draw = draw;
   K.turn = m => new Promise(res => {
-    const info = C.moveInfo(m), target = info.q * Math.PI / 2, t0 = performance.now(), dur = reduced() ? 0 : 230 * Math.abs(info.q);
+    const info = C.moveInfo(m), target = info.q * Math.PI / 2, t0 = gnow(), dur = reduced() ? 0 : 230 * Math.abs(info.q);
     T().tone(240 + Math.random() * 40, .05, 'triangle', .04);
     const step = now => {
       const t = dur ? Math.min(1, (now - t0) / dur) : 1, e = 1 - (1 - t) ** 3;
       K.anim = { axis: info.axis, layer: info.layer, angle: target * e };
       if (t >= 1) { K.anim = null; K.state = C.applyMove(K.state, m); draw(); res(); return; }
-      draw(); requestAnimationFrame(step);
+      draw(); frame(step);
     };
-    requestAnimationFrame(step);
+    frame(step);
   });
   // toques: arrastrar una pegatina gira su capa; arrastrar el fondo gira la vista
   const local = e => { const r = cv.getBoundingClientRect(), d = cv.width / r.width; return [(e.clientX - r.left) * d, (e.clientY - r.top) * d]; };
@@ -163,7 +163,7 @@ function makeCube(host, onMove) {
   const up = () => { K.drag = null; };
   ['pointerup', 'pointercancel'].forEach(t => cv.addEventListener(t, up));
   K.dispose = () => K.ro.disconnect();
-  requestAnimationFrame(fit);
+  frame(fit);
   return K;
 }
 
@@ -227,7 +227,7 @@ function guided(i) {
       s.fails++;
       msg('Ese giro no era. Lo deshago por ti: mira la flecha amarilla.');
       say('Uy, ese giro no era. Lo deshago por ti. Mira la flecha amarilla: ' + C.MOVE_TEXT[want] + '.');
-      await cube.turn(m); await new Promise(r => setTimeout(r, 250)); await cube.turn(C.invertMove(m));
+      await cube.turn(m); await new Promise(r => after(r, 250)); await cube.turn(C.invertMove(m));
       cube.busy = false; sync();
     }
   };
@@ -295,7 +295,7 @@ function free(n) {
       session = null;
     }
   };
-  if (window.__TYO_TEST__) testHook.solveFree = async () => { for (const m of C.invertAlg(C.simplify(s.hist)).flatMap(x => C.quarters([x]))) await s.onMove(m); };
+  if (testing()) testHook.solveFree = async () => { for (const m of C.invertAlg(C.simplify(s.hist)).flatMap(x => C.quarters([x]))) await s.onMove(m); };
 }
 
 /* ---------------- tarjeta ---------------- */
@@ -318,7 +318,7 @@ const testHook = {};
 function launch() {
   if (!S) {
     const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
-    S = screen({ id: 'rubik', title: 'Entrenador del cubo', accent: '#ffd500', bg: 'radial-gradient(circle at 30% 0,#0d5a6e,#061a2e 70%)', onExit: () => { session = null; } });
+    S = screen({ id: 'rubik', title: 'Entrenador del cubo', accent: '#ffd500', bg: 'radial-gradient(circle at 30% 0,#0d5a6e,#061a2e 70%)', onExit: () => { session = null; }, pause: {} });
   }
   S.show(); home();
   say('¡Hola, Thiago! Ya sabes hacer las dos primeras caras. Vamos a aprender a terminar el cubo.');
@@ -326,7 +326,7 @@ function launch() {
 
 registerWorld({ id: 'rubik', order: 3, kid: 'thiago', name: 'Entrenador del cubo', hint: 'Método por capas · Modo libre', paint: paintCard, launch });
 
-if (window.__TYO_TEST__) {
+if (testing()) {
   window.TYO.test = window.TYO.test || {};
   window.TYO.test.rubik = {
     step: guided, free,

@@ -828,6 +828,8 @@ function moveY(o){o.y+=o.vy*DT;o.on=0;const x0=Math.floor(o.x/T),x1=Math.floor((
   if(hit>=0){o.y=(ty+1)*T;o.vy=0;if(o===P)headHit(hit,ty)}}}
 function headHit(x,y){if(L.g[y][x]==='?'){L.g[y][x]='u';sfx.block();pops.push({x:(x+.5)*T,y:y*T-6,vy:-560,t:0})}else sfx.bump()}
 let quizIndex=0;
+/* modo de prueba (?test=1): ganchos para que las pruebas automáticas superen niveles reales */
+const TYO_T=/[?&]test=1(&|$)/.test(location.search),TYO_L=TYO_T?(window.TYO_LEGADO=window.TYO_LEGADO||{}):{};
 function askSum(){
  state='quiz';keys.l=keys.r=keys.j=jbuf=0;
  const a=3+Math.floor(Math.random()*5),b=2+Math.floor(Math.random()*5);
@@ -1865,6 +1867,9 @@ function stadium(){
  addEventListener('blur',pause);document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
  addEventListener('resize',()=>{if(active){sizing();scene()}});
  screen.addEventListener('webglcontextlost',e=>{e.preventDefault();pause();gl=null;leave()});
+ TYO_L.stadium={state:()=>({active,paused,level,phase,goals,fail}),
+  warp(){if(level!==0||phase!=='rush'||paused)return false;const s=gates.length-1;for(let i=0;i<s;i++)gates[i].done=true;goals=s;
+   player.z=gates[s].z+3;player.x=gates[s].x;ball.x=player.x+.53;ball.z=player.z-.65;def=def.filter(a=>a.z<=gates[s].z);return true}};
  return function launch(i=-1){
  if(active)return;
  if(!gl&&!init()){gl=null;startLevel(0);say('Modo clásico. Este navegador no ha podido activar los gráficos en tres dimensiones.');return}
@@ -1879,6 +1884,7 @@ function cubeWorld(){
  let mode=-1,idx,answer,question,mistakes,help,assisted,level,full,locked,delay,record={},moves,cube,hist,rot,selected,yaw,pitch,canvas,g,drag,frame,hits,initial,depth;
  const faces=['R','L','U','D','F','B'],colors=['#fa5158','#ff922f','#f4f8ff','#ffe34f','#22da8b','#43a4ff'],names=['roja','naranja','blanca','amarilla','verde','azul'];
  const active=()=>!area.classList.contains('hide');
+ TYO_L.cube={state:()=>({mode,idx,locked,answer:question?question[1]:null})};
  const el=id=>area.querySelector('#'+id);
  function stop(){clearTimeout(delay);if(frame)cancelAnimationFrame(frame);frame=0;drag=rot=null;quiet()}
  function view(html){main.innerHTML=html;area.scrollTop=0}
@@ -2056,6 +2062,7 @@ const root=$('#tem'),sky=$('#sky'),c=sky.getContext('2d'),veil=$('#veilT'),txt=$
 face.src=FACES.thiago;
 let run=false,raf,last,t=0,w,h,s,mid,span,y0,y1,k=0,lane=0,x=0,p=0,life,win,events=[],msg='',until=0,flash=0,shield=0,cd=0,stars=[],trace=[],medals=[];
 const rnd=n=>Math.floor(Math.random()*n),lanes=[-1,0,1],pi=Math.PI;
+TYO_L.dragon={state:()=>({k,win,life,run,lane,a:events[0]?events[0].a:null,z:events[0]?events[0].z:0})};
 function resize(){w=innerWidth;h=innerHeight;let d=Math.min(devicePixelRatio||1,1.6,1600/w);sky.width=w*d;sky.height=h*d;c.setTransform(d,0,0,d,0,0);mid=w/2;s=Math.min(w/760,h/590);span=Math.min(w*.31,h*.49);y0=h*.34;y1=h*.79-20}
 function ball(a,b,r,col,sy=1){c.beginPath();c.ellipse(a,b,r,r*sy,0,0,pi*2);c.fillStyle=col;c.fill()}
 function line(a,b,u,v,col,z){c.beginPath();c.moveTo(a,b);c.lineTo(u,v);c.strokeStyle=col;c.lineWidth=z;c.stroke()}
@@ -2144,7 +2151,14 @@ return ()=>{state='menu';L=null;hideAll();for(let i of ['hud','ctlL','ctlR'])$('
  Object.assign(B,{say,sfx,tone,soundtrack,art,FACES,NAME,hideAll,showLevels,quiet,
   AC:()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume().catch(()=>{})}catch(e){}return AC},
   enter(){state='menu';cup=null;mini=null;L=null;quiet();hideAll();['hud','ctlL','ctlR'].forEach(i=>$('#'+i).classList.add('hide'))},
-  award(...a){try{B.album&&B.album.award(...a)}catch(e){}}})}
+  award(...a){try{B.album&&B.album.award(...a)}catch(e){}}})
+ if(TYO_T){B.test=B.test||{};B.test.legacy=TYO_L;
+  TYO_L.plat={state:()=>({state,lvN,stage,finish:L&&L.finish,x:P&&P.x}),
+   warp(){if(!L||!P||state!=='play'||mini||cup)return false;
+    for(let fx=Math.floor(L.finish/T)-2;fx>2;fx--)for(let y=2;y<ROWS;y++)if(solid(fx,y)&&solid(fx+1,y)&&!solid(fx,y-1)&&!solid(fx,y-2)&&!solid(fx+1,y-1)&&!solid(fx+1,y-2)){
+     P.x=fx*T+4;P.y=y*T-P.h;P.vx=P.vy=0;P.on=0;P.safe={x:P.x,y:P.y};cam=Math.max(0,P.x-VW*.36);return true}
+    return false}};
+  TYO_L.cup={start(s){startLevel(0,s)},state:()=>cup&&({state,mode:cup.mode,keeper:cup.keeper,goal:cup.goal,flight:cup.flight,delay:cup.delay})}}}
 function showLevels(){soundtrack.play(-1);cup=null;mini=null;L=null;
  document.getElementById("guide").textContent=kid==='olivia'?'Elige una aventura':'Elige tu desafío';
  state='menu';hideAll();['hud','ctlL','ctlR'].forEach(i=>$('#'+i).classList.add('hide'));

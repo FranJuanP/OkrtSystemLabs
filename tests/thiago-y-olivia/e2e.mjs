@@ -7,7 +7,8 @@
  * publicada) y recorre, en tamaño iPad (1180x820) y Android (1280x800), en
  * horizontal y vertical: splash, inicio, los 6 mundos de siempre, cada mundo
  * nuevo con un reto completado (hook de prueba) y su pegatina en el álbum.
- * Al final, sin conexión: recarga y comprueba que el juego arranca.
+ * Después, con ?test=1, supera niveles reales de los mundos de siempre y
+ * comprueba su pegatina (legado-e2e.mjs). Al final, sin conexión: recarga y comprueba que el juego arranca.
  * Falla si hay cualquier error de consola o de página.
  */
 import http from 'node:http';
@@ -100,6 +101,16 @@ for (const [name, w, h] of SIZES) {
   if (SOLO !== 'legado') for (const wld of NEW_WORLDS) await wld.run(page, { ok, pickKid, visible, shots: SHOTS, name });
   ok(errors.length === 0, 'sin errores de consola' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));
   await ctx.close();
+}
+
+// Pegatinas de los mundos de siempre superando niveles reales (?test=1)
+{
+  const { legado } = await import('./legado-e2e.mjs');
+  for (const size of SIZES) {
+    if (SOLO ? (SOLO !== 'album' && !size[0].startsWith(SOLO)) : !['ipad-h', 'android-v'].includes(size[0])) continue;
+    console.log(`\n== mundos de siempre con ?test=1 (${size[0]})`);
+    await legado(browser, { base: BASE, ok, shots: SHOTS, size });
+  }
 }
 
 // Sin conexión tras la primera carga (registro del SW a mano: en http://localhost
