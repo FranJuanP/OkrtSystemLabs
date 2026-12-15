@@ -1,5 +1,5 @@
 // Cambia VERSION cada vez que subas una versión nueva del juego.
-const VERSION = 'v32';
+const VERSION = 'v33';
 const CACHE = 'thiago-olivia-' + VERSION;
 const FILES = [
   './',
@@ -8,7 +8,9 @@ const FILES = [
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-512.png',
-  './apple-touch-icon.png'
+  './apple-touch-icon.png',
+  './js/inicio.js',
+  './js/nucleo.js'
 ];
 
 self.addEventListener('install', e => {

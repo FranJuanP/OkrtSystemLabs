@@ -269,12 +269,22 @@ const soundtrack=(()=>{
  gain=AC.createGain();gain.gain.value=0;node.connect(gain);gain.connect(AC.destination);
  start=AC.currentTime;node.start(0,offset);mix()
  }
+ /* pistas desde archivo (mundos nuevos): solo las que tienen nivel medido en FILE_LEVELS; el buffer decodificado se guarda */
+ const FILE_LEVELS={},decoded={};
+ function fromFile(name,key){
+  if(decoded[name]){buffer=decoded[name];sync();return}
+  fetch('audio/'+name+'.mp3').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()})
+  .then(a=>new Promise((ok,ko)=>AC.decodeAudioData(a,ok,ko))).then(b=>{decoded[name]=b;if(key===token){buffer=b;sync()}})
+  .catch(()=>{if(key===token)id=-1})
+ }
  function play(i){
  paused=false;
+ if(typeof i==='string'&&!(i in FILE_LEVELS))i=-1;
  if(id===i&&buffer){sync();return}
  halt();id=i;offset=0;buffer=null;const key=++token;
  if(i<0)return;
  wake();if(!AC)return;
+ if(typeof i==='string'){levels[i]=FILE_LEVELS[i];fromFile(i,key);return}
  try{const bytes=Uint8Array.from(atob(tracks[i]),ch=>ch.charCodeAt(0));
  AC.decodeAudioData(bytes.buffer,b=>{if(key===token){buffer=b;sync()}},()=>{if(key===token)id=-1})}catch{ id=-1 }
  }
@@ -287,7 +297,7 @@ const soundtrack=(()=>{
  display();document.addEventListener('visibilitychange',sync);window.addEventListener('pageshow',sync);
  // iOS solo desbloquea el audio en gestos completos (soltar el dedo, click), no al tocar
  ['pointerdown','pointerup','touchend','click'].forEach(t=>document.addEventListener(t,()=>{if(id>=0&&!paused&&!muted){wake();sync()}},true));
- return {play,speech,quiet(){voice++;duck=false;mix()},pause(){paused=true;sync()},resume(){paused=false;sync()}}
+ return {play,speech,quiet(){voice++;duck=false;mix()},pause(){paused=true;sync()},resume(){paused=false;sync()},get current(){return id},has:n=>n in FILE_LEVELS}
 })();
 
 function tone(f,d=.2,type='square',v=.06,slide=0){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
@@ -2127,6 +2137,13 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 return ()=>{state='menu';L=null;hideAll();for(let i of ['hud','ctlL','ctlR'])$('#'+i).classList.add('hide');root.classList.remove('hide');try{medals=JSON.parse(localStorage.dragon20||'[]')}catch{};resize();life=4;win=0;events=[];paint();home()}
 })();
 
+/* puente con los módulos de js/ (mundos nuevos y álbum): lo mínimo, sin cambiar el juego */
+{const B=window.TYO=window.TYO||{};B.worlds=B.worlds||[];B.levelsHooks=B.levelsHooks||[];
+ Object.defineProperty(B,'kid',{get:()=>kid,configurable:true});
+ Object.assign(B,{say,sfx,tone,soundtrack,art,FACES,NAME,hideAll,showLevels,quiet,
+  AC:()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume().catch(()=>{})}catch(e){}return AC},
+  enter(){state='menu';cup=null;mini=null;L=null;quiet();hideAll();['hud','ctlL','ctlR'].forEach(i=>$('#'+i).classList.add('hide'))},
+  award(...a){try{B.album&&B.album.award(...a)}catch(e){}}})}
 function showLevels(){soundtrack.play(-1);cup=null;mini=null;L=null;
  document.getElementById("guide").textContent=kid==='olivia'?'Elige una aventura':'Elige tu desafío';
  state='menu';hideAll();['hud','ctlL','ctlR'].forEach(i=>$('#'+i).classList.add('hide'));
@@ -2136,6 +2153,11 @@ function showLevels(){soundtrack.play(-1);cup=null;mini=null;L=null;
   const paint=()=>c.drawImage(art[t.id],0,0,480,240);
   if(art[t.id].naturalWidth)paint();else art[t.id].addEventListener('load',paint,{once:true});
   b.onclick=()=>{sfx.star();if(kid==='thiago'&&i===0)launchStadium();else if(kid==='thiago'&&i===1)launchCube();else startLevel(i)}});
+ window.TYO.worlds.filter(w=>w.kid===kid).forEach((w,j)=>{const b=document.createElement('button');b.className='lv';b.dataset.w=w.id;
+  b.innerHTML='<canvas width="480" height="240"></canvas><b></b><span></span>';b.querySelector('b').textContent=(THEMES.length+j+1)+'. '+w.name;b.querySelector('span').textContent=w.hint;
+  const c=b.querySelector('canvas').getContext('2d');
+  try{if(w.image){const im=new Image();im.onload=()=>c.drawImage(im,0,0,480,240);im.onerror=()=>w.paint(c,480,240);im.src=w.image}else w.paint(c,480,240)}catch(e){}
+  b.onclick=()=>{sfx.star();window.TYO.enter();w.launch()};$('#lvList').appendChild(b)});
  const slot=$('#resumeCup'),record=cupRead();slot.innerHTML='';
  if(kid==='olivia'){
  const modeBtn=document.createElement('button');
@@ -2154,6 +2176,7 @@ function showLevels(){soundtrack.play(-1);cup=null;mini=null;L=null;
   }
  }
  $('#scrLevels').classList.remove('hide');
+ for(const f of window.TYO.levelsHooks)try{f(kid)}catch(e){}
  say(`¿A dónde vamos, ${NAME[kid]}?`);
 }
 document.querySelectorAll('.kid').forEach(b=>b.onclick=()=>{kid=b.dataset.kid;THEMES=routes[kid];sfx.star();showLevels()});
@@ -2165,6 +2188,7 @@ $('#doneNext').onclick=()=>(cup||TH.item==='crown'||pop()||mini)&&stage<2?startL
 $('#doneMenu').onclick=showLevels;document.getElementById('boot26').style.display='none';soundtrack.play(6);
 }
 </script>
+<script type="module" src="js/inicio.js"></script>
 <script>
 if('serviceWorker' in navigator && location.protocol==='https:'){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
