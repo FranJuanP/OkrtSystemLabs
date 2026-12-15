@@ -139,16 +139,37 @@ describe('Templo del dragón, prueba 2', () => {
     }
   });
 
-  it('los errores son los típicos: un factor de más o de menos, despiste de decenas, raíz uno arriba o abajo', () => {
+  it('10.000 raíces: la mitad en vez de la raíz sale en al menos el 40 %, siempre por encima y entera', () => {
+    const rnd = seeded(14), N = 10000;
+    const lanes = { '-1': 0, 0: 0, 1: 0 };
+    let half = 0, close = 0;
+    for (let k = 1; k <= N; k++) {
+      const o = K.dragonQuestion(k % 8, 3 * k, rnd, 7);
+      const [, sq, c] = o.q.match(/^√(\d+) \+ (\d+)$/).map(Number);
+      expect(Number.isInteger(sq / 2)).toBe(true);
+      if (o.errors.includes('mitad')) { half++; expect(o.ans).toContain(sq / 2 + c); expect(sq / 2 + c).toBeGreaterThan(o.answer); }
+      if (o.ans[1] - o.ans[0] < K.MIN_GAP || o.ans[2] - o.ans[1] < K.MIN_GAP) close++;
+      lanes[o.a]++;
+    }
+    expect(half / N).toBeGreaterThanOrEqual(0.4);
+    expect(close).toBe(0);
+    for (const k of ['-1', '0', '1']) { expect(lanes[k] / N).toBeGreaterThanOrEqual(0.28); expect(lanes[k] / N).toBeLessThanOrEqual(0.38); }
+  });
+
+  it('los errores son los típicos: un factor de más o de menos, despiste de decenas, la mitad en vez de la raíz', () => {
     const rnd = seeded(13);
     for (let n = 1; n <= 2000; n++) {
       const o = K.dragonQuestion(n % 8, n, rnd, 7);
       const wrong = o.ans.filter(v => v !== o.answer);
       const m = o.q.match(/^(\d+) × (\d+) \+ (\d+)$/);
-      const ok = m ? [+m[1], +m[2], 10, +m[1] + 10, +m[2] + 10] : [10, 9, 11, 20]; // raíz ±1 va con el despiste de decenas (±9, ±11)
-      for (const v of wrong) expect(ok).toContain(Math.abs(v - o.answer));
+      if (m) {
+        for (const v of wrong) expect([+m[1], +m[2], 10, +m[1] + 10, +m[2] + 10]).toContain(Math.abs(v - o.answer));
+      } else { // raíz: la mitad en vez de la raíz (solo por encima) o despiste de decenas (±10, ±20)
+        const [, sq, c] = o.q.match(/^√(\d+) \+ (\d+)$/).map(Number);
+        for (const v of wrong) expect(v === sq / 2 + c || [10, 20].includes(Math.abs(v - o.answer))).toBe(true);
+      }
       expect(o.errors.length).toBe(2);
-      for (const t of o.errors) expect(m ? ['factor', 'decenas', 'factor-decenas'] : ['decenas', 'raiz-decenas']).toContain(t);
+      for (const t of o.errors) expect(m ? ['factor', 'decenas', 'factor-decenas'] : ['decenas', 'mitad']).toContain(t);
     }
   });
 });

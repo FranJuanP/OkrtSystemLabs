@@ -67,6 +67,8 @@ export function mathQuestion(level, kind, rnd = Math.random) {
 /* ---------------- Templo del dragón, prueba 2 ---------------- */
 // Dos opciones a distancia menor que 2 se confunden de un vistazo: no se permiten.
 export const MIN_GAP = 2;
+// en las raíces, la mitad en vez de la raíz sale casi siempre que cabe (solo cabe por encima)
+const HALF_P = .85;
 
 /**
  * Operación n (desde 1) con win aciertos. Cada tercera es una raíz exacta.
@@ -86,28 +88,33 @@ function dragonTry(win, n, rnd, goal, lane) {
   const f = Math.max(0, Math.min(1, win / goal));
   const maxF = 10 + Math.round(2 * f), maxC = 50 + Math.round(150 * f);
   const c = pick(rnd, Math.max(1, Math.round(maxC * .3)), maxC);
-  let q, answer, kinds; // kinds: [distancia a la buena, tipo de error]
+  const choose = list => list.splice(Math.floor(rnd() * list.length), 1)[0];
+  let q, answer, wrong;
   if (n % 3 === 0) {
-    const r = pick(rnd, 4, maxF);
+    // raíz par (√16, √36... √144) para que "la mitad en vez de la raíz" dé un número entero
+    const r = 2 * pick(rnd, 2, Math.floor(maxF / 2));
     q = '√' + r * r + ' + ' + c; answer = r + c;
-    // la raíz uno arriba o abajo cae a distancia 1, que está prohibida: va junto con
-    // el despiste de decenas (±9, ±11) o se queda en el despiste de decenas solo
-    kinds = [[10, 'decenas'], [9, 'raiz-decenas'], [11, 'raiz-decenas'], [20, 'decenas']];
+    const half = { v: r * r / 2 + c, t: 'mitad' }; // siempre por encima de la buena
+    const up = () => [{ v: answer + 10, t: 'decenas' }, { v: answer + 20, t: 'decenas' }];
+    const down = () => [{ v: answer - 10, t: 'decenas' }, { v: answer - 20, t: 'decenas' }].filter(e => e.v > 0);
+    const useHalf = rnd() < HALF_P;
+    if (lane < 0) wrong = useHalf ? [half, choose(up().filter(e => Math.abs(e.v - half.v) >= MIN_GAP))] : up();
+    else if (lane === 0) wrong = [choose(down()), useHalf ? half : choose(up())];
+    else wrong = down();
+    if (wrong.length < 2) return null;
   } else {
     const x = pick(rnd, 2, maxF), y = pick(rnd, 2, maxF);
     q = x + ' × ' + y + ' + ' + c; answer = x * y + c;
-    kinds = [[x, 'factor'], [y, 'factor'], [10, 'decenas'], [x + 10, 'factor-decenas'], [y + 10, 'factor-decenas']];
-  }
-  const side = sign => kinds.map(([d, t]) => ({ v: answer + sign * d, t })).filter(e => e.v > 0);
-  const up = side(1), down = side(-1);
-  const choose = list => list.splice(Math.floor(rnd() * list.length), 1)[0];
-  let wrong;
-  if (lane === 0) wrong = [choose(down), choose(up)];
-  else {
-    const pool = lane < 0 ? up : down, pairs = [];
-    for (let i = 0; i < pool.length; i++) for (let j = i + 1; j < pool.length; j++) if (Math.abs(pool[i].v - pool[j].v) >= MIN_GAP) pairs.push([pool[i], pool[j]]);
-    if (!pairs.length) return null;
-    wrong = pairs[Math.floor(rnd() * pairs.length)];
+    const kinds = [[x, 'factor'], [y, 'factor'], [10, 'decenas'], [x + 10, 'factor-decenas'], [y + 10, 'factor-decenas']];
+    const side = sign => kinds.map(([d, t]) => ({ v: answer + sign * d, t })).filter(e => e.v > 0);
+    const up = side(1), down = side(-1);
+    if (lane === 0) wrong = [choose(down), choose(up)];
+    else {
+      const pool = lane < 0 ? up : down, pairs = [];
+      for (let i = 0; i < pool.length; i++) for (let j = i + 1; j < pool.length; j++) if (Math.abs(pool[i].v - pool[j].v) >= MIN_GAP) pairs.push([pool[i], pool[j]]);
+      if (!pairs.length) return null;
+      wrong = pairs[Math.floor(rnd() * pairs.length)];
+    }
   }
   if (wrong.some(e => !e)) return null;
   const ans = [answer, ...wrong.map(e => e.v)].sort((u, v) => u - v);
