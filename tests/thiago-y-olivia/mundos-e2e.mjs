@@ -99,4 +99,39 @@ export default [
       await page.waitForSelector('#scrLevels:not(.hide)');
     },
   },
+  {
+    kid: 'olivia',
+    async run(page, h) {
+      await openWorld(page, h, 'olivia', 'La escuela de Olivia', '#school');
+      await page.waitForTimeout(300);
+      await shot(page, h, 'escuela-menu');
+      const E = 'window.TYO.test.escuela';
+      const ready = () => page.waitForFunction(() => { const s = window.TYO.test.escuela.state(); return s && (s.reward || !s.locked); }, null, { timeout: 30000 });
+      // contar: una respuesta equivocada (los cuenta juntas) y una buena
+      await page.evaluate(() => window.TYO.test.escuela.start(1));
+      await page.waitForTimeout(2200); await ready();
+      await shot(page, h, 'escuela-contar');
+      await page.evaluate(() => window.TYO.test.escuela.wrong());
+      await page.waitForTimeout(300); await ready();
+      await page.evaluate(() => window.TYO.test.escuela.answer());
+      await page.waitForTimeout(400); await ready();
+      h.ok(await page.evaluate(() => window.TYO.test.escuela.state().round === 1), 'escuela: gatitos contados');
+      // letras: captura de la primera ronda
+      await page.evaluate(() => window.TYO.test.escuela.start(2));
+      await page.waitForTimeout(2200); await ready();
+      await shot(page, h, 'escuela-letras');
+      // colores: completa la actividad entera con un toque real en el primer globo bueno
+      await page.evaluate(() => window.TYO.test.escuela.start(0));
+      await page.waitForTimeout(2200); await ready();
+      await shot(page, h, 'escuela-colores');
+      for (let k = 0; k < 5; k++) { await ready(); await page.evaluate(() => window.TYO.test.escuela.answer()); await page.waitForTimeout(300); }
+      await page.waitForFunction(() => window.TYO.test.escuela.state()?.reward, null, { timeout: 30000 });
+      await page.waitForTimeout(900);
+      await shot(page, h, 'escuela-premio');
+      h.ok(await page.evaluate(() => !!window.TYO.test.escuela.data().done.colores), 'escuela: colores completados con premio');
+      await page.waitForTimeout(2500);
+      await exit(page, '#school');
+      await page.waitForSelector('#scrLevels:not(.hide)');
+    },
+  },
 ];
