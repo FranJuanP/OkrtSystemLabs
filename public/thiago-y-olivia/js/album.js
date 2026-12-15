@@ -30,16 +30,19 @@ const CSS = `
 #album .dots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px}
 #album .dots i{width:14px;height:14px;border-radius:50%;background:#ffffff40}
 #album .dots i.on{background:#ffd23f}
-.stk-toast{position:fixed;inset:0;z-index:200;display:grid;place-items:center;pointer-events:none;background:radial-gradient(circle,#0008,#0000 70%)}
-.stk-toast div{display:flex;flex-direction:column;align-items:center;gap:6px;animation:stkIn .9s cubic-bezier(.2,1.4,.4,1) both}
-.stk-toast canvas{position:static;width:min(46vmin,260px);height:min(46vmin,260px);filter:drop-shadow(0 10px 18px #0007)}
-.stk-toast b{background:#fff;color:#1d2340;border-radius:24px;padding:8px 20px;font-size:clamp(20px,4vmin,34px);box-shadow:0 6px 0 rgba(0,0,0,.2)}
-.stk-toast small{color:#fff;font-size:clamp(16px,2.8vmin,24px);font-weight:800;text-shadow:0 2px 0 #0008}
-@keyframes stkIn{0%{transform:translateY(60vh) rotate(-40deg) scale(.3);opacity:0}60%{opacity:1}100%{transform:none}}
+.stk-card,.stk-toast{display:flex;align-items:center;gap:12px;background:#fff;color:#1d2340;border-radius:22px;padding:8px 18px 8px 10px;box-shadow:0 6px 0 rgba(0,0,0,.2);text-align:left;animation:stkIn .7s cubic-bezier(.2,1.4,.4,1) both}
+.stk-card{margin:12px auto 4px;width:max-content;max-width:100%}
+.stk-toast{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:200;pointer-events:none;max-width:min(420px,calc(100vw - 28px))}
+.stk-card canvas,.stk-toast canvas{position:static;flex:none;width:84px;height:84px}
+.stk-toast canvas{width:120px;height:120px}
+.stk-card span,.stk-toast span{display:flex;flex-direction:column;gap:2px}
+.stk-card small,.stk-toast small{color:#e11d74!important;letter-spacing:0!important;font-size:clamp(14px,2.2vmin,18px);font-weight:800}
+.stk-card b,.stk-toast b{font-size:clamp(17px,2.8vmin,24px);color:#1d2340!important;background:none!important}
+@keyframes stkIn{0%{transform:scale(.4) rotate(-12deg);opacity:0}60%{opacity:1}100%{transform:none}}
 .stk-big{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:#0009}
 .stk-big canvas{position:static;width:min(70vmin,420px);height:min(70vmin,420px);animation:stkWob 1s ease}
 @keyframes stkWob{0%{transform:scale(.6) rotate(-10deg)}50%{transform:scale(1.08) rotate(6deg)}100%{transform:none}}
-@media (prefers-reduced-motion:reduce){.stk-toast div,.stk-big canvas{animation:none}}
+@media (prefers-reduced-motion:reduce){.stk-card,.stk-toast,.stk-big canvas{animation:none}}
 `;
 let styled = false;
 function style() { if (!styled) { styled = true; const s = document.createElement('style'); s.textContent = CSS; document.head.appendChild(s); } }
@@ -60,28 +63,70 @@ function sayWhenFree(text, maxWait = 9000) {
   setTimeout(tick, 700);
 }
 
-/* ---------- pegatina nueva ---------- */
-const queue = [];
-let showing = false;
-function toast(st, label) {
-  queue.push([st, label]);
-  if (!showing) nextToast();
+/* ---------- pegatina nueva ----------
+   Nunca tapa un panel ni un juego: si hay un panel de victoria a la vista, la
+   pegatina entra en él como una tarjeta más; si no, espera en cola hasta que
+   se vuelva a la pantalla de mundos y allí sale en una esquina, sin tapar títulos. */
+const shown = el => !!el && el.getClientRects().length > 0;
+const $ = s => document.querySelector(s);
+// paneles de victoria, de los mundos de siempre y de los nuevos
+function victoryPanel() {
+  const redo = $('#lab #redo');
+  const list = [$('#scrDone .box'), $('#brief article'), redo && redo.closest('.sheet'), $('#veilT #txtT'),
+    ...document.querySelectorAll('.tyo:not(.hide) main .sheet')];
+  return list.find(shown) || null;
 }
-function nextToast() {
-  const item = queue.shift();
-  if (!item) { showing = false; return; }
-  showing = true; style();
-  const [st, label] = item;
-  const box = document.createElement('div'); box.className = 'stk-toast';
-  box.innerHTML = '<div><small></small><canvas></canvas><b></b></div>';
+// tranquilo: pantalla de mundos o de inicio, sin ningún juego, panel ni pausa encima
+const BUSY = ['.tyo:not(.hide)', '#arena', '#tem', '#lab', '#scrDone', '#scrPause', '#okrtSplash', '.stk-big'];
+const calm = () => (shown($('#scrLevels')) || shown($('#scrTitle'))) && !BUSY.some(s => [...document.querySelectorAll(s)].some(shown));
+
+function card(cls, st, label, size) {
+  style();
+  const box = document.createElement('div'); box.className = cls;
+  box.setAttribute('role', 'status');
+  box.innerHTML = '<canvas></canvas><span><small></small><b></b></span>';
   box.querySelector('small').textContent = label;
   box.querySelector('b').textContent = st.name;
-  paint(box.querySelector('canvas'), st, 260);
-  document.body.appendChild(box);
+  paint(box.querySelector('canvas'), st, size);
+  return box;
+}
+function chime() {
   try { [784, 988, 1175, 1568].forEach((f, i) => setTimeout(() => T().tone(f, .18, 'triangle', .07), i * 90)); } catch { /* sin audio */ }
-  let gone = false;
-  const close = () => { if (gone) return; gone = true; box.remove(); setTimeout(nextToast, 200); };
-  setTimeout(close, 2800);
+}
+// dentro del panel: se queda mientras el panel esté a la vista
+function intoPanel(host, st, label) {
+  host.querySelectorAll('.stk-card').forEach(e => e.remove());
+  const c = card('stk-card', st, label, 84);
+  // antes de los botones del panel, para que se vea sin tapar nada
+  const row = [...host.children].find(e => e.matches('button,.row,.line') || e.querySelector('button'));
+  if (row) host.insertBefore(c, row); else host.appendChild(c);
+  chime();
+  const watch = setInterval(() => { if (!c.isConnected || !shown(host)) { clearInterval(watch); c.remove(); } }, 500);
+}
+const queue = [];
+let showing = false, waitTimer = 0;
+function pump() {
+  clearTimeout(waitTimer);
+  if (showing || !queue.length) return;
+  if (!calm()) { waitTimer = setTimeout(pump, 500); return; }
+  const { st, label, speech } = queue.shift();
+  showing = true;
+  const c = card('stk-toast', st, label, 120);
+  document.body.appendChild(c);
+  chime();
+  if (speech) sayWhenFree(speech, 6000);
+  setTimeout(() => { c.remove(); showing = false; setTimeout(pump, 300); }, 3200);
+}
+// el panel de victoria suele salir justo después de dar la pegatina: se espera un poco
+function deliver(st, label, speech) {
+  const t0 = Date.now();
+  const look = () => {
+    const host = victoryPanel();
+    if (host) { intoPanel(host, st, label); if (speech) sayWhenFree(speech); return; }
+    if (Date.now() - t0 < 2500 && !calm()) { setTimeout(look, 150); return; }
+    queue.push({ st, label, speech }); pump();
+  };
+  setTimeout(look, 60);
 }
 
 /* ---------- API para el juego y los mundos ---------- */
@@ -90,9 +135,7 @@ function award(kid, page, key) {
   const r = A.award(read(), kid, page, key);
   if (!r.isNew) return false;
   write(r.data);
-  // primero se ve el panel de nivel superado; la pegatina llega después
-  setTimeout(() => toast(r.sticker, '¡Pegatina nueva!'), 1800);
-  sayWhenFree(`¡Pegatina nueva para tu álbum: ${r.sticker.name}!`);
+  deliver(r.sticker, '¡Pegatina nueva!', `¡Pegatina nueva para tu álbum: ${r.sticker.name}!`);
   refreshButton(kid);
   return true;
 }
@@ -100,8 +143,8 @@ function daily(kid, day = A.today()) {
   const r = A.daily(read(), kid, day);
   write(r.data);
   if (r.isNew) {
-    toast(r.sticker, 'Sorpresa del día por jugar');
-    sayWhenFree(`¡Sorpresa! Hoy te regalo una pegatina: ${r.sticker.name}. Búscala en tu álbum.`, 6000);
+    queue.push({ st: r.sticker, label: 'Sorpresa del día por jugar', speech: `¡Sorpresa! Hoy te regalo una pegatina: ${r.sticker.name}. Búscala en tu álbum.` });
+    pump();
     refreshButton(kid);
   }
   return r.isNew ? r.sticker : null;

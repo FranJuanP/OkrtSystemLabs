@@ -1,5 +1,5 @@
 // Cambia VERSION cada vez que subas una versión nueva del juego.
-const VERSION = 'v40';
+const VERSION = 'v41';
 const CACHE = 'thiago-olivia-' + VERSION;
 const FILES = [
   './',
@@ -26,9 +26,30 @@ const FILES = [
   './js/rubik-modelo.js',
   './js/rubik.js',
   './audio/ajedrez.mp3',
+  './audio/escuela.mp3',
+  './audio/legado-0.mp3',
+  './audio/legado-1.mp3',
+  './audio/legado-2.mp3',
+  './audio/legado-3.mp3',
+  './audio/legado-4.mp3',
+  './audio/legado-5.mp3',
+  './audio/legado-6.mp3',
   './audio/piano.mp3',
   './audio/rubik.mp3',
-  './audio/escuela.mp3'
+  './img/juanfran.png',
+  './img/kpop.webp',
+  './img/lila.webp',
+  './img/logo.jpg',
+  './img/monstruos.webp',
+  './img/mundo-0.webp',
+  './img/mundo-1.webp',
+  './img/mundo-2.webp',
+  './img/mundo-3.webp',
+  './img/mundo-4.webp',
+  './img/mundo-5.webp',
+  './img/olivia.png',
+  './img/rosa.png',
+  './img/thiago.png'
 ];
 
 self.addEventListener('install', e => {
