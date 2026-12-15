@@ -8,7 +8,7 @@ import {
   resumirIODA, kevRecientes, fusionarEPSS, lotes, urlEPSS, urlIODA, urlWFIGS,
   parsearWFIGS, conCache, pedirJSON, CADUCIDAD_COPIA, ENLACES,
   tramosConcurrentes, caidaSerie, gravedadIODA, evaluarIODA, resumirRansomLook,
-  parsearSismos, escalaSismo,
+  parsearSismos, escalaSismo, anotarHistoricoIODA,
 } from '../../src/globe/fuentes-vivas.js';
 
 const H = 3600;
@@ -267,5 +267,33 @@ describe('sismos USGS', () => {
     expect(s[1].pager).toBeNull();
     expect(escalaSismo(4.5)).toBeCloseTo(0.8);
     expect(escalaSismo(9)).toBe(2);
+  });
+});
+
+describe('histórico diario de IODA', () => {
+  const dia = (d) => Date.parse(d + 'T12:00:00Z');
+  const tn = (concordante) => ({ iso2: 'TN', aLaVez: 2, nivel: concordante >= 0.5 ? 1 : null, concordante, caidas: [{ fuente: 'bgp', caida: 0.03, nombre: 'BGP' }], concurrente: 1, duracion: 2 });
+  it('guarda por día y país la lectura de mayor caída concordante', () => {
+    let h = anotarHistoricoIODA(null, [tn(0.4)], { conEventos: 70, unaFuente: 68 }, { ahora: dia('2026-12-15') });
+    h = anotarHistoricoIODA(h, [tn(0.7)], { conEventos: 76, unaFuente: 74 }, { ahora: dia('2026-12-15') });
+    h = anotarHistoricoIODA(h, [tn(0.5)], { conEventos: 60, unaFuente: 59 }, { ahora: dia('2026-12-15') });
+    expect(h.dias['2026-12-15'].paises.TN.concordante).toBe(0.7);
+    expect(h.dias['2026-12-15'].maxConEventos).toBe(76);
+    expect(h.dias['2026-12-15'].paises.TN.caidas[0]).toEqual({ fuente: 'bgp', caida: 0.03 });
+    expect(h.umbrales).toEqual({ grave: 2, moderada: 1, leve: 0.5 });
+  });
+  it('rota: solo los últimos 30 días; los países de una fuente no entran', () => {
+    let h = null;
+    for (let i = 0; i < 40; i++) h = anotarHistoricoIODA(h, [tn(0.6), { iso2: 'EG', aLaVez: 1 }], {}, { ahora: dia('2026-11-01') + i * 86400000 });
+    const dias = Object.keys(h.dias);
+    expect(dias).toHaveLength(30);
+    expect(dias[0]).toBe('2026-11-11');
+    expect(dias[29]).toBe('2026-12-10');
+    expect(h.dias['2026-12-10'].paises.EG).toBeUndefined();
+  });
+  it('con los mismos datos el fichero no cambia', () => {
+    const a = anotarHistoricoIODA(null, [tn(0.6)], { conEventos: 1, unaFuente: 1 }, { ahora: dia('2026-12-15') });
+    const b = anotarHistoricoIODA(a, [tn(0.6)], { conEventos: 1, unaFuente: 1 }, { ahora: dia('2026-12-15') + 3600000 });
+    expect(JSON.stringify(b)).toBe(JSON.stringify(a));
   });
 });

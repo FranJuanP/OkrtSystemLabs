@@ -3,6 +3,9 @@ name: Refrescar eventos
 # Dispara un despliegue cada 15 minutos para que la web publicada lleve los
 # eventos recientes de Signal y las caídas de Internet de IODA (la capa
 # CIBER del globo; RansomLook se descarga como mucho una vez por hora).
+# Los eventos se renuevan como mucho cada 30 min (si la copia publicada es
+# más reciente se reutiliza), GDELT solo baja las exportaciones nuevas, y si
+# ningún fichero de datos cambia el despliegue se para antes de construir.
 #
 # Antes este trabajo DESCARGABA los eventos y los CONFIRMABA en main: hasta
 # 48 commits al día de un fichero que cambia constantemente, engordando el

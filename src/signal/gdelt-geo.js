@@ -143,21 +143,26 @@ function esEstado(a) {
  * «193 Enfrentamiento con armas ligeras» entre policía y atracadores en
  * Toronto no es un conflicto armado.
  *
- *   Seguridad   algún actor es COP, CRM o JUD (policía, delincuencia,
- *               justicia). Va primero: si hay policía o tribunales, el
- *               suceso es de orden público aunque el otro actor sea armado.
- *   Conflicto   algún actor es MIL, REB o INS, o es un Estado contra otro
- *               Estado (países distintos)
- *   null        ninguno de los dos: no se pinta (civiles o actor sin tipo)
+ *   Conflicto   algún actor es MIL, REB o INS (ejército, rebeldes,
+ *               insurgentes), aunque el otro sea policía, delincuencia o
+ *               justicia; o es un Estado contra otro Estado (países
+ *               distintos). Los actores armados mandan.
+ *   Seguridad   algún actor es COP, CRM o JUD y ninguno es armado
+ *   null        ninguno de los dos: no tiene categoría (civiles o actor sin
+ *               tipo). Ver eventosDestacados: se pinta como «Violencia sin
+ *               atribuir» solo con 3 fuentes o más.
  */
 export function categoriaPorActores(a1, a2) {
   const t1 = String((a1 && a1.tipo) || '').toUpperCase();
   const t2 = String((a2 && a2.tipo) || '').toUpperCase();
-  if (TIPOS_SEGURIDAD.has(t1) || TIPOS_SEGURIDAD.has(t2)) return 'seguridad';
   if (TIPOS_ARMADOS.has(t1) || TIPOS_ARMADOS.has(t2)) return 'conflicto';
+  if (TIPOS_SEGURIDAD.has(t1) || TIPOS_SEGURIDAD.has(t2)) return 'seguridad';
   if (esEstado(a1) && esEstado(a2) && a1.pais !== a2.pais) return 'conflicto';
   return null;
 }
+
+/** Fuentes mínimas para pintar un suceso violento sin categoría por actores. */
+export const FUENTES_SIN_ATRIBUIR = 3;
 
 /**
  * Gravedad de un suceso agrupado.
@@ -181,12 +186,16 @@ export function gravedadSuceso({ categoria, fuentes, goldstein, articulos }) {
 /** Qué significa la escala de Goldstein, para el tooltip de la ficha. */
 export const AYUDA_GOLDSTEIN = 'Valor que la escala de Goldstein asigna al TIPO de evento CAMEO, de −10 (más conflictivo) a +10 (más cooperativo). Es el mismo para todos los sucesos de ese tipo: no mide la intensidad de este suceso concreto.';
 
-const NOMBRE_CATEGORIA = { conflicto: 'Conflicto', seguridad: 'Seguridad' };
+const NOMBRE_CATEGORIA = { conflicto: 'Conflicto', seguridad: 'Seguridad', sinatribuir: 'Violencia sin atribuir' };
 
 /**
  * Los sucesos violentos más cubiertos, como eventos para el globo y el
- * panel. Solo los que pasan la calidad (pasaCalidad) y tienen categoría por
- * sus actores. Se agrupan los que caen en el mismo sitio con la misma raíz
+ * panel. Solo las raíces 18, 19 y 20 (agresión, combate, violencia masiva):
+ * la 14 (protesta) y la 17 (coerción) no se pintan, aunque cuentan en el
+ * resumen por país (resumirPorPais). Solo los que pasan la calidad
+ * (pasaCalidad). Los que no tienen categoría por sus actores se pintan como
+ * «Violencia sin atribuir» si tienen 3 fuentes o más, y nunca son CRÍTICO
+ * (gravedadSuceso solo lo da a Conflicto). Se agrupan los que caen en el mismo sitio con la misma raíz
  * y categoría (la misma noticia codificada varias veces) y se queda el de
  * más artículos.
  *
@@ -198,7 +207,8 @@ export function eventosDestacados(filas, max = 40) {
   for (const f of filas) {
     if (f.quad !== 4 || !RAICES_VIOLENTAS.has(f.raiz)) continue;
     if (f.lat == null || f.lng == null || !pasaCalidad(f)) continue;
-    const categoria = categoriaPorActores(f.actor1, f.actor2);
+    const categoria = categoriaPorActores(f.actor1, f.actor2)
+      || (Number(f.fuentes) >= FUENTES_SIN_ATRIBUIR ? 'sinatribuir' : null);
     if (!categoria) continue;
     const clave = `${categoria}:${f.raiz}:${f.lat.toFixed(1)}:${f.lng.toFixed(1)}`;
     const g = grupos.get(clave);

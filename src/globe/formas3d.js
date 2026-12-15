@@ -70,6 +70,15 @@ function crear(forma) {
       g.translate(0, ALTO / 2, 0);
       return g;
     }
+    case 'aspa': {
+      const a = new THREE.BoxGeometry(0.028, ALTO, 0.008);
+      const b = new THREE.BoxGeometry(0.008, ALTO, 0.028);
+      const g = mergeGeometries([a, b]);
+      a.dispose(); b.dispose();
+      g.rotateY(Math.PI / 4); // la cruz girada 45°: una X
+      g.translate(0, ALTO / 2, 0);
+      return g;
+    }
     case 'ondas':
     case 'circulo':
       return placa(0.011, 24, 0);

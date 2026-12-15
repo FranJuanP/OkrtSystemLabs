@@ -17,9 +17,17 @@
  * viviera en dos sitios, los dos divergirían, y Signal acabaría mostrando
  * una cosa en vivo y otra de la copia.
  *
+ * Cada 15 min lo lanza el despliegue, pero los eventos se renuevan como
+ * mucho cada 30: si la copia publicada en la web tiene menos de 30 min, se
+ * reutiliza tal cual y no se pide nada a las fuentes. GDELT es incremental
+ * (tools/data/gdelt.mjs): solo se bajan las exportaciones de 15 min nuevas,
+ * con una ventana móvil de 24 h guardada en .cache/gdelt (la caché de
+ * GitHub Actions la conserva entre ejecuciones).
+ *
  * Uso:
  *   node tools/fetch-events.mjs
- *   node tools/fetch-events.mjs --dry    no escribe, solo informa
+ *   node tools/fetch-events.mjs --dry      no escribe, solo informa
+ *   node tools/fetch-events.mjs --forzar   no reutiliza la copia publicada
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -35,11 +43,28 @@ import { crearDiccionario, paisesDeEvento } from '../src/signal/paises.js';
 import { normalizarSWPC } from '../src/signal/normalizar.js';
 import { resumirPorPais, eventosDestacados, pasaCalidad } from '../src/signal/gdelt-geo.js';
 import { parsearPolymarket, parsearManifold, mercadosPorPais } from '../src/signal/mercados.js';
-import { descargarGdelt } from './data/gdelt.mjs';
+import { descargarGdeltIncremental } from './data/gdelt.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SALIDA = path.join(ROOT, 'data', 'events.json');
 const enSeco = process.argv.includes('--dry');
+const forzar = process.argv.includes('--forzar');
+/** La web publicada, para reutilizar su copia si es reciente. */
+const PUBLICADA = 'https://franjuanp.github.io/OkrtSystemLabs/data/events.json';
+/** Una copia publicada más joven que esto se reutiliza. */
+const REUTILIZAR_MS = 30 * 60000;
+/** Caché de las exportaciones de GDELT (ventana móvil de 24 h). */
+const CACHE_GDELT = path.join(ROOT, '.cache', 'gdelt');
+
+/** La copia publicada si tiene menos de 30 min, o null. */
+async function copiaReciente() {
+  try {
+    const j = await pedir(PUBLICADA + '?t=' + Date.now(), { timeoutMs: 20000, intentos: 2 });
+    const t = Date.parse(j && j.descargado);
+    if (j && j.esquema === 1 && Array.isArray(j.eventos) && Number.isFinite(t) && Date.now() - t < REUTILIZAR_MS) return j;
+  } catch (_e) { /* sin copia: se descarga */ }
+  return null;
+}
 
 /** Cuántos eventos como mínimo para considerar la descarga aprovechable. */
 const MINIMO = 10;
@@ -48,6 +73,17 @@ async function main() {
   const ahora = Date.now();
   const momento = new Date(ahora).toISOString();
   console.log(`AETHER · eventos · ${momento}`);
+
+  if (!forzar) {
+    const copia = await copiaReciente();
+    if (copia) {
+      console.log(`  la copia publicada es de ${copia.descargado} (menos de 30 min): se reutiliza sin pedir nada a las fuentes`);
+      if (enSeco) return;
+      fs.mkdirSync(path.dirname(SALIDA), { recursive: true });
+      fs.writeFileSync(SALIDA, JSON.stringify(copia, null, 1));
+      return;
+    }
+  }
 
   const fuentes = {};
   const eventos = [];
@@ -160,18 +196,19 @@ async function main() {
   const dic = crearDiccionario(leerPaises());
   let conflicto = null;
   await intentar('gdeltgeo', 'GDELT · eventos geolocalizados', async () => {
-    const r = await descargarGdelt(dic, { horas: HORAS_GDELT });
+    const r = await descargarGdeltIncremental(dic, { horas: HORAS_GDELT, dirCache: CACHE_GDELT });
     // Solo sucesos principales de su artículo y con dos fuentes o más
     // (ver pasaCalidad); el resumen por país cuenta lo mismo que se pinta.
     const buenas = r.filas.filter(pasaCalidad);
-    console.log(`  gdeltgeo calidad: ${buenas.length} de ${r.filas.length} filas pasan (IsRootEvent=1, NumSources≥2)`);
+    console.log(`  gdeltgeo: ${r.nuevas} exportaciones nuevas, ${r.leidas - r.nuevas} de la caché, ${r.leidas} de ${r.pedidas}`);
+    console.log(`  gdeltgeo calidad: ${buenas.length} de ${r.filasTotales} filas pasan (IsRootEvent=1, NumSources≥2)`);
     conflicto = {
       horas: HORAS_GDELT,
       exportaciones: r.leidas,
       desde: r.desde,
       hasta: r.hasta,
       aviso: 'Eventos codificados por GDELT a partir de prensa: miden cobertura mediática, no víctimas.',
-      calidad: { filas: r.filas.length, pasan: buenas.length, regla: 'IsRootEvent = 1 y NumSources ≥ 2' },
+      calidad: { filas: r.filasTotales, pasan: buenas.length, regla: 'IsRootEvent = 1 y NumSources ≥ 2' },
       paises: resumirPorPais(buenas),
     };
     return eventosDestacados(buenas);

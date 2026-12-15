@@ -43,12 +43,15 @@ describe('CAMEO en español', () => {
 
 describe('categoría por actores', () => {
   const a = (tipo, pais = '', codigo = '') => ({ tipo, pais, codigo });
-  it('policía, delincuencia o justicia: Seguridad', () => {
+  it('policía, delincuencia o justicia sin actores armados: Seguridad', () => {
     expect(categoriaPorActores(a('COP'), a(''))).toBe('seguridad');
     expect(categoriaPorActores(a(''), a('CRM'))).toBe('seguridad');
     expect(categoriaPorActores(a('JUD'), a('EDU'))).toBe('seguridad');
-    // La policía manda aunque el otro sea armado.
-    expect(categoriaPorActores(a('COP'), a('REB'))).toBe('seguridad');
+  });
+  it('con un actor armado es Conflicto aunque haya policía, delincuencia o justicia', () => {
+    expect(categoriaPorActores(a('COP'), a('REB'))).toBe('conflicto');
+    expect(categoriaPorActores(a('MIL'), a('CRM'))).toBe('conflicto');
+    expect(categoriaPorActores(a('JUD'), a('INS'))).toBe('conflicto');
   });
   it('ejército, rebeldes o insurgentes: Conflicto', () => {
     expect(categoriaPorActores(a('MIL'), a(''))).toBe('conflicto');

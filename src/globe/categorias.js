@@ -39,13 +39,15 @@ export const CATEGORIAS = {
   clima: { nombre: 'CLIMA', color: GRIS, forma: 'circulo' },
   salud: { nombre: 'SALUD', color: GRIS, forma: 'cruz' },
   otro: { nombre: 'OTROS', color: GRIS, forma: 'punto' },
+  // Violencia de GDELT sin actores que la atribuyan (ver gdelt-geo.js).
+  sinatribuir: { nombre: 'SIN ATRIBUIR', color: GRIS, forma: 'aspa' },
 };
 
 /** Tipo de evento (eventos-situar.js) → categoría visual. */
 export const CATEGORIA_DE_TIPO = {
   conflicto: 'conflicto', seguridad: 'seguridad', sismo: 'sismo', incendio: 'incendio',
   volcan: 'volcan', tormenta: 'clima', inundacion: 'clima', sequia: 'clima',
-  salud: 'salud', otro: 'otro',
+  salud: 'salud', otro: 'otro', sinatribuir: 'sinatribuir',
 };
 
 /**
@@ -70,6 +72,7 @@ const TRAZOS = {
   circulo: '<circle cx="8" cy="8" r="5.5"/>',
   cruz: '<path d="M6 1.5 H10 V6 H14.5 V10 H10 V14.5 H6 V10 H1.5 V6 H6 Z"/>',
   punto: '<circle cx="8" cy="8" r="3"/>',
+  aspa: '<path d="M3.2 1.8 L8 6.6 L12.8 1.8 L14.2 3.2 L9.4 8 L14.2 12.8 L12.8 14.2 L8 9.4 L3.2 14.2 L1.8 12.8 L6.6 8 L1.8 3.2 Z"/>',
 };
 
 /**

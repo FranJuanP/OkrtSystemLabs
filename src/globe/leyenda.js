@@ -7,7 +7,7 @@
  */
 import { CATEGORIAS, iconoCategoria } from './categorias.js';
 
-const ORDEN = ['conflicto', 'seguridad', 'sismo', 'incendio', 'ciber', 'volcan', 'clima', 'salud', 'otro'];
+const ORDEN = ['conflicto', 'seguridad', 'sismo', 'incendio', 'ciber', 'sinatribuir', 'volcan', 'clima', 'salud', 'otro'];
 
 export function montarLeyendaCategorias() {
   if (document.getElementById('leg-eventos')) return;

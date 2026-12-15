@@ -138,3 +138,21 @@ describe('exportar', async () => {
     expect(g.features[0].geometry.coordinates).toEqual([30, 13]);
   });
 });
+
+describe('violencia sin atribuir', () => {
+  const sin = (fuentes, extra = {}) => fila({ id: 'v' + fuentes, t1: '', t2: '', fuentes, gold: -10, lugar: 'Gao, Gao, Mali', lat: 16.27, lng: -0.04, ...extra });
+  it('sin actores con tipo: se pinta en gris con 3 fuentes o más, nunca CRÍTICO', () => {
+    const [d] = eventosDestacados(parsearExportacion([sin(5, { art: 50, raiz: '20' })].join('\n'), dic));
+    expect(d.familia).toBe('sinatribuir');
+    expect(d.severity).toBe('HIGH');
+    expect(d.detail).toMatch(/^Violencia sin atribuir/);
+  });
+  it('con menos de 3 fuentes no se pinta', () => {
+    expect(eventosDestacados(parsearExportacion(sin(2), dic))).toEqual([]);
+  });
+  it('las raíces 14 y 17 no se pintan, pero cuentan en el resumen por país', () => {
+    const filas = parsearExportacion([sin(5, { raiz: '14', id: 'p' }), sin(5, { raiz: '17', id: 'c', t1: 'MIL' })].join('\n'), dic);
+    expect(eventosDestacados(filas)).toEqual([]);
+    expect(resumirPorPais(filas).MLI.conflicto_material).toBe(2);
+  });
+});

@@ -31,6 +31,8 @@ jobs:
   construir:
     name: Construir
     runs-on: ubuntu-latest
+    outputs:
+      cambia: ${{ steps.cambios.outputs.cambia }}
     steps:
       - name: Descargar el código
         uses: actions/checkout@v4
@@ -43,6 +45,17 @@ jobs:
 
       - name: Instalar dependencias
         run: npm ci
+
+      - name: Recuperar las cachés de datos
+        # .cache/gdelt: las exportaciones de GDELT ya leídas (ventana móvil de
+        # 24 h), para bajar solo las nuevas. .cache/ioda-historico.json: el
+        # histórico diario de 30 días de IODA. Una clave por ejecución; se
+        # recupera la más reciente.
+        uses: actions/cache@v4
+        with:
+          path: .cache
+          key: datos-${{ github.run_id }}
+          restore-keys: datos-
 
       - name: Descargar los eventos de Signal
         # Se descargan AQUI, en cada despliegue, y viajan en el artefacto de
@@ -73,10 +86,26 @@ jobs:
         timeout-minutes: 15
         run: node tools/fetch-ciber.mjs
 
+      - name: ¿Han cambiado los datos?
+        # Un empujón a main despliega siempre. El despliegue programado
+        # (eventos.yml, cada 15 min) solo sigue si algún fichero de datos es
+        # distinto del publicado; si no, se para aquí y no se reconstruye ni
+        # se publica nada.
+        id: cambios
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            echo "cambia=true" >> "$GITHUB_OUTPUT"; echo "empujón a main: se despliega"
+          else
+            # Si la comparación falla, mejor desplegar que dejar la web sin datos.
+            node tools/datos-cambiados.mjs || echo "cambia=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Construir
+        if: steps.cambios.outputs.cambia == 'true'
         run: npm run build
 
       - name: Comprobar que el build tiene lo que debe
+        if: steps.cambios.outputs.cambia == 'true'
         # Una red de seguridad barata: si el build sale vacío o sin service
         # worker, mejor fallar aquí que publicar un sitio roto.
         run: |
@@ -89,9 +118,11 @@ jobs:
           test "$entradas" -gt 50 || { echo "el precache tiene muy pocas entradas"; exit 1; }
 
       - name: Preparar Pages
+        if: steps.cambios.outputs.cambia == 'true'
         uses: actions/configure-pages@v5
 
       - name: Subir el artefacto
+        if: steps.cambios.outputs.cambia == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
@@ -99,6 +130,7 @@ jobs:
   desplegar:
     name: Desplegar
     needs: construir
+    if: needs.construir.outputs.cambia == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

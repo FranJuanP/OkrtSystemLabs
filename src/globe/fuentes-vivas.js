@@ -578,3 +578,48 @@ export function resumirRansomLook(lista, { ahora = Date.now(), aIso2 = null } = 
   const grupos = Object.entries(porGrupo).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([grupo, n]) => ({ grupo, n }));
   return { total: items.length, ultimas24h, desde, hasta, grupos, campoPais, conPais, porPais };
 }
+
+/* ── Histórico diario de IODA (para recalibrar los umbrales) ───────── */
+
+export const DIAS_HISTORICO_IODA = 30;
+
+/**
+ * Añade una lectura de IODA (la salida de evaluarIODA para cada país con
+ * dos fuentes o más) al histórico diario y quita los días de más de 30.
+ *
+ * Por día y país se guarda la lectura de mayor caída concordante, con sus
+ * caídas por fuente: es lo que hace falta para recalibrar. No se guarda
+ * cuántas lecturas hubo, para que el fichero no cambie si los datos no
+ * cambian.
+ *
+ * @param {{dias?: Record<string, any>}|null} historico
+ * @param {Array} evaluados   países con aLaVez ≥ 2 (marcados o no)
+ * @param {{conEventos:number, unaFuente:number}} resumen
+ */
+export function anotarHistoricoIODA(historico, evaluados, resumen, { ahora = Date.now() } = {}) {
+  const dias = { ...((historico && historico.dias) || {}) };
+  const dia = new Date(ahora).toISOString().slice(0, 10);
+  const hoy = dias[dia] ? { ...dias[dia], paises: { ...dias[dia].paises } } : { paises: {} };
+  hoy.maxConEventos = Math.max(hoy.maxConEventos || 0, (resumen && resumen.conEventos) || 0);
+  hoy.maxUnaFuente = Math.max(hoy.maxUnaFuente || 0, (resumen && resumen.unaFuente) || 0);
+  for (const p of evaluados || []) {
+    if (!p || !p.iso2 || !(p.aLaVez >= 2)) continue;
+    const previo = hoy.paises[p.iso2];
+    if (previo && (previo.concordante ?? -1) >= (p.concordante ?? -1)) continue;
+    hoy.paises[p.iso2] = {
+      aLaVez: p.aLaVez, nivel: p.nivel, concordante: p.concordante,
+      caidas: (p.caidas || []).map((c) => ({ fuente: c.fuente, caida: c.caida })),
+      concurrente: p.concurrente, duracion: p.duracion,
+    };
+  }
+  dias[dia] = hoy;
+  // Rotación: solo los últimos 30 días (las claves son fechas ISO, ordenables).
+  const limite = new Date(ahora - (DIAS_HISTORICO_IODA - 1) * 86400000).toISOString().slice(0, 10);
+  for (const d of Object.keys(dias)) if (d < limite) delete dias[d];
+  return {
+    esquema: 1,
+    umbrales: UMBRALES_IODA,
+    referencia: REFERENCIA_IODA,
+    dias: Object.fromEntries(Object.keys(dias).sort().map((d) => [d, dias[d]])),
+  };
+}

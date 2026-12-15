@@ -8,6 +8,11 @@
  *                          con su gravedad (cada 15 min)
  *   data/ransomware.json   recuento de publicaciones de víctimas de los
  *                          grupos de ransomware (cada hora)
+ *   data/ioda-historico.json  histórico diario de 30 días de los países con
+ *                          dos fuentes de IODA a la vez, para recalibrar
+ *                          los umbrales. Se conserva entre ejecuciones en
+ *                          .cache/ (caché de Actions) y, si falta, se parte
+ *                          de la copia publicada en la web.
  *
  * Sin claves: las dos API son públicas. Lo ejecuta el despliegue
  * (deploy-pages.yml), que se lanza cada 15 min (eventos.yml).
@@ -27,7 +32,7 @@ import { fileURLToPath } from 'node:url';
 
 import { pedir } from './data/http.mjs';
 import {
-  urlIODA, resumirIODA, evaluarIODA, resumirRansomLook, NIVELES_IODA,
+  urlIODA, resumirIODA, evaluarIODA, resumirRansomLook, NIVELES_IODA, anotarHistoricoIODA,
 } from '../src/globe/fuentes-vivas.js';
 import { iso2DeNombreIngles } from '../src/core/lugares.js';
 
@@ -41,6 +46,10 @@ const API_RANSOMLOOK = 'https://www.ransomlook.io/api/recent';
 const CADA_RANSOMLOOK = 55 * 60000;
 /** Una copia publicada de más de 24 h ya no se reutiliza. */
 const CADUCIDAD = 24 * 3600000;
+const CACHE_HISTORICO = path.join(ROOT, '.cache', 'ioda-historico.json');
+/** Países evaluados en esta pasada (para el histórico). */
+let evaluadosIODA = null;
+let resumenIODA = null;
 
 function escribir(nombre, datos) {
   const ruta = path.join(ROOT, 'data', nombre);
@@ -104,6 +113,8 @@ async function ioda() {
     porNivel,
   };
   console.log('  IODA', JSON.stringify(resumenTexto));
+  evaluadosIODA = paises.filter((p) => p.aLaVez >= 2);
+  resumenIODA = resumenTexto;
   for (const p of paises.filter((x) => x.aLaVez >= 2)) {
     console.log(`    ${p.iso2} a la vez ${p.aLaVez} · ${p.caidas.map((c) => c.fuente + ' ' + (c.caida == null ? '?' : Math.round(c.caida * 100) + '%')).join(', ')} → ${p.nivel ? NIVELES_IODA[p.nivel].nombre : 'sin marcar'}`);
   }
@@ -147,3 +158,26 @@ async function paso(nombre, fichero, fn) {
 console.log(`AETHER · ciber · ${new Date().toISOString()}`);
 await paso('IODA', 'ioda.json', () => ioda());
 await paso('RansomLook', 'ransomware.json', (previa) => ransomlook(previa));
+await historico();
+
+/** Histórico diario de IODA: caché local, o la copia publicada, o vacío. */
+async function historico() {
+  let previo = null;
+  try { previo = JSON.parse(fs.readFileSync(CACHE_HISTORICO, 'utf8')); } catch (_e) { /* sin caché */ }
+  if (!previo) {
+    try {
+      previo = await pedir(PUBLICADA + 'data/ioda-historico.json?t=' + Date.now(), { timeoutMs: 20000, intentos: 3 });
+      console.log('  histórico IODA: sin caché, se parte de la copia publicada');
+    } catch (_e) {
+      console.log('  histórico IODA: sin caché ni copia publicada, empieza hoy');
+    }
+  }
+  if (!previo || !previo.dias) previo = null;
+  const nuevo = evaluadosIODA ? anotarHistoricoIODA(previo, evaluadosIODA, resumenIODA) : previo;
+  if (!nuevo) return;
+  console.log(`  histórico IODA: ${Object.keys(nuevo.dias).length} días`);
+  if (enSeco) return;
+  fs.mkdirSync(path.dirname(CACHE_HISTORICO), { recursive: true });
+  fs.writeFileSync(CACHE_HISTORICO, JSON.stringify(nuevo));
+  escribir('ioda-historico.json', nuevo);
+}
