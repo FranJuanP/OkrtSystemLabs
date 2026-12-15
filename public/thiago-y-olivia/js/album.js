@@ -90,7 +90,8 @@ function award(kid, page, key) {
   const r = A.award(read(), kid, page, key);
   if (!r.isNew) return false;
   write(r.data);
-  toast(r.sticker, '¡Pegatina nueva!');
+  // primero se ve el panel de nivel superado; la pegatina llega después
+  setTimeout(() => toast(r.sticker, '¡Pegatina nueva!'), 1800);
   sayWhenFree(`¡Pegatina nueva para tu álbum: ${r.sticker.name}!`);
   refreshButton(kid);
   return true;

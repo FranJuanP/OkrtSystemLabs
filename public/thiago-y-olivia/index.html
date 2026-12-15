@@ -270,7 +270,7 @@ const soundtrack=(()=>{
  start=AC.currentTime;node.start(0,offset);mix()
  }
  /* pistas desde archivo (mundos nuevos): solo las que tienen nivel medido en FILE_LEVELS; el buffer decodificado se guarda */
- const FILE_LEVELS={},decoded={};
+ const FILE_LEVELS={"ajedrez":0.321,"piano":0.34,"rubik":0.344,"escuela":0.364},decoded={};
  function fromFile(name,key){
   if(decoded[name]){buffer=decoded[name];sync();return}
   fetch('audio/'+name+'.mp3').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()})
