@@ -86,6 +86,9 @@ registerRoute(new NavigationRoute(async (opciones) => {
   const cual = PAGES.find((p) => ruta.endsWith(p)) || 'index.html';
   const copia = await matchPrecache(cual);
   return copia || Response.error();
+}, {
+  // El juego de Thiago y Olivia tiene su propio service worker y su copia offline.
+  denylist: [/\/thiago-y-olivia\//],
 }));
 
 /** Lista inyectada por Vite: cada recurso del build con su revisión. */

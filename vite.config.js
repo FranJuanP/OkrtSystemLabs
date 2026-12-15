@@ -81,7 +81,7 @@ export default defineConfig({
            del propio worker, que no pasa por aquí. Meterlo en el precache
            sería guardar una copia que nadie va a leer, y arriesgarse a
            servirla desde la caché el día que haya que cambiarlo. */
-        globIgnores: ['service-worker.js'],
+        globIgnores: ['service-worker.js', 'thiago-y-olivia/**'],  // el juego lleva su propio worker
         // El globo y su textura son grandes; sin esto quedarian fuera.
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         /**
