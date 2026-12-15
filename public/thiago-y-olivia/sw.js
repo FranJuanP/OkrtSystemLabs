@@ -1,5 +1,5 @@
 // Cambia VERSION cada vez que subas una versión nueva del juego.
-const VERSION = 'v27';
+const VERSION = 'v28';
 const CACHE = 'thiago-olivia-' + VERSION;
 const FILES = [
   './',
