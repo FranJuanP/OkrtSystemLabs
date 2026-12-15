@@ -1828,16 +1828,16 @@ const launchStadium=stadium();
 function cubeWorld(){
  const area=$('#isles'),main=$('#lab'),labels=['Cálculo extremo','Código lógico','Cubo 3D'];
  const pick=(lo,hi)=>lo+Math.floor(Math.random()*(hi-lo+1)),fmt=v=>String(v).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
- let mode=-1,idx,answer,question,mistakes,help,assisted,level,full,locked,delay,record={},moves,cube,hist,rot,selected,yaw,pitch,canvas,g,drag,frame,hits,initial,depth;
- const faces=['R','L','U','D','F','B'],colors=['#fa5158','#ff922f','#f4f8ff','#ffe34f','#22da8b','#43a4ff'],names=['roja','naranja','blanca','amarilla','verde','azul'];
+ let mode=-1,idx,answer,question,mistakes,help,assisted,level,full,locked,delay,record={},moves,depth,plan,exam,result;
+ const CALC=()=>window.TYO.calculo,clk=v=>Math.floor(v/60)+':'+String(Math.floor(v%60)).padStart(2,'0');
  const active=()=>!area.classList.contains('hide');
  TYO_L.cube={state:()=>({mode,idx,locked,answer:question?question[1]:null})};
  const el=id=>area.querySelector('#'+id);
- function stop(){clearTimeout(delay);if(frame)cancelAnimationFrame(frame);frame=0;drag=rot=null;quiet()}
+ function stop(){clearTimeout(delay);if(exam){exam.stop();exam=null}quiet()}
  function view(html){main.innerHTML=html;area.scrollTop=0}
  function home(){
  soundtrack.pause();stop();mode=-1;try{record=JSON.parse(localStorage.getItem('thiagoCubos18'))||{}}catch{}
- const desc=['Ocho operaciones con números grandes y dificultad variable.','Seis enigmas de series, claves y números ocultos.','Gira las caras y devuelve cada color a su sitio.'];
+ const desc=['Ocho operaciones mezcladas: sumas, restas, productos y raíces. Subes de nivel al acertar.','Seis enigmas de series, claves y números ocultos.','Examen final: cubo mezclado de verdad, con cronómetro, récord y medalla.'];
  view('<div class="sheet"><small>THIAGO  /  '+labels.filter((_,i)=>record[i]).length+' DE 3 MEDALLAS</small><h2>El universo del cubo</h2><div class="challenges">'+labels.map((v,i)=>'<button data-try="'+i+'" style="--tone:'+['#7ffbdb','#ffbc66','#ba9dff'][i]+'"><small>0'+(i+1)+'</small><strong>'+v+'</strong><p>'+desc[i]+'</p><div class="medal">'+(record[i]?'★ '+record[i]:'Jugar →')+'</div></button>').join('')+'</div></div>');
  main.querySelectorAll('[data-try]').forEach(b=>b.onclick=()=>begin(+b.dataset.try))
  }
@@ -1845,26 +1845,22 @@ function cubeWorld(){
  el('isleExit').onclick=()=>{stop();area.classList.add('hide');showLevels()};
  el('isleHome').onclick=home;
  function begin(i){
- soundtrack.play(1);stop();mode=i;idx=mistakes=help=0;level=1;full=i===0?8:6;
- if(i===2){playCube(14);return}
+ soundtrack.play(1);stop();mode=i;idx=mistakes=help=0;level=CALC()?CALC().START_LEVEL:1;full=i===0?8:6;plan=i===0&&CALC()?CALC().roundPlan():null;
+ if(i===2){playCube();return}
  next();say(i?'Thiago, descubre la regla. Puedes pedir una pista.':'Thiago, ocho operaciones. Tómate tu tiempo.')
  }
  function complete(){
- const done=mode,gold=!help&&!mistakes,grade=gold?'Oro':'Superado';
+ const done=mode,gold=!help&&!mistakes,grade=gold?'Oro':done===2?'Plata':'Superado';
  if(record[done]!=='Oro')record[done]=grade;try{window.TYO.award('thiago',1,'reto'+done)}catch(e){}
  try{localStorage.setItem('thiagoCubos18',JSON.stringify(record))}catch{}
- const summary=done===2?moves+' giros · Mezcla de '+depth:full+' aciertos · '+mistakes+' errores';
+ const summary=done===2?moves+' giros · '+clk(result.secs)+(result.isNew?' · ¡Récord nuevo!':' · Récord '+clk(result.best))+' · Mezcla de '+depth:full+' aciertos · '+mistakes+' errores';
  mode=3;sfx.win();say('¡Lo has conseguido, Thiago!');
  view('<div class="sheet mid"><img width="98" src="'+FACES.thiago+'"><small>★ '+labels[done].toUpperCase()+' · '+grade.toUpperCase()+'</small><h2>¡Lo has conseguido, Thiago!</h2><p>'+summary+' · '+help+' pistas</p><div class="line" style="justify-content:center"><button id="redo">Repetir</button><button class="cta" id="advance">'+(done===2?'Mis medallas':'Siguiente prueba')+'</button></div></div>');
  el('redo').onclick=()=>begin(done);el('advance').onclick=()=>done===2?home():begin(done+1)
  }
  function math(i,l){
- const op=[0,1,2,3,0,2,3,1][i],large=l>=2||i>=4;
- let a=pick(large?100000:10000,large?899999:99999),b=pick(large?100000:10000,large?599999:99999);
- if(op===0)return [fmt(a)+' + '+fmt(b),a+b,'Separa los millares y suma primero las tres últimas cifras.'];
- if(op===1)return [fmt(Math.max(a,b))+' − '+fmt(Math.min(a,b)),Math.abs(a-b),'Redondea el segundo número y compensa después la diferencia.'];
- if(op===2){a=pick(100,large?1299:599);b=pick(12,l>=3?89:29);return [fmt(a)+' × '+b,a*b,'Multiplica por '+(b-b%10)+' y por '+b%10+'. Suma los dos productos.']}
- b=pick(7,large?49:16);a=pick(121,large?5999:949);return [fmt(a*b)+' ÷ '+b,a,'Es exacta. Comprueba el resultado multiplicándolo por '+b+'.']
+ const c=CALC();if(c)return c.mathQuestion(l,plan?plan[i]:c.KINDS[i%4]);
+ const a=pick(100,999),b=pick(100,999);return [a+' + '+b,a+b,'Suma por columnas desde las unidades.']
  }
  function logic(i){
  const a=pick(4,17),b=pick(3,9),k=pick(2,5);
@@ -1892,112 +1888,19 @@ function cubeWorld(){
  }else if(v==='⌫')answer=answer.slice(0,-1);else if(answer.length<8)answer+=v;
  el('ans').textContent=answer?fmt(answer):'?'
  }
- function solvedCube(){
- const out=[];
- for(let i=0;i<6;i++)for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){
- const t=i>>1,n=[0,0,0];n[t]=i%2?-1:1;
- const p=n.slice();p[(t+1)%3]=a;p[(t+2)%3]=b;out.push({p,n,c:i})
- }return out
+ function playCube(){
+ stop();mode=2;mistakes=help=moves=depth=0;result=null;
+ view('<div id="cube3d"></div>');
+ const X=window.TYO.cuboExamen;
+ if(!X){el('cube3d').innerHTML='<div class="sheet"><p>El cubo se está cargando. Vuelve a intentarlo en un momento.</p></div>';return}
+ exam=X.start(el('cube3d'),{onHint(){help++},onDone(r){exam=null;result=r;moves=r.moves;depth=r.depth;complete()}});exam.restart=playCube
  }
- function spin(v,axis,angle){
- const a=(axis+1)%3,b=(axis+2)%3,r=v.slice(),cos=Math.cos(angle),sin=Math.sin(angle);
- r[a]=v[a]*cos-v[b]*sin;r[b]=v[a]*sin+v[b]*cos;return r
- }
- function apply(c,i,d){
- const axis=i>>1,side=i%2?-1:1;
- for(const f of c)if(f.p[axis]===side){for(const k of ['p','n'])f[k]=spin(f[k],axis,-side*d*Math.PI/2).map(Math.round)}
- }
- function solved(c){return c.every(f=>f.n[f.c>>1]===(f.c%2?-1:1))}
- function reset(){
- rot=null;hist=[];moves=0;cube=solvedCube();for(const [i,d] of initial)apply(cube,i,d);
- yaw=-.57;pitch=.47;selected=4;statusCube('Arrastra el cubo para verlo desde otro ángulo.');paint()
- }
- function statusCube(t){
- el('count').textContent=moves+' giros · '+help+' pistas';
- el('hintText').textContent=t;main.querySelectorAll('[data-faceid]').forEach((b,i)=>b.classList.toggle('chosen',i===selected))
- }
- function turn(i,d,undo=false){
- if(rot||mode!==2)return;selected=i;rot={i,d,undo,start:performance.now()};tone(260+i*49,.09,'triangle',.09);
- function animate(t){
- if(!rot||mode!==2)return;
- const u=Math.min(1,Math.max(0,(t-rot.start)/205));rot.frac=u*u*(3-2*u);
- if(u<1){paint();frame=requestAnimationFrame(animate);return}
- apply(cube,i,d);moves++;
- if(undo)hist.pop();else hist.push([i,d]);
- rot=null;paint();statusCube('Cara '+names[i]+' · '+faces[i]+(d===1?'':'′'));
- if(solved(cube)){complete();return}
- }frame=requestAnimationFrame(animate)
- }
- function playCube(amount){
- stop();mode=2;depth=amount;initial=[];mistakes=help=0;
- for(let j=0;j<amount;j++){let i;do{i=pick(0,5)}while(j&&((initial[j-1][0]>>1)===(i>>1)));initial.push([i,pick(0,1)?1:-1])}
- view('<div class="duo"><canvas id="puzzle"></canvas><div class="sheet"><small id="count"></small><h2>Cubo 3 × 3</h2><p>Elige una cara y gírala mirando de frente ese color.</p><div class="faces">'+faces.map((v,i)=>'<button data-faceid="'+i+'" style="background:'+colors[i]+'">'+v+'</button>').join('')+'</div><div class="line"><button class="cta" id="ccw">↶ −90°</button><button class="cta" id="cw">↷ +90°</button><button id="undo">Deshacer</button></div><p id="hintText"></p><div class="line"><button id="tip">Pista</button><button id="again">Reiniciar</button><button id="more">Mezclar '+(amount===14?25:14)+'</button></div></div></div>');
- canvas=el('puzzle');g=canvas.getContext('2d');
- main.querySelectorAll('[data-faceid]').forEach((b,i)=>b.onclick=()=>{if(!rot){selected=i;statusCube('Seleccionada la cara '+names[i]+'.');paint()}});
- el('cw').onclick=()=>turn(selected,1);el('ccw').onclick=()=>turn(selected,-1);
- el('undo').onclick=()=>{if(hist.length){const [i,d]=hist[hist.length-1];turn(i,-d,true)}};
- el('again').onclick=()=>{if(!rot)reset()};el('more').onclick=()=>playCube(amount===14?25:14);
- el('tip').onclick=()=>{
- if(rot)return;help++;
- const path=[];
- for(const [i,d] of initial.concat(hist)){
- const last=path[path.length-1];
- if(last&&last[0]===i){last[1]=(last[1]+d+4)%4;if(!last[1])path.pop()}else path.push([i,(d+4)%4])
- }
- const [i,d]=path[path.length-1]||[0,0];selected=i;paint();
- statusCube('Para volver sobre tus pasos, gira la cara '+names[i]+' '+(d===1?'↶':d===2?'dos veces':'↷')+'.')
- };
- canvas.onpointerdown=e=>{if(rot||drag)return;canvas.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch}};
- canvas.onpointermove=e=>{if(!drag||drag.id!==e.pointerId)return;yaw=drag.yaw+(e.clientX-drag.x)*.011;pitch=drag.pitch+(e.clientY-drag.y)*.011;paint()};
- canvas.onpointerup=e=>{
- if(!drag||drag.id!==e.pointerId)return;
- if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6&&!rot){
- const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*canvas.width/r.width,y=(e.clientY-r.top)*canvas.height/r.height;
- for(const f of hits.slice().reverse())if(g.isPointInPath(f.path,x,y)){selected=f.i;statusCube('Cara '+names[selected]+' seleccionada.');break}
- }
- drag=null;paint()
- };
- canvas.onpointercancel=canvas.onlostpointercapture=()=>drag=null;reset()
- }
- function paint(){
- if(mode!==2)return;
- const ratio=Math.min(2,window.devicePixelRatio||1),w=Math.round(canvas.clientWidth*ratio),h=Math.round(canvas.clientHeight*ratio);
- if(w!==canvas.width||h!==canvas.height){canvas.width=w;canvas.height=h}
- g.clearRect(0,0,w,h);const size=Math.min(w,h)*.183;
- function camera(v){return spin(spin(v,1,yaw),0,pitch)}
- const poly=[];hits=[];
- const glow=g.createRadialGradient(w/2,h/2,0,w/2,h/2,Math.min(w,h)*.5);
- glow.addColorStop(0,'#2bf2ff99');glow.addColorStop(1,'#0b1c4400');g.fillStyle=glow;g.fillRect(0,0,w,h);
- for(const f of cube){
- const axis=f.n.findIndex(v=>v!==0),id=axis*2+(f.n[axis]<0?1:0),a=(axis+1)%3,b=(axis+2)%3;
- const turning=rot&&f.p[rot.i>>1]===(rot.i%2?-1:1);
- function viewPoint(v){return camera(turning?spin(v,rot.i>>1,(rot.i%2?1:-1)*rot.d*(rot.frac||0)*Math.PI/2):v)}
- const normal=viewPoint(f.n);if(normal[2]<.145)continue;
- const path=new Path2D();let depthZ=0;
- for(const [i,j] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
- let p=f.p.slice();p[axis]*=1.5;p[a]+=.5*i;p[b]+=.5*j;
- const [x,y,z]=viewPoint(p),s=size*10/(10-z);depthZ+=z;path.lineTo(w/2+x*s,h/2-y*s)
- }
- path.closePath();poly.push({path,z:depthZ,i:id,c:f.c,shade:.13*(1-normal[1])+.09*normal[0],center:!f.p[a]&&!f.p[b]})
- }
- g.lineJoin='round';
- for(const f of poly.sort((a,b)=>a.z-b.z)){
- g.fillStyle=colors[f.c];g.fill(f.path);g.fillStyle='rgba(4,13,35,'+Math.max(0,f.shade)+')';g.fill(f.path);
- g.strokeStyle='#061127';g.lineWidth=size*.078;g.stroke(f.path);
- if(f.i===selected&&f.center){g.strokeStyle='#fff';g.lineWidth=size*.033;g.stroke(f.path)}
- hits.push(f)
- }
- }
- addEventListener('resize',()=>{if(active()&&mode===2)requestAnimationFrame(paint)});
  addEventListener('keydown',e=>{
  if(!active())return;
  e.stopImmediatePropagation();
  if(e.key==='Escape'){mode===-1?el('isleExit').click():home();return}
  if(mode<0||mode===3)return;
- if(mode===2){
- const i=faces.indexOf(e.key.toUpperCase());if(i>=0&&!e.repeat)turn(i,e.shiftKey?-1:1);
- return
- }
+ if(mode===2){if(exam)exam.key(e);return}
  if(/^[0-9]$/.test(e.key)||['Enter','Backspace'].includes(e.key)){e.preventDefault();key(e.key==='Enter'?'✓':e.key==='Backspace'?'⌫':e.key)}
  },true);
  return open
@@ -2007,9 +1910,9 @@ const launchCube=cubeWorld();
 const launchDragon=(()=>{
 const root=$('#tem'),sky=$('#sky'),c=sky.getContext('2d'),veil=$('#veilT'),txt=$('#txtT'),pads=$('#padsT'),hud=$('#tr'),face=new Image(),names=['El paso de las nubes','Las puertas del templo','El guardián de jade'],goals=[15,7,8],rules=['Pilota la nube con los botones o las flechas. Atrapa 15 soles dorados y esquiva las rocas. Las puertas rojas marcan el recorrido.','Resuelve cada operación y toca el resultado antes de cruzar la puerta. Puedes cambiar de elección. Abre siete puertas.','Sigue la esfera violeta. Colócate en su carril y pulsa ESCUDO (o espacio) cuando entre en el anillo dorado. Devuelve ocho esferas.'];
 face.src=FACES.thiago;
-let run=false,raf,last,t=0,w,h,s,mid,span,y0,y1,k=0,lane=0,x=0,p=0,life,win,events=[],msg='',until=0,flash=0,shield=0,cd=0,stars=[],trace=[],medals=[];
+let run=false,raf,last,t=0,w,h,s,mid,span,y0,y1,k=0,lane=0,x=0,p=0,life,win,qn=0,events=[],msg='',until=0,flash=0,shield=0,cd=0,stars=[],trace=[],medals=[];
 const rnd=n=>Math.floor(Math.random()*n),lanes=[-1,0,1],pi=Math.PI;
-TYO_L.dragon={state:()=>({k,win,life,run,lane,a:events[0]?events[0].a:null,z:events[0]?events[0].z:0})};
+TYO_L.dragon={state:()=>({k,win,life,run,lane,a:events[0]?events[0].a:null,z:events[0]?events[0].z:0,q:events[0]?events[0].q:null,ans:events[0]?events[0].ans:null})};
 function resize(){w=innerWidth;h=innerHeight;let d=Math.min(devicePixelRatio||1,1.6,1600/w);sky.width=w*d;sky.height=h*d;c.setTransform(d,0,0,d,0,0);mid=w/2;s=Math.min(w/760,h/590);span=Math.min(w*.31,h*.49);y0=h*.34;y1=h*.79-20}
 function ball(a,b,r,col,sy=1){c.beginPath();c.ellipse(a,b,r,r*sy,0,0,pi*2);c.fillStyle=col;c.fill()}
 function line(a,b,u,v,col,z){c.beginPath();c.moveTo(a,b);c.lineTo(u,v);c.strokeStyle=col;c.lineWidth=z;c.stroke()}
@@ -2021,12 +1924,13 @@ function home(){menu('El templo del dragón','Elige una prueba. Consigue el oro 
 function intro(i){k=i;menu(names[i],rules[i], [['¡Vamos!',start],['Pruebas',home]])}
 function pause(){if(run)menu('Pausa',rules[k],[['Continuar',resume],['Reiniciar',start],['Pruebas',home]])}
 function resume(){soundtrack.play(2);veil.classList.add('hide');last=performance.now();run=true;raf=requestAnimationFrame(loop)}
-function start(){life=4;win=0;t=p=x=lane=shield=cd=flash=until=0;events=[];stars=[];trace=[];pads.innerHTML=(k===2?['◀','ESCUDO','▶']:['◀','●','▶']).map((v,i)=>'<button>'+v+'</button>').join('');[...pads.children].forEach((b,i)=>b.onpointerdown=e=>{e.preventDefault();control(i-1)});spawn();resume();say('¡Vamos Thiago!')}
+function start(){life=4;win=0;qn=0;t=p=x=lane=shield=cd=flash=until=0;events=[];stars=[];trace=[];pads.innerHTML=(k===2?['◀','ESCUDO','▶']:['◀','●','▶']).map((v,i)=>'<button>'+v+'</button>').join('');[...pads.children].forEach((b,i)=>b.onpointerdown=e=>{e.preventDefault();control(i-1)});spawn();resume();say('¡Vamos Thiago!')}
 function control(i){if(!run)return;if(k===2&&i===0){if(cd<=0){shield=.46;cd=.85;tone(550,.2,'sine',.07,500)}return}
 lane=k===1?i:Math.max(-1,Math.min(1,i?lane+i:0));tone(300+lane*50,.07,'sine')}
 function spawn(){
 let a=rnd(3)-1;if(k===0){if(!events.length)events.push({a,z:.42});while(events.length<5){let prev=events[events.length-1];events.push({a:Math.max(-1,Math.min(1,prev.a+rnd(3)-1)),z:prev.z-.46})}return}
-p=0;let m=12+rnd(18+win*9),n=11+rnd(12+win*4),u=rnd(800)+125,b=m*n+u;
+p=0;if(k===1&&window.TYO.calculo){const o=window.TYO.calculo.dragonQuestion(win,++qn,Math.random,goals[1]);events=[{a:o.a,z:0,q:o.q,ans:o.ans}];o.ans.forEach((v,i)=>pads.children[i].textContent=v);return}
+let m=12+rnd(18+win*9),n=11+rnd(12+win*4),u=rnd(800)+125,b=m*n+u;
 let ans=lanes.map(i=>b+(i-a)*(win%2?10:1+rnd(8)));
 events=[{a,z:0,q:m+' × '+n+' + '+u,ans}];if(k===1)ans.forEach((v,i)=>pads.children[i].textContent=v)
 }

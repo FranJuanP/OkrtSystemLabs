@@ -133,6 +133,30 @@ export async function legado(browser, { base, ok, shots, size: [name, w, h] }) {
   ok(comp, 'Universo del cubo: ocho operaciones tecleadas y reto completado');
   await toast('Universo del cubo: cálculo', '#lab');
   ok(await has(page, 'thiago', '1:reto0'), 'álbum de Thiago: pegatina del reto de cálculo');
+  ok(await page.evaluate(() => window.TYO.test.legacy.cube.state().answer !== null), 'Cálculo extremo: preguntas del módulo de cálculo');
+
+  /* 4b. Cubo 3D: examen final, mezcla real y pistas del método por capas */
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // giros sin animación para que la prueba sea rápida
+  await jsClick(page, '#isleHome');
+  await page.click('#lab [data-try="2"]');
+  await page.waitForFunction(() => !!window.TYO.test.examen, null, { timeout: 10000 });
+  const ex = await page.evaluate(() => window.TYO.test.examen.state());
+  ok(ex.depth >= 20 && ex.depth <= 25 && !ex.solved, `Cubo 3D: mezcla real de ${ex.depth} giros`);
+  ok(await page.locator('#lab [data-m]').count() === 12 && await page.locator('#lab .cube canvas').count() === 1, 'Cubo 3D: cubo y botones con nombre del Entrenador');
+  await page.click('#lab [data-hint]');
+  const hintTxt = await page.locator('#lab [data-msg]').textContent();
+  ok(/Ahora toca la cruz blanca/.test(hintTxt) && await page.locator('#lab [data-m].want').count() === 1, 'Cubo 3D: la pista sigue el método por capas (' + hintTxt.slice(0, 40) + '...)');
+  ok(/sin oro/.test(await page.locator('#lab [data-info]').textContent()), 'Cubo 3D: la pista quita el oro');
+  await shot('cubo3d-pista');
+  const solvedByHints = await page.evaluate(() => window.TYO.test.examen.solveByHints(500));
+  ok(solvedByHints, 'Cubo 3D: resuelto siguiendo solo las pistas por capas, con los botones');
+  const fin = await page.waitForSelector('#lab #redo', { timeout: 10000 }).then(() => true, () => false);
+  ok(fin && /PLATA/.test(await page.locator('#lab .sheet small').first().textContent()), 'Cubo 3D: pantalla final con medalla de plata (hubo pistas)');
+  ok(/Récord nuevo/.test(await page.locator('#lab .sheet p').first().textContent()), 'Cubo 3D: primer récord guardado');
+  ok(await page.evaluate(() => JSON.parse(localStorage.getItem('tyoCubo3D')).best > 0), 'Cubo 3D: el récord queda en localStorage');
+  ok(await has(page, 'thiago', '1:reto2'), 'álbum de Thiago: pegatina del Cubo 3D');
+  await shot('cubo3d-final');
+  await page.emulateMedia({ reducedMotion: null });
   await jsClick(page, '#isleExit'); await page.waitForSelector('#scrLevels:not(.hide)');
   await page.waitForTimeout(800);
 
@@ -158,10 +182,23 @@ export async function legado(browser, { base, ok, shots, size: [name, w, h] }) {
   ok(won, 'Templo del dragón: 15 soles atrapados con los botones');
   await toast('Templo del dragón: nubes', '#txtT');
   ok(await has(page, 'thiago', '2:prueba0'), 'álbum de Thiago: pegatina del Templo del dragón');
+  // prueba 2: a × b + c con tres respuestas verosímiles
+  await page.locator('#txtT button', { hasText: 'Siguiente' }).click();
+  await page.locator('#txtT button', { hasText: '¡Vamos!' }).click();
+  await page.waitForFunction(() => { const s = window.TYO.test.legacy.dragon.state(); return s.run && s.k === 1 && s.q; }, null, { timeout: 10000 });
+  const d2 = await page.evaluate(() => window.TYO.test.legacy.dragon.state());
+  const mm = d2.q.match(/^(\d+) × (\d+) \+ (\d+)$/);
+  ok(mm && +mm[1] <= 10 && +mm[2] <= 10 && +mm[3] <= 50, `Templo del dragón, prueba 2: ${d2.q}`);
+  const good = mm ? +mm[1] * +mm[2] + +mm[3] : -1;
+  ok(d2.ans[d2.a + 1] === good && new Set(d2.ans).size === 3 && d2.ans.every(v => Math.abs(v - good) <= 12), `Templo del dragón, prueba 2: respuestas ${d2.ans.join(', ')}`);
+  ok(await page.locator('#padsT button').nth(d2.a + 1).textContent() === String(good), 'Templo del dragón, prueba 2: los botones muestran las respuestas');
+  await page.locator('#padsT button').nth(d2.a + 1).click();
+  const w1 = await page.waitForFunction(() => window.TYO.test.legacy.dragon.state().win === 1, null, { timeout: 25000 }).then(() => true, () => false);
+  ok(w1, 'Templo del dragón, prueba 2: respuesta correcta elegida con los botones');
   await jsClick(page, '#leaveT'); await page.waitForSelector('#scrLevels:not(.hide)');
 
   /* 6. Se ven en el álbum, en la página de cada mundo */
-  for (const [kid, pg, ids] of [['thiago', 0, ['copa1', '3d0']], ['thiago', 1, ['reto0']], ['thiago', 2, ['prueba0']], ['olivia', 0, ['nivel0']]]) {
+  for (const [kid, pg, ids] of [['thiago', 0, ['copa1', '3d0']], ['thiago', 1, ['reto0', 'reto2']], ['thiago', 2, ['prueba0']], ['olivia', 0, ['nivel0']]]) {
     if ((await page.evaluate(() => window.TYO.kid)) !== kid) { await pick(kid); }
     await page.waitForTimeout(600);
     await page.click('#albumBtn');
@@ -176,4 +213,24 @@ export async function legado(browser, { base, ok, shots, size: [name, w, h] }) {
   }
   ok(errors.length === 0, 'mundos de siempre con ?test=1: sin errores de consola' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));
   await ctx.close();
+
+  /* 7. iPad/iPhone fuera de la pantalla de inicio: aviso para adultos, una sola vez */
+  const ios = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, deviceScaleFactor: 1,
+    userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1' });
+  const ip = await ios.newPage();
+  await ip.goto(base, { waitUntil: 'load' });
+  await ip.waitForFunction(() => document.getElementById('okrtTap')?.style.opacity === '1', null, { timeout: 15000 });
+  ok(await ip.locator('#avisoIOS').count() === 0, 'iOS: el aviso no tapa la pantalla del logo');
+  await ip.click('#okrtSplash');
+  const aviso = await ip.waitForSelector('#avisoIOS', { timeout: 5000 }).then(() => true, () => false);
+  ok(aviso && /Añade el juego a la pantalla de inicio para que no se borre el álbum \(Compartir → Añadir a pantalla de inicio\)/.test(await ip.locator('#avisoIOS').textContent()), 'iOS: sale el aviso para adultos con el texto pedido');
+  if (shots) await ip.screenshot({ path: path.join(shots, `${name}-aviso-ios.png`) });
+  await ip.click('#avisoIOS button');
+  ok(await ip.locator('#avisoIOS').count() === 0, 'iOS: el botón cerrar quita el aviso');
+  await ip.reload({ waitUntil: 'load' });
+  await ip.waitForFunction(() => document.getElementById('okrtTap')?.style.opacity === '1', null, { timeout: 15000 });
+  await ip.click('#okrtSplash');
+  await ip.waitForTimeout(1800);
+  ok(await ip.locator('#avisoIOS').count() === 0, 'iOS: el aviso sale una sola vez');
+  await ios.close();
 }

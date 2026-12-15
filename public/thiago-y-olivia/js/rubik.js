@@ -10,8 +10,8 @@ let data = blank();
 const read = () => { const d = load(KEY, null); data = d && d.v === 1 ? { ...blank(), ...d } : blank(); };
 const write = () => save(KEY, data);
 
-const STAGE_NAMES = ['las dos primeras caras', 'la segunda capa', 'la cruz amarilla', 'toda la cara amarilla', 'colocar las esquinas', 'colocar las aristas'];
-const BTN = [['R', 'Derecha ↑'], ["R'", 'Derecha ↓'], ['L', 'Izquierda ↓'], ["L'", 'Izquierda ↑'], ['U', 'Arriba ←'], ["U'", 'Arriba →'],
+export const STAGE_NAMES = ['las dos primeras caras', 'la segunda capa', 'la cruz amarilla', 'toda la cara amarilla', 'colocar las esquinas', 'colocar las aristas'];
+export const BTN = [['R', 'Derecha ↑'], ["R'", 'Derecha ↓'], ['L', 'Izquierda ↓'], ["L'", 'Izquierda ↑'], ['U', 'Arriba ←'], ["U'", 'Arriba →'],
   ['D', 'Abajo →'], ["D'", 'Abajo ←'], ['F', 'Frente ↻'], ["F'", 'Frente ↺'], ['B', 'Atrás ↺'], ["B'", 'Atrás ↻']];
 const CSS = `
 #rubik .cube{position:relative;width:100%;max-width:min(66vh,560px);aspect-ratio:1;margin:0 auto}
@@ -31,7 +31,7 @@ const CSS = `
 `;
 
 /* ---------------- dibujo 3D (proyección propia sobre canvas 2D) ---------------- */
-const VIEW0 = { yaw: -0.62, pitch: 0.52 };
+export const VIEW0 = { yaw: -0.62, pitch: 0.52 };
 function project(v, view, cx, cy, f) {
   let [x, y, z] = v;
   const cy1 = Math.cos(view.yaw), sy1 = Math.sin(view.yaw);
@@ -108,7 +108,7 @@ function drawArrow(g, m, view, cx, cy, f) {
 
 /* ---------------- vista interactiva ---------------- */
 let S, cube = null;
-function makeCube(host, onMove) {
+export function makeCube(host, onMove) {
   host.innerHTML = '<div class="cube"><canvas></canvas></div>';
   const cv = host.querySelector('canvas'), g = cv.getContext('2d');
   const K = { cv, g, state: C.solved(), view: { ...VIEW0 }, anim: null, queue: [], arrow: null, polys: [], drag: null, busy: false };

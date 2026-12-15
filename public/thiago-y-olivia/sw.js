@@ -1,5 +1,5 @@
 // Cambia VERSION cada vez que subas una versión nueva del juego.
-const VERSION = 'v41';
+const VERSION = 'v42';
 const CACHE = 'thiago-olivia-' + VERSION;
 const FILES = [
   './',
@@ -16,6 +16,9 @@ const FILES = [
   './js/album-datos.js',
   './js/album-pegatinas.js',
   './js/album.js',
+  './js/aviso-ios.js',
+  './js/calculo.js',
+  './js/cubo-examen.js',
   './js/escuela-logica.js',
   './js/escuela.js',
   './js/inicio.js',
@@ -23,8 +26,10 @@ const FILES = [
   './js/pausa.js',
   './js/piano-musica.js',
   './js/piano.js',
+  './js/rubik-capas.js',
   './js/rubik-modelo.js',
   './js/rubik.js',
+  './js/thiago-puente.js',
   './audio/ajedrez.mp3',
   './audio/escuela.mp3',
   './audio/legado-0.mp3',
