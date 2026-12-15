@@ -134,4 +134,32 @@ export default [
       await page.waitForSelector('#scrLevels:not(.hide)');
     },
   },
+  ...['thiago', 'olivia'].map(kid => ({
+    kid: null,
+    async run(page, h) {
+      await h.pickKid(page, kid);
+      await page.waitForTimeout(1500); // sorpresa diaria
+      const want = kid === 'thiago' ? ['ajedrez:leccion-r', 'piano:estrellita', 'piano:boton', 'rubik:cruz', 'rubik:libre'] : ['escuela:colores'];
+      const have = await page.evaluate(k => Object.keys(window.TYO.test.album.data().kids[k].have), kid);
+      for (const id of want) h.ok(have.includes(id), `álbum de ${kid}: pegatina ${id}`);
+      h.ok(have.some(id => id.startsWith('sorpresa:')), `álbum de ${kid}: sorpresa del día`);
+      const btn = await page.textContent('#albumBtn');
+      const c = await page.evaluate(k => window.TYO.test.album.counts(k), kid);
+      h.ok(btn.includes(`${c.have} de ${c.total}`), `álbum de ${kid}: botón con contador (${btn.trim()})`);
+      await page.waitForTimeout(2500);
+      await page.click('#albumBtn');
+      await page.waitForSelector('#album:not(.hide)');
+      const pageIdx = kid === 'thiago' ? 3 : 3;
+      await page.evaluate(n => window.TYO.test.album.page(n), pageIdx);
+      await page.waitForTimeout(300);
+      await shot(page, h, 'album-' + kid);
+      h.ok((await page.locator('#album .slot:not(.no)').count()) >= 1, `álbum de ${kid}: pegatina visible en su página`);
+      await page.evaluate(n => window.TYO.test.album.page(n), 99);
+      await page.waitForTimeout(300);
+      await shot(page, h, 'album-' + kid + '-todas');
+      h.ok((await page.locator('#album .all canvas').count()) === c.have, `álbum de ${kid}: página final con todas`);
+      await exit(page, '#album');
+      await page.waitForSelector('#scrLevels:not(.hide)');
+    },
+  })),
 ];

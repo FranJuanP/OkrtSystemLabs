@@ -1542,6 +1542,7 @@ addEventListener('blur',()=>{keys.l=keys.r=keys.hit=keys.j=jbuf=0;queued=false})
 /* pantallas */
 const MSG={thiago:['¡Eres un crack, Thiago!','¡Has resuelto los tres retos, Thiago!','¡Qué máquina eres, Thiago!'],olivia:['¡Olivia, eres la reina del palacio!','¡Olivia, qué bien suenan tus canciones!','¡Lo has hecho genial, princesa!']};
 function showDone(){
+ try{window.TYO.award(kid,TH.id,(cup?'copa':'nivel')+stage)}catch(e){} // álbum: primera vez que se supera
  const last3=lvN===2,r=Math.random()<.5,name=r?'Tita Rosa':'Tito Juanfran',m=cup?['¡Qué regates, Thiago!','¡Cinco goles, Thiago!','¡La Copa es tuya, Thiago!'][stage]:mini?['¡Olivia, encontraste las tres casas!','¡Bravo, Olivia! Los cuatro gatitos están a salvo.','¡Olivia, has reunido a los diez gatitos de Villa Miau!'][stage]:pop()?['¡Olivia, has encendido las luces!','¡Bravo, Olivia! ¡Ya vuelan las notas!','¡Olivia, eres la estrella del concierto!'][stage]:TH.item==='crown'?['¡Olivia, has cruzado el jardín!','¡Bravo, Olivia! Ya ves el palacio.','¡Olivia, has conquistado el Palacio Arcoíris!'][stage]:last3?`¡Qué bien lo has hecho, ${NAME[kid]}!`:MSG[kid][lvN%3];
  $('#doneFaces').innerHTML=`<img src="${FACES.rosa}" alt=""><img class="big" src="${pop()?popIcon:FACES[kid]}" alt=""><img src="${FACES.juanfran}" alt="">`;
  $('#doneWho').textContent=name+' dice:';$('#doneMsg').textContent=m;
@@ -1837,7 +1838,7 @@ function stadium(){
  level=i;goals=fail=elapsed=0;spawn();scene();menu(practice?'Entrenamiento':titles[i],practice?trainingText:info[i]+best,i===2?'Jugar la final':'Empezar',ready)
  }
  function summary(ok){
- if(ok){try{let r=JSON.parse(localStorage.getItem('thiago3d')||'{}');r[level]=Math.min(r[level]||1e5,level?fail:Math.ceil(elapsed));r.unlocked=max(r.unlocked||0,min(2,level+1));localStorage.setItem('thiago3d',JSON.stringify(r))}catch{}}
+ if(ok){try{window.TYO.award('thiago',0,'3d'+level)}catch(e){}try{let r=JSON.parse(localStorage.getItem('thiago3d')||'{}');r[level]=Math.min(r[level]||1e5,level?fail:Math.ceil(elapsed));r.unlocked=max(r.unlocked||0,min(2,level+1));localStorage.setItem('thiago3d',JSON.stringify(r))}catch{}}
  menu(ok?(level===2?'🏆 ¡Campeón!':'Prueba superada'):'Fin de la serie',level===0?goals+' de 12 puertas · '+Math.ceil(elapsed)+' s':goals+' goles en '+fail+' intentos',ok&&level<2?'Siguiente prueba':'Repetir',()=>begin(ok&&level<2?level+1:level))
  }
  function pause(){if(active&&!paused)menu('Pausa',practice?trainingText:info[level],'Continuar',ready)}
@@ -1897,7 +1898,7 @@ function cubeWorld(){
  }
  function complete(){
  const done=mode,gold=!help&&!mistakes,grade=gold?'Oro':'Superado';
- if(record[done]!=='Oro')record[done]=grade;
+ if(record[done]!=='Oro')record[done]=grade;try{window.TYO.award('thiago',1,'reto'+done)}catch(e){}
  try{localStorage.setItem('thiagoCubos18',JSON.stringify(record))}catch{}
  const summary=done===2?moves+' giros · Mezcla de '+depth:full+' aciertos · '+mistakes+' errores';
  mode=3;sfx.win();say('¡Lo has conseguido, Thiago!');
@@ -2080,7 +2081,7 @@ if(ok){win++;tone(540+win*25,.18,'sine',.08,330);if(win===Math.ceil(goals[k]/2))
 else{life--;flash=.26;tone(165,.26,'triangle',.1,-110)}
 msg=ok?['+1 ☀','¡Correcto!','¡Devuelta!'][k]:k===1?'Era '+e.ans[e.a+1]:k===2?(lane!==e.a?'Cambia de carril':cd>0?'Demasiado pronto':'¡Activa el escudo!'):'¡Cuidado!';until=t+(k===1?1.5:.65);
 if(!life||win>=goals[k]){
-if(life){if(medals[k]!=='🥇')medals[k]=life===4?'🥇':'🥈';try{localStorage.dragon20=JSON.stringify(medals)}catch{}}
+if(life){try{window.TYO.award('thiago',2,'prueba'+k)}catch(e){}if(medals[k]!=='🥇')medals[k]=life===4?'🥇':'🥈';try{localStorage.dragon20=JSON.stringify(medals)}catch{}}
 let all=medals.filter(Boolean).length===3;
 menu(life?(all?'¡Maestro del dragón!':'¡Prueba superada!'):'¡Otra vez, Thiago!',life?names[k]+' · '+win+'/'+goals[k]+' '+medals[k]:(k===1?e.q+' = '+e.ans[e.a+1]+'<br>':'')+win+' de '+goals[k]+' conseguidos.',[life&&k<2?['Siguiente',()=>intro(k+1)]:['Repetir',start],['Pruebas',home],['Mundos',leave]]);say(life?'¡Increíble, Thiago!':'¡Tú puedes, Thiago!');return}
 if(k!==0)events=[];else{events.shift();spawn()}

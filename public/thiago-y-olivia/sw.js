@@ -1,5 +1,5 @@
 // Cambia VERSION cada vez que subas una versión nueva del juego.
-const VERSION = 'v37';
+const VERSION = 'v38';
 const CACHE = 'thiago-olivia-' + VERSION;
 const FILES = [
   './',
@@ -13,6 +13,9 @@ const FILES = [
   './js/ajedrez-motor.js',
   './js/ajedrez-piezas.js',
   './js/ajedrez.js',
+  './js/album-datos.js',
+  './js/album-pegatinas.js',
+  './js/album.js',
   './js/escuela-logica.js',
   './js/escuela.js',
   './js/inicio.js',
