@@ -329,7 +329,7 @@ function launch() {
   T().say('¡Bienvenido al piano mágico, Thiago! Elige una canción.');
 }
 
-registerWorld({ id: 'piano', kid: 'thiago', name: 'Piano mágico', hint: '6 canciones · Escuchar, aprender y tocar', paint: paintCard, launch });
+registerWorld({ id: 'piano', order: 2, kid: 'thiago', name: 'Piano mágico', hint: '6 canciones · Escuchar, aprender y tocar', paint: paintCard, launch });
 
 if (window.__TYO_TEST__) {
   window.TYO.test = window.TYO.test || {};

@@ -69,4 +69,34 @@ export default [
       await page.waitForSelector('#scrLevels:not(.hide)');
     },
   },
+  {
+    kid: 'thiago',
+    async run(page, h) {
+      await openWorld(page, h, 'thiago', 'Entrenador del cubo', '#rubik');
+      await shot(page, h, 'rubik-menu');
+      await page.evaluate(() => window.TYO.test.rubik.step(2));
+      await page.waitForTimeout(400);
+      await shot(page, h, 'rubik-paso');
+      // dos giros reales pulsando el botón que brilla y uno equivocado (se deshace solo)
+      for (let k = 0; k < 2; k++) { await page.click('#rubik .moves button.want'); await page.waitForTimeout(600); }
+      await page.evaluate(() => window.TYO.test.rubik.wrong());
+      await page.waitForTimeout(1200);
+      await page.evaluate(() => window.TYO.test.rubik.solveStep());
+      await page.waitForTimeout(600);
+      h.ok(await page.evaluate(() => !!window.TYO.test.rubik.data().steps.cruz), 'cubo: cruz amarilla conseguida');
+      await shot(page, h, 'rubik-hecho');
+      await page.waitForTimeout(2300);
+      await page.evaluate(() => window.TYO.test.rubik.free(4));
+      await page.waitForTimeout(300);
+      await page.click('#rubik [data-hint]');
+      await page.waitForTimeout(300);
+      await shot(page, h, 'rubik-libre');
+      await page.evaluate(() => window.TYO.test.rubik.hook.solveFree());
+      await page.waitForTimeout(600);
+      h.ok(await page.evaluate(() => window.TYO.test.rubik.data().libre >= 1), 'cubo: modo libre resuelto');
+      await page.waitForTimeout(2300);
+      await exit(page, '#rubik');
+      await page.waitForSelector('#scrLevels:not(.hide)');
+    },
+  },
 ];

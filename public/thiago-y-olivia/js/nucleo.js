@@ -21,6 +21,7 @@ export function registerWorld(w) {
   if (!B) return;
   const i = B.worlds.findIndex(x => x.id === w.id);
   if (i >= 0) B.worlds[i] = w; else B.worlds.push(w);
+  B.worlds.sort((a, b) => (a.order ?? 99) - (b.order ?? 99)); // orden fijo aunque los módulos carguen en otro orden
 }
 
 /* ---------- estilos de las pantallas nuevas (mismo aire que #isles) ---------- */

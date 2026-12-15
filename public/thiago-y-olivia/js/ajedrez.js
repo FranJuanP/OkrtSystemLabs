@@ -324,7 +324,7 @@ function launch() {
   say('¡Bienvenido al castillo del ajedrez, Thiago! Empieza por las lecciones o resuelve un problema de jaque mate.');
 }
 
-registerWorld({ id: 'ajedrez', kid: 'thiago', name: 'Castillo del ajedrez', hint: 'Lecciones · Mate en 1', paint: paintCard, launch });
+registerWorld({ id: 'ajedrez', order: 1, kid: 'thiago', name: 'Castillo del ajedrez', hint: 'Lecciones · Mate en 1', paint: paintCard, launch });
 
 if (window.__TYO_TEST__) {
   window.TYO.test = window.TYO.test || {};

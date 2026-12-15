@@ -1,5 +1,5 @@
 // Cambia VERSION cada vez que subas una versión nueva del juego.
-const VERSION = 'v35';
+const VERSION = 'v36';
 const CACHE = 'thiago-olivia-' + VERSION;
 const FILES = [
   './',
@@ -16,7 +16,9 @@ const FILES = [
   './js/inicio.js',
   './js/nucleo.js',
   './js/piano-musica.js',
-  './js/piano.js'
+  './js/piano.js',
+  './js/rubik-modelo.js',
+  './js/rubik.js'
 ];
 
 self.addEventListener('install', e => {
