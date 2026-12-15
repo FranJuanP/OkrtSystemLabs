@@ -1,5 +1,5 @@
 // Cambia VERSION cada vez que subas una versión nueva del juego.
-const VERSION = 'v34';
+const VERSION = 'v35';
 const CACHE = 'thiago-olivia-' + VERSION;
 const FILES = [
   './',
@@ -14,7 +14,9 @@ const FILES = [
   './js/ajedrez-piezas.js',
   './js/ajedrez.js',
   './js/inicio.js',
-  './js/nucleo.js'
+  './js/nucleo.js',
+  './js/piano-musica.js',
+  './js/piano.js'
 ];
 
 self.addEventListener('install', e => {

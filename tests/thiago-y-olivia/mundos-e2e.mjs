@@ -46,4 +46,27 @@ export default [
       await page.waitForSelector('#scrLevels:not(.hide)');
     },
   },
+  {
+    kid: 'thiago',
+    async run(page, h) {
+      await openWorld(page, h, 'thiago', 'Piano mágico', '#piano');
+      await shot(page, h, 'piano-menu');
+      await page.evaluate(() => { window.TYO.test.piano.start(0, 'learn'); window.TYO.test.piano.auto(10); });
+      await page.waitForFunction(() => !window.TYO.test.piano.state() || window.TYO.test.piano.state().ended, null, { timeout: 30000 });
+      h.ok(await page.evaluate(() => !!window.TYO.test.piano.data().songs.estrellita?.learn), 'piano: Estrellita aprendida');
+      await page.waitForTimeout(2300);
+      await page.evaluate(() => window.TYO.test.piano.start(4, 'play'));
+      await page.waitForTimeout(3400);
+      // toque real sobre la tecla Do
+      const box = await page.locator('#piano .stage canvas').boundingBox();
+      await page.mouse.click(box.x + box.width / 22, box.y + box.height - 20);
+      await shot(page, h, 'piano-tocar');
+      await page.evaluate(() => window.TYO.test.piano.auto(3));
+      await page.waitForFunction(() => !window.TYO.test.piano.state() || window.TYO.test.piano.state().ended, null, { timeout: 30000 });
+      h.ok(await page.evaluate(() => (window.TYO.test.piano.data().songs.boton?.stars || 0) >= 1), 'piano: Debajo un botón tocada con estrellas');
+      await page.waitForTimeout(2300);
+      await exit(page, '#piano');
+      await page.waitForSelector('#scrLevels:not(.hide)');
+    },
+  },
 ];
