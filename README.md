@@ -89,7 +89,7 @@ Construido sobre **Three.js**:
 
 **Controles:** arrastrar para rotar · scroll para zoom · pulsar un país o un evento para ver su detalle
 
-**Texturas:** de dominio público de la NASA. Día: Blue Marble. Noche: Black Marble ([Night Lights 2012 – The Black Marble](https://www.earthobservatory.nasa.gov/images/79803/night-lights-2012-the-black-marble), [Earth at Night](https://svs.gsfc.nasa.gov/gallery/earthat-night-imagery/)). Las nubes también son de la NASA. Están autoalojadas en `assets/img` en WebP y en dos resoluciones: 4k para el nivel alto y 2k para el medio y el bajo (nubes 2k y 1k). La máscara de agua (`earth-water.webp`) se deduce del propio Blue Marble con `tools/build-texturas.mjs`, que también genera las versiones reducidas
+**Texturas:** de dominio público de la NASA. Día: Blue Marble, NASA's Goddard Space Flight Center; Blue Marble Next Generation data courtesy of Reto Stöckli (NASA/GSFC) ([colección Blue Marble de NASA Visible Earth](https://visibleearth.nasa.gov/collection/1484/blue-marble), [Blue Marble: Next Generation](https://visibleearth.nasa.gov/images/5935/blue-marble-next-generation)). Noche: Black Marble ([Night Lights 2012 – The Black Marble](https://www.earthobservatory.nasa.gov/images/79803/night-lights-2012-the-black-marble), [Earth at Night](https://svs.gsfc.nasa.gov/gallery/earthat-night-imagery/)). Las nubes también son de la NASA. Están autoalojadas en `assets/img` en WebP y en dos resoluciones: 4k para el nivel alto y 2k para el medio y el bajo (nubes 2k y 1k). La máscara de agua (`earth-water.webp`) se deduce del propio Blue Marble con `tools/build-texturas.mjs`, que también genera las versiones reducidas
 
 ---
 
