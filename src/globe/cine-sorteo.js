@@ -174,6 +174,8 @@ export function crearSorteo({ azar = Math.random } = {}) {
     /** Sustituye la reserva (se llama antes de cada plano con los datos del momento). */
     fijarReserva(lista) { reserva = (Array.isArray(lista) ? lista : []).filter(valido); },
     siguiente,
+    /** Baraja nueva en el plano siguiente (al cambiar la selección); el historial se conserva. */
+    reiniciarMazo() { mazo = []; },
     /** Duración del plano, entre PLANO_MIN_MS y PLANO_MAX_MS. */
     duracion() { return PLANO_MIN_MS + azar() * (PLANO_MAX_MS - PLANO_MIN_MS); },
     get reserva() { return reserva; },

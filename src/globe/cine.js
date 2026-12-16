@@ -33,6 +33,9 @@ import {
 import { encuadre, deriva, conFundido, franjas } from './cine-plano.js';
 import { botonCapa } from './capas-ui.js';
 import { crearSorteo } from './cine-sorteo.js';
+import {
+  OPCIONES, alternar, leerURL, leerGuardada, cuentas, aplicar, CLAVE_ALMACEN,
+} from './cine-filtro.js';
 import { sucesosParaCine, rotuloEvento } from './eventos-capa.js';
 import * as sismosVivos from './capa-sismos.js';
 import * as incendiosVivos from './capa-incendios.js';
@@ -102,6 +105,21 @@ registerBeforeFrame(() => {
 
 let cine = null;        // { i, temporizador, auto, desde, actual }
 const sorteo = crearSorteo();
+
+/* Selección de contenido (cine-filtro.js): null es TODO. La URL
+   (?cine=sismos,incendios) manda sobre lo guardado. */
+function seleccionInicial() {
+  const url = leerURL(location.search);
+  if (url !== undefined) return url;
+  try { return leerGuardada(localStorage.getItem(CLAVE_ALMACEN)); } catch (_e) { return null; }
+}
+let seleccion = seleccionInicial();
+function guardarSeleccion() {
+  try {
+    if (seleccion) localStorage.setItem(CLAVE_ALMACEN, JSON.stringify(seleccion));
+    else localStorage.removeItem(CLAVE_ALMACEN);
+  } catch (_e) { /* sin almacenamiento: vale para esta visita */ }
+}
 let boton = null;
 let ultimaInteraccion = performance.now();
 let ultimoPuntero = null;
@@ -138,7 +156,7 @@ ajustarFranjas();
 window.addEventListener('resize', ajustarFranjas);
 
 /** Rótulo de tercio inferior: categoría pequeña, título grande, lugar y fecha. */
-function pintarRotulo(parada) {
+function pintarRotulo(parada, aviso = null) {
   const el = rotulo();
   el.classList.remove('visible');
   let r;
@@ -167,6 +185,8 @@ function pintarRotulo(parada) {
   const pie = document.createElement('div');
   pie.className = 'cr-pie';
   pie.textContent = [r.lugar, r.fecha].filter(Boolean).join(' · ');
+  // La selección se ha quedado sin datos: se dice en el pie de este plano.
+  if (aviso) { pie.textContent = aviso; pie.classList.add('cr-aviso'); }
   el.replaceChildren(cat, tit, pie);
 }
 
@@ -196,7 +216,16 @@ function siguiente() {
   if (!cine) return;
   clearTimeout(cine.temporizador);
   const anterior = cine.actual || null;
-  sorteo.fijarReserva(reserva());
+  const filtro = aplicar(seleccion, reserva());
+  let aviso = null;
+  if (filtro.aviso) {
+    // Lo elegido no tiene datos ahora: TODO, sin parar (lo guardado no cambia).
+    aviso = filtro.aviso;
+    seleccion = null;
+    sorteo.reiniciarMazo();
+    pintarMenu();
+  }
+  sorteo.fijarReserva(filtro.reserva);
   const p = sorteo.siguiente();
   if (!p) { salirCine(); return; }
   const duracion = sorteo.duracion();
@@ -209,7 +238,7 @@ function siguiente() {
   const volar = () => {
     if (!cine) return;
     fijarCine(true, { iso: p.grupo === 'pais' ? p.id : null, evento: p.punto || null, marca: p.marca || null });
-    pintarRotulo(p);
+    pintarRotulo(p, aviso);
     flyTo(enc.lat, enc.lng, enc.z, {
       alTerminar() {
         // Base de la deriva: donde ha dejado el vuelo la cámara.
@@ -236,7 +265,7 @@ function siguiente() {
 export function entrarCine({ auto = false } = {}) {
   if (cine) return;
   precargar();
-  sorteo.fijarReserva(reserva());
+  sorteo.fijarReserva(aplicar(seleccion, reserva()).reserva);
   if (!sorteo.reserva.length) return;
   document.getElementById('panel')?.classList.remove('open');
   document.getElementById('ev-ficha')?.classList.remove('open');
@@ -288,7 +317,7 @@ function interaccion(e) {
   }
   ultimaInteraccion = performance.now();
   if (cine && performance.now() - cine.desde > 400) {
-    if (e.target && e.target.closest && e.target.closest('#btn-cine')) return;
+    if (e.target && e.target.closest && e.target.closest('#btn-cine, .cine-partido')) return;
     salirCine();
   }
 }
@@ -302,6 +331,7 @@ setInterval(() => {
   if (cine || sinMovimiento() || document.hidden || intro) return;
   if (document.getElementById('panel')?.classList.contains('open')) return;
   if (document.getElementById('ev-ficha')?.classList.contains('open')) return;
+  if (menuAbierto()) return;
   if (performance.now() - ultimaInteraccion >= INACTIVIDAD_MS) entrarCine({ auto: true });
 }, 1000);
 
@@ -312,6 +342,140 @@ boton = botonCapa({
   orden: 10,
   alPulsar() { if (cine) salirCine(); else entrarCine(); },
 });
+
+/* ── Selector de contenido: botón partido con desplegable ──────────── */
+
+let flecha = null;
+let menu = null;
+let refresco = null;
+
+function menuAbierto() { return !!menu && !menu.hidden; }
+
+function montarSelector() {
+  if (!boton) return;
+  const partido = document.createElement('span');
+  partido.className = 'cine-partido';
+  boton.replaceWith(partido);
+  boton.classList.add('cine-principal');
+  partido.dataset.orden = boton.dataset.orden;
+  flecha = document.createElement('button');
+  flecha.type = 'button';
+  flecha.id = 'btn-cine-menu';
+  flecha.className = 'arc-fbtn cv-btn cine-flecha';
+  flecha.textContent = '▾';
+  flecha.title = 'Qué enseña CINE';
+  flecha.setAttribute('aria-label', 'Contenido de CINE');
+  flecha.setAttribute('aria-haspopup', 'menu');
+  flecha.setAttribute('aria-expanded', 'false');
+  flecha.setAttribute('aria-controls', 'cine-menu');
+  menu = document.createElement('div');
+  menu.id = 'cine-menu';
+  menu.setAttribute('role', 'menu');
+  menu.setAttribute('aria-label', 'Contenido de CINE');
+  menu.hidden = true;
+  for (const o of OPCIONES) {
+    const it = document.createElement('div');
+    it.setAttribute('role', 'menuitemcheckbox');
+    it.tabIndex = -1;
+    it.dataset.clave = o.clave;
+    it.className = 'cm-op';
+    const casilla = document.createElement('span');
+    casilla.className = 'cm-casilla';
+    casilla.setAttribute('aria-hidden', 'true');
+    const ico = document.createElement('span');
+    ico.className = 'cm-ico';
+    if (o.icono) ico.appendChild(iconoCategoria(o.icono, 10));
+    else if (o.clave === 'pais') { ico.textContent = '●'; ico.style.color = RISK_HEX.CRITICAL; }
+    else ico.textContent = '✦';
+    const nom = document.createElement('span');
+    nom.className = 'cm-nombre';
+    nom.textContent = o.nombre;
+    const num = document.createElement('span');
+    num.className = 'cm-num';
+    it.append(casilla, ico, nom, num);
+    it.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); elegir(o.clave); });
+    menu.appendChild(it);
+  }
+  partido.append(boton, flecha, menu);
+  flecha.addEventListener('click', (e) => {
+    e.preventDefault(); e.stopPropagation();
+    if (menuAbierto()) cerrarMenu(); else abrirMenu();
+  });
+  flecha.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); abrirMenu(e.key === 'ArrowUp' ? -1 : 0); }
+  });
+  menu.addEventListener('keydown', teclaMenu);
+  document.addEventListener('pointerdown', (e) => { if (menuAbierto() && !partido.contains(e.target)) cerrarMenu(false); }, true);
+  pintarMenu();
+}
+
+const opcionesMenu = () => (menu ? [...menu.querySelectorAll('[role="menuitemcheckbox"]')] : []);
+
+function pintarMenu() {
+  if (!menu) return;
+  const n = cuentas(reserva());
+  for (const it of opcionesMenu()) {
+    const o = OPCIONES.find((x) => x.clave === it.dataset.clave);
+    const marcada = o.clave === 'todo' ? !seleccion : !!seleccion && seleccion.includes(o.grupo);
+    const cuantos = n[o.clave === 'todo' ? 'todo' : o.grupo] || 0;
+    const sin = cuantos === 0 && !marcada;
+    it.setAttribute('aria-checked', String(marcada));
+    it.setAttribute('aria-disabled', String(sin));
+    it.classList.toggle('cm-sin', sin);
+    it.querySelector('.cm-num').textContent = cuantos ? String(cuantos) : 'sin datos';
+  }
+  if (flecha) flecha.classList.toggle('filtrado', !!seleccion);
+}
+
+function abrirMenu(foco = 0) {
+  if (!menu) return;
+  precargar();
+  pintarMenu();
+  menu.hidden = false;
+  flecha.setAttribute('aria-expanded', 'true');
+  clearInterval(refresco);
+  refresco = setInterval(pintarMenu, 2000); // las capas apagadas llegan al rato
+  const ops = opcionesMenu().filter((x) => x.getAttribute('aria-disabled') !== 'true');
+  (foco < 0 ? ops[ops.length - 1] : ops[0])?.focus();
+}
+
+function cerrarMenu(volverFoco = true) {
+  if (!menu || menu.hidden) return;
+  menu.hidden = true;
+  clearInterval(refresco);
+  flecha.setAttribute('aria-expanded', 'false');
+  if (volverFoco) flecha.focus();
+}
+
+function elegir(clave) {
+  const it = menu && menu.querySelector(`[data-clave="${clave}"]`);
+  if (it && it.getAttribute('aria-disabled') === 'true') return;
+  seleccion = alternar(seleccion, clave);
+  guardarSeleccion();
+  // Desde el plano siguiente: el actual no se corta; el mazo se rehace.
+  sorteo.reiniciarMazo();
+  pintarMenu();
+}
+
+function teclaMenu(e) {
+  const ops = opcionesMenu();
+  const i = ops.indexOf(document.activeElement);
+  const mover = (d) => {
+    for (let k = 1; k <= ops.length; k++) {
+      const j = (i + d * k + ops.length * 2) % ops.length;
+      if (ops[j].getAttribute('aria-disabled') !== 'true') { ops[j].focus(); return; }
+    }
+  };
+  if (e.key === 'ArrowDown') { e.preventDefault(); mover(1); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); mover(-1); }
+  else if (e.key === 'Home') { e.preventDefault(); ops.find((x) => x.getAttribute('aria-disabled') !== 'true')?.focus(); }
+  else if (e.key === 'End') { e.preventDefault(); [...ops].reverse().find((x) => x.getAttribute('aria-disabled') !== 'true')?.focus(); }
+  else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (i >= 0) elegir(ops[i].dataset.clave); }
+  else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cerrarMenu(); }
+  else if (e.key === 'Tab') { cerrarMenu(false); }
+}
+
+montarSelector();
 
 window.__AETHER_CINE__ = Object.freeze({
   entrar: entrarCine, salir: salirCine, enCine,
@@ -336,6 +500,7 @@ function diagCine() {
     plano: cine && plano ? { ...corto(plano.parada), duracion: Math.round(plano.duracion), asentado: !!plano.base } : null,
     reserva: (cine ? sorteo.reserva : reserva()).map(corto),
     mazo: sorteo.mazo,
+    seleccion: seleccion ? seleccion.slice() : null,
     historial: sorteo.historial,
   };
 }

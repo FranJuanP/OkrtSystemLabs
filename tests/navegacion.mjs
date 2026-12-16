@@ -22,6 +22,7 @@
  *   node tests/navegacion.mjs --base http://localhost:8080/OkrtSystemLabs
  */
 import { chromium, webkit, devices } from 'playwright';
+import { readFileSync } from 'node:fs';
 
 const argOf = (n, d) => {
   const i = process.argv.indexOf('--' + n);
@@ -269,6 +270,79 @@ async function pesePorMedio(motor, nombre, roto, esperaPestana) {
   await b.close();
 }
 
+/**
+ * Selector de contenido de CINE: abrir el desplegable no corta CINE, elegir
+ * SISMOS hace que el plano siguiente sea un sismo; teclado, foco y ?cine=.
+ * USGS sale de la fixture para no depender de la red.
+ */
+async function selectorCine() {
+  const b = await chromium.launch();
+  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
+  await ctx.addInitScript(() => { try { sessionStorage.setItem('aether.globo.intro', '1'); } catch (_e) { /* */ } });
+  const usgs = readFileSync(new URL('./fixtures/usgs.json', import.meta.url), 'utf8');
+  await ctx.route(/earthquake\.usgs\.gov/i, (r) => r.fulfill({ status: 200, contentType: 'application/json',
+    headers: { 'access-control-allow-origin': '*' }, body: usgs }));
+  const page = await ctx.newPage();
+  const errores = [];
+  page.on('pageerror', (e) => errores.push(e.message));
+  try {
+    await page.goto(`${BASE}/aether-globe-v3.html`, { waitUntil: 'load', timeout: 90000 });
+    await page.waitForFunction(() => window.__AETHER_CINE__ && window.__AETHER_GLOBE_DIAG__
+      && window.__AETHER_GLOBE_DIAG__.cine.reserva.some((c) => c.grupo === 'sismo'), null, { timeout: 60000 });
+    const roles = await page.evaluate(() => {
+      const f = document.getElementById('btn-cine-menu');
+      const items = [...document.querySelectorAll('#cine-menu [role="menuitemcheckbox"]')];
+      return { haspopup: f && f.getAttribute('aria-haspopup'), menu: document.getElementById('cine-menu')?.getAttribute('role'),
+        n: items.length, todo: items[0] && items[0].getAttribute('aria-checked') };
+    });
+    if (roles.haspopup === 'menu' && roles.menu === 'menu' && roles.n === 9 && roles.todo === 'true') ok('CINE · selector: botón partido, menú con 9 casillas y TODO marcado');
+    else mal('CINE · selector: roles o casillas inesperados ' + JSON.stringify(roles));
+
+    await page.evaluate(() => window.__AETHER_CINE__.entrar());
+    await page.waitForFunction(() => window.__AETHER_GLOBE_DIAG__.cine.plano, null, { timeout: 20000 });
+    const primero = await page.evaluate(() => window.__AETHER_GLOBE_DIAG__.cine.historial.length);
+    await page.click('#btn-cine-menu');
+    await page.click('#cine-menu [data-clave="sismo"]');
+    const tras = await page.evaluate(() => ({ cine: window.__AETHER_CINE__.enCine(),
+      sel: window.__AETHER_GLOBE_DIAG__.cine.seleccion,
+      todo: document.querySelector('#cine-menu [data-clave="todo"]').getAttribute('aria-checked') }));
+    if (tras.cine && JSON.stringify(tras.sel) === '["sismo"]' && tras.todo === 'false') ok('CINE · abrir el desplegable y elegir SISMOS no corta CINE y desmarca TODO');
+    else mal('CINE · tras elegir SISMOS: ' + JSON.stringify(tras));
+    // El plano siguiente (6–9 s), sin forzarlo.
+    await page.waitForFunction((n) => window.__AETHER_GLOBE_DIAG__.cine.historial.length > n, primero, { timeout: 15000 });
+    const sig = await page.evaluate(() => window.__AETHER_GLOBE_DIAG__.cine.plano);
+    if (sig && sig.grupo === 'sismo') ok(`CINE · el plano siguiente es un sismo (${sig.id})`);
+    else mal('CINE · el plano siguiente no es un sismo: ' + JSON.stringify(sig));
+
+    // Teclado: Esc cierra y devuelve el foco a la flecha; flechas y espacio.
+    await page.keyboard.press('Escape');
+    const foco = await page.evaluate(() => ({ abierto: !document.getElementById('cine-menu').hidden, id: document.activeElement && document.activeElement.id, cine: window.__AETHER_CINE__.enCine() }));
+    if (!foco.abierto && foco.id === 'btn-cine-menu' && foco.cine) ok('CINE · Esc cierra el desplegable, el foco vuelve al botón y CINE sigue');
+    else mal('CINE · Esc: ' + JSON.stringify(foco));
+    await page.evaluate(() => window.__AETHER_CINE__.salir());
+    await page.focus('#btn-cine-menu');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Space'); // TODO: vuelve a TODO
+    const teclado = await page.evaluate(() => ({ sel: window.__AETHER_GLOBE_DIAG__.cine.seleccion, foco: document.activeElement && document.activeElement.dataset.clave }));
+    if (teclado.sel === null && teclado.foco === 'todo') ok('CINE · con el teclado: flecha abajo abre en TODO y espacio la marca');
+    else mal('CINE · teclado: ' + JSON.stringify(teclado));
+    await page.keyboard.press('Escape');
+
+    // ?cine= manda sobre lo guardado.
+    await page.evaluate(() => localStorage.setItem('aether.globo.cine.seleccion', '["pais"]'));
+    await page.goto(`${BASE}/aether-globe-v3.html?cine=sismos,incendios`, { waitUntil: 'load', timeout: 90000 });
+    await page.waitForFunction(() => window.__AETHER_GLOBE_DIAG__ && window.__AETHER_GLOBE_DIAG__.cine, null, { timeout: 60000 });
+    const url = await page.evaluate(() => window.__AETHER_GLOBE_DIAG__.cine.seleccion);
+    if (JSON.stringify(url) === '["sismo","incendio"]') ok('CINE · ?cine=sismos,incendios fija la selección por encima de lo guardado');
+    else mal('CINE · ?cine=: ' + JSON.stringify(url));
+    if (errores.length) mal('CINE · errores en la página: ' + errores.join(' | '));
+  } catch (e) {
+    mal('CINE · selector: ' + e.message.split('\n')[0]);
+  } finally {
+    await b.close();
+  }
+}
+
 (async () => {
   console.log('\n===== NAVEGACIÓN ENTRE PÁGINAS =====');
   console.log(`base: ${BASE}`);
@@ -302,6 +376,9 @@ async function pesePorMedio(motor, nombre, roto, esperaPestana) {
   await pesePorMedio(chromium, 'ventana emergente bloqueada', () => {
     window.open = function () { return null; };
   }, false);
+
+  console.log('\n--- selector de contenido de CINE (Chromium) ---');
+  await selectorCine();
 
   console.log(`\n===== ${fallos === 0 ? 'SIN FALLOS' : fallos + ' FALLOS'} =====`);
   process.exit(fallos === 0 ? 0 : 1);
