@@ -326,6 +326,7 @@ function crearAtmosfera(){
       uRp: { value: 1.0 },
       uRa: { value: RADIO_ATMOSFERA },
       uMuestras: { value: NIVELES_CALIDAD[nivelInicial()].atmosfera },
+      uPasosLuz: { value: NIVELES_CALIDAD[nivelInicial()].pasosLuz },
       uSol: { value: 22.0 },
       uExposicion: { value: 1.0 },
       uSobreDisco: { value: 0.15 },
@@ -1157,7 +1158,8 @@ const cargadorTex = new THREE.TextureLoader();
 function cargarTex(url, srgb){
   return new Promise((res, rej) => {
     cargadorTex.load(url, (t) => {
-      t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      // 8 basta para el globo visto de lado; 16 cuesta más sin verse.
+      t.anisotropy = calidad.nombre === 'bajo' ? 1 : Math.min(8, renderer.capabilities.getMaxAnisotropy());
       if (srgb) t.colorSpace = THREE.SRGBColorSpace;
       res(t);
     }, undefined, rej);
@@ -1192,7 +1194,27 @@ function aplicarCalidad(nombre, motivo){
   const n = NIVELES_CALIDAD[nombre];
   renderer.setPixelRatio(Math.min(devicePixelRatio, n.densidadMax));
   renderer.setSize(innerWidth, innerHeight);
-  if (atmosfera) atmosfera.material.uniforms.uMuestras.value = n.atmosfera;
+  // Filtrado anisótropo: en bajo, ninguno (en software es caro).
+  const aniso = nombre === 'bajo' ? 1 : Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  for (const grupo of [texturas.dia, texturas.noche, texturas.nubes]) {
+    for (const t of Object.values(grupo)) if (t && t.anisotropy !== aniso) { t.anisotropy = aniso; t.needsUpdate = true; }
+  }
+  // Variante barata del shader del planeta en el nivel bajo.
+  if (globeMat) {
+    const baja = nombre === 'bajo';
+    if (!!globeMat.defines.CALIDAD_BAJA !== baja) {
+      if (baja) globeMat.defines.CALIDAD_BAJA = 1; else delete globeMat.defines.CALIDAD_BAJA;
+      globeMat.needsUpdate = true;
+    }
+  }
+  if (atmosfera) {
+    // En bajo no hay capa de atmósfera: el shader del planeta pinta un
+    // borde de Fresnel barato (en un equipo sin GPU la capa marchada
+    // costaba casi un fotograma de cada cuatro).
+    atmosfera.visible = nombre !== 'bajo';
+    atmosfera.material.uniforms.uMuestras.value = n.atmosfera;
+    atmosfera.material.uniforms.uPasosLuz.value = n.pasosLuz;
+  }
   texturasDeNivel(n);
 }
 
@@ -1367,7 +1389,8 @@ async function init(){
       uLuces:      { value: 1.0 },
       uModoBrillo: { value: 0 },
     },
-    vertexShader:TIERRA_VERT, fragmentShader:TIERRA_FRAG, transparent:false
+    vertexShader:TIERRA_VERT, fragmentShader:TIERRA_FRAG, transparent:false,
+    defines: calidad.nombre === 'bajo' ? { CALIDAD_BAJA: 1 } : {},
   });
   const globe=new THREE.Mesh(new THREE.SphereGeometry(1.,128,128),globeMat);
   globeGroup.add(globe);

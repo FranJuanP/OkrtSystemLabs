@@ -26,6 +26,8 @@ import '../globe/capa-sismos.js';
 import '../globe/capa-ciber.js';
 import '../globe/capa-incendios.js';
 import '../globe/modo-vista.js';
+// Intro y modo CINE.
+import '../globe/cine.js';
 
 /* Los botones de filtro de arco los engancha el propio motor
    (bindArcControlButtons). Aquí se enganchaban otra vez, así que cada

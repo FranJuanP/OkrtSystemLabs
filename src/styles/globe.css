@@ -644,3 +644,33 @@
   #panel { max-height:70vh; padding:18px 14px; }
   .pn { font-size:26px; }
 }
+
+/* ── Modo CINE (src/globe/cine.js) ───────────────────────────────────────
+   Franjas de cine arriba y abajo, la interfaz lateral se aparta y la ficha
+   del suceso va como rótulo inferior. Las capas siguen a la vista: el
+   botón CINE es la forma evidente de salir. */
+body::before, body::after {
+  content: ''; position: fixed; left: 0; right: 0; height: 0; background: #000;
+  z-index: 40; pointer-events: none; transition: height .8s ease;
+}
+body::before { top: 0; }
+body::after { bottom: 0; }
+body.modo-cine::before, body.modo-cine::after { height: 7vh; }
+body.modo-cine #desktop-hotspots, body.modo-cine #arc-controls, body.modo-cine #stats,
+body.modo-cine #leg, body.modo-cine #leg-eventos, body.modo-cine #hint, body.modo-cine #panel {
+  opacity: 0; pointer-events: none; transition: opacity .6s ease;
+}
+#hdr { transition: transform .8s ease; }
+body.modo-cine #hdr { transform: translateY(5vh); }
+#cine-rotulo {
+  position: fixed; left: 50%; bottom: calc(7vh + 18px); transform: translate(-50%, 12px);
+  max-width: min(640px, 88vw); padding: 12px 18px 13px; z-index: 41;
+  background: rgba(2, 10, 14, .78); border: 1px solid rgba(0, 255, 200, .22);
+  border-left: 2px solid rgba(0, 255, 200, .6); backdrop-filter: blur(6px);
+  opacity: 0; pointer-events: none; transition: opacity .7s ease, transform .7s ease;
+}
+body.modo-cine #cine-rotulo.visible { opacity: 1; transform: translate(-50%, 0); }
+#cine-rotulo .evf-titulo { font-size: 15px; }
+@media (prefers-reduced-motion: reduce) {
+  body::before, body::after, #cine-rotulo, #hdr { transition: none; }
+}

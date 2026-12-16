@@ -10,7 +10,7 @@
  *   medio   post-proceso con bloom, sin multimuestreo ni aberración,
  *           texturas 2k, atmósfera de 6 muestras, densidad ≤ 1,25
  *   bajo    sin post-proceso (render directo, como antes), texturas 2k,
- *           nubes 1k, atmósfera de 4 muestras, densidad 1
+ *           nubes 1k, atmósfera de 3 muestras y 1 paso de luz, densidad 1
  *
  * El tone mapping no depende del nivel: va dentro de los shaders del
  * planeta, la atmósfera y las nubes, así que los tres se ven iguales salvo
@@ -18,9 +18,9 @@
  */
 
 export const NIVELES_CALIDAD = {
-  alto: { post: true, bloom: true, msaa: 4, densidadMax: 1.75, texturas: '4k', nubes: 'hd', atmosfera: 10, grano: true, aberracion: true, vineta: true },
-  medio: { post: true, bloom: true, msaa: 0, densidadMax: 1.25, texturas: '2k', nubes: 'hd', atmosfera: 6, grano: true, aberracion: false, vineta: true },
-  bajo: { post: false, bloom: false, msaa: 0, densidadMax: 1, texturas: '2k', nubes: '1k', atmosfera: 4, grano: false, aberracion: false, vineta: false },
+  alto: { post: true, bloom: true, msaa: 4, densidadMax: 1.75, texturas: '4k', nubes: 'hd', atmosfera: 10, pasosLuz: 4, grano: true, aberracion: true, vineta: true },
+  medio: { post: true, bloom: true, msaa: 0, densidadMax: 1.25, texturas: '2k', nubes: 'hd', atmosfera: 6, pasosLuz: 3, grano: true, aberracion: false, vineta: true },
+  bajo: { post: false, bloom: false, msaa: 0, densidadMax: 1, texturas: '2k', nubes: '1k', atmosfera: 3, pasosLuz: 1, grano: false, aberracion: false, vineta: false },
 };
 export const ORDEN_CALIDAD = ['bajo', 'medio', 'alto'];
 

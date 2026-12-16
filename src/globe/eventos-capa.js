@@ -100,11 +100,38 @@ function ficha() {
   return el;
 }
 
+/** Distintivo, gravedad, título y línea de fuente de un evento: la ficha y el rótulo de CINE. */
+export function cabeceraEvento(p) {
+  const ev = p.ev;
+  const tipo = TIPOS[tipoDe(ev)];
+  const cab = document.createElement('div');
+  cab.className = 'evf-cab';
+  const chip = distintivo(tipo.categoria, tipo.nombre);
+  const sev = document.createElement('span');
+  sev.className = 'evf-sev evf-sev-' + String(ev.severity || '').toLowerCase();
+  sev.textContent = SEV_ES[ev.severity] || 'SIN DATO';
+  cab.append(chip, sev);
+  const titulo = document.createElement('div');
+  titulo.className = 'evf-titulo';
+  titulo.textContent = ev.title || 'Sin título';
+  const meta = document.createElement('div');
+  meta.className = 'evf-meta';
+  meta.textContent = metaEvento(etiquetaFuente(ev), haceCuanto(ev.time),
+    { enCapital: p.aproximado, aproximada: ev.ubicacionAproximada });
+  return { cab, titulo, meta };
+}
+
+/** Los eventos pintados, para el recorrido del modo CINE (cine-orden.js). */
+export function sucesosParaCine() {
+  return puntos.map((p, i) => ({
+    id: p.ev.id || 'ev' + i, lat: p.lat, lng: p.lng, severity: p.ev.severity, time: p.ev.time, punto: p,
+  }));
+}
+
 function abrirFicha(p, evento) {
   const ev = p.ev;
   const el = ficha();
   el.replaceChildren();
-  const tipo = TIPOS[tipoDe(ev)];
 
   const cerrar = document.createElement('button');
   cerrar.type = 'button';
@@ -113,23 +140,7 @@ function abrirFicha(p, evento) {
   cerrar.setAttribute('aria-label', 'Cerrar');
   cerrar.addEventListener('click', () => el.classList.remove('open'));
 
-  const cab = document.createElement('div');
-  cab.className = 'evf-cab';
-  const chip = distintivo(tipo.categoria, tipo.nombre);
-  const sev = document.createElement('span');
-  sev.className = 'evf-sev evf-sev-' + String(ev.severity || '').toLowerCase();
-  sev.textContent = SEV_ES[ev.severity] || 'SIN DATO';
-  cab.append(chip, sev);
-
-  const titulo = document.createElement('div');
-  titulo.className = 'evf-titulo';
-  titulo.textContent = ev.title || 'Sin título';
-
-  const meta = document.createElement('div');
-  meta.className = 'evf-meta';
-  meta.textContent = metaEvento(etiquetaFuente(ev), haceCuanto(ev.time),
-    { enCapital: p.aproximado, aproximada: ev.ubicacionAproximada });
-
+  const { cab, titulo, meta } = cabeceraEvento(p);
   el.append(cerrar, cab, titulo, meta);
 
   // Las cifras que da la fuente (magnitud, PAGER, profundidad…).

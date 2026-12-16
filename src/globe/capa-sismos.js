@@ -11,6 +11,7 @@
  * apaga con su botón.
  */
 import * as THREE from 'three';
+import { ondaDeChoque } from './onda-choque.js';
 import { globeGroup, ll2v, registerPickLayer, registerBeforeFrame, flyTo } from './engine.js';
 import { AETHER_STORAGE } from '../core/storage.js';
 import { URLS, TTL, pedirJSON, conCache, parsearSismos, escalaSismo } from './fuentes-vivas.js';
@@ -102,7 +103,7 @@ function construir() {
     // Halo: de 0,25 (M4,5) a 1 (M7+).
     color.multiplyScalar(Math.max(0.25, Math.min(1, 0.25 + (sm.mag - 4.5) * 0.3)));
     halos.setColorAt(i, color);
-    return { pos, q, k };
+    return { pos, q, k, mag: Number.isFinite(sm.mag) ? sm.mag : 4.5 };
   });
   for (const im of [marcas, halos, ondas]) {
     im.instanceMatrix.needsUpdate = true;
@@ -113,19 +114,31 @@ function construir() {
   }
 }
 
-// Las ondas se expanden y se desvanecen en bucle (2,4 s), desfasadas por sismo.
+/* Onda de choque según la magnitud: llega más lejos y dura más cuanto
+   mayor es el sismo (de 2 s y 2,2 veces el marcador en M4,5 a unos 4,5 s
+   y 6 veces en M8), con el frente rápido al principio y frenando, y se
+   apaga al expandirse. La intensidad va en el color de la instancia (la
+   mezcla es aditiva): oscurecer es desvanecer, sin un material por sismo.
+   Con prefers-reduced-motion se queda quieta en su tamaño medio. */
+const _c = new THREE.Color();
+const _base = new THREE.Color(COLOR);
 registerBeforeFrame(() => {
   if (!ondas || !activa) return;
-  const t = performance.now() / 2400;
+  const ahora = performance.now();
+  const quieta = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   for (let i = 0; i < poses.length; i++) {
-    const f = (t + i * 0.37) % 1;
-    const k = poses[i].k * (0.6 + f * 1.6);
+    const { periodoMs } = ondaDeChoque(poses[i].mag, 0);
+    const f = quieta ? 0.35 : (ahora / periodoMs + i * 0.37) % 1;
+    const o = ondaDeChoque(poses[i].mag, f);
+    const k = poses[i].k * o.escala;
     _s.set(k, k, k);
     _m.compose(poses[i].pos, poses[i].q, _s);
     ondas.setMatrixAt(i, _m);
+    ondas.setColorAt(i, _c.copy(_base).multiplyScalar(o.intensidad));
   }
   ondas.instanceMatrix.needsUpdate = true;
-  ondas.material.opacity = 0.55;
+  if (ondas.instanceColor) ondas.instanceColor.needsUpdate = true;
+  ondas.material.opacity = 0.75;
 });
 
 /* ── Ficha ──────────────────────────────────────────────────────────── */

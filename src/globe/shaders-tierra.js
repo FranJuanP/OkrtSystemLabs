@@ -83,6 +83,12 @@ export const TIERRA_FRAG = `
     if (uModoBrillo > 0.5) { gl_FragColor = vec4(luces, 1.0); return; }
 
     vec3 tierra = texture2D(uTex, vUv).rgb;
+  #ifdef CALIDAD_BAJA
+    // Nivel bajo: sin reflejo, sin sombra de nubes y sin banda (el coste
+    // de este shader manda en equipos sin GPU).
+    float luz = dia * (0.62 + 0.38 * sqrt(max(sunDot, 0.0)));
+    vec3 col = tierra * luz + noche * 0.55 * (1.0 - dia) + luces * 2.2;
+  #else
     float agua = texture2D(uAgua, vUv).r;
     vec2 uvNubes = vec2(fract(vUv.x - uNubesRot / 6.2831853), vUv.y);
     float nubes = texture2D(uNubes, uvNubes).a * uHayNubes;
@@ -104,8 +110,14 @@ export const TIERRA_FRAG = `
     // naranja, estrecha y tenue (la atmósfera pone el resto).
     float banda = exp(-pow((sunDot - 0.03) / 0.05, 2.0));
     col += vec3(1.0, 0.42, 0.16) * banda * 0.025 * (tierra * 2.0 + 0.15);
+  #endif
 
     col = agx(col, uExposicion);
+  #ifdef CALIDAD_BAJA
+    // Borde de atmósfera barato, en lugar de la capa con dispersión.
+    float fr = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 3.5);
+    col += mix(vec3(0.0, 0.25, 0.3), vec3(0.45, 0.65, 1.0), dia) * fr * 0.5;
+  #endif
 
     // Capa holográfica de AETHER, fina sobre la Tierra real (después del
     // tone mapping: es interfaz, no luz).
@@ -115,8 +127,10 @@ export const TIERRA_FRAG = `
     col += cyan * (gf + gc) * (0.3 + 0.7 * (1.0 - dia)) * 0.6;
     float sw = fract(uTime * 0.05);
     col += cyan * (1.0 - smoothstep(0.0, 0.004, abs(vUv.y - sw))) * 0.12;
+  #ifndef CALIDAD_BAJA
     float lat = abs((vUv.y - 0.5) * 2.0);
     col += vec3(0.05, 0.45, 0.65) * smoothstep(0.78, 1.0, lat) * (sin(uTime * 0.8 + vUv.x * 14.0) * 0.5 + 0.5) * 0.10 * (1.0 - dia + 0.2);
+  #endif
 
     gl_FragColor = vec4(col, 1.0);
     #include <colorspace_fragment>
@@ -154,7 +168,7 @@ export const ATMOS_VERT = `
 
 /**
  * Dispersión simple de Rayleigh y Mie, marchando el rayo de vista por la
- * capa (uMuestras pasos) y 4 pasos hacia el sol en cada uno. Escalas
+ * capa (uMuestras pasos) y uPasosLuz (hasta 4) hacia el sol en cada uno. Escalas
  * exageradas para que el cielo se vea a esta distancia: la capa es un 6 %
  * del radio en vez del 1,6 % real.
  */
@@ -164,6 +178,7 @@ export const ATMOS_FRAG = `
   uniform float uRp;
   uniform float uRa;
   uniform int uMuestras;
+  uniform int uPasosLuz;
   uniform float uSol;
   uniform float uExposicion;
   uniform float uSobreDisco;
@@ -207,9 +222,10 @@ export const ATMOS_FRAG = `
       float distEje = length(rel - L * delante);
       float sombra = delante > 0.0 ? 1.0 : smoothstep(uRp * 0.985, uRp * 1.012, distEje);
       vec2 tl = esfera(p, L, uRa);
-      float dl = max(tl.y, 0.0) * 0.25;
+      float dl = max(tl.y, 0.0) / float(uPasosLuz);
       float lR = 0.0, lM = 0.0;
       for (int j = 0; j < 4; j++) {
+        if (j >= uPasosLuz) break;
         float hq = length(rel + L * (dl * (float(j) + 0.5))) - uRp;
         lR += exp(-max(hq, 0.0) / HR) * dl;
         lM += exp(-max(hq, 0.0) / HM) * dl;
