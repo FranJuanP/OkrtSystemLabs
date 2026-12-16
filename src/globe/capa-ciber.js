@@ -151,6 +151,10 @@ function construirMarcas() {
   if (!puntos.length) return;
   marcas = new THREE.InstancedMesh(geometria('hexagono'), new THREE.MeshBasicMaterial({}), puntos.length);
   halos = new THREE.InstancedMesh(geometria('hexagono', true), materialHalo(), puntos.length);
+  // Jerarquía: los marcadores de esta capa no aportan al bloom (solo los
+  // CRÍTICOS de países y eventos lo hacen); engine.js los oculta en el pase
+  // de brillo.
+  marcas.userData.sinBrillo = halos.userData.sinBrillo = true;
   const color = new THREE.Color();
   puntos.forEach(({ p, pais }, i) => {
     const pos = ll2v(pais.lat, pais.lng, RADIO);

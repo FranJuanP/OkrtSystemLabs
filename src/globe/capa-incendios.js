@@ -104,6 +104,10 @@ function construir() {
   if (!n) return;
   conos = new THREE.InstancedMesh(geometria('triangulo'), new THREE.MeshBasicMaterial({}), n);
   halos = new THREE.InstancedMesh(geometria('triangulo', true), materialHalo(), n);
+  // Jerarquía: los marcadores de esta capa no aportan al bloom (solo los
+  // CRÍTICOS de países y eventos lo hacen); engine.js los oculta en el pase
+  // de brillo.
+  conos.userData.sinBrillo = halos.userData.sinBrillo = true;
   const color = new THREE.Color();
   incendios.forEach((f, i) => {
     const pos = ll2v(f.lat, f.lng, RADIO);

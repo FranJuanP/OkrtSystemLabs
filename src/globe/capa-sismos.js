@@ -84,6 +84,10 @@ function construir() {
   if (!n) return;
   marcas = new THREE.InstancedMesh(geometria('ondas'), new THREE.MeshBasicMaterial({}), n);
   halos = new THREE.InstancedMesh(geometria('ondas', true), materialHalo(), n);
+  // Jerarquía: los marcadores de esta capa (no las ondas, que lo conservan) no aportan al bloom (solo los
+  // CRÍTICOS de países y eventos lo hacen); engine.js los oculta en el pase
+  // de brillo.
+  marcas.userData.sinBrillo = halos.userData.sinBrillo = true;
   ondas = new THREE.InstancedMesh(geometriaOnda(), new THREE.MeshBasicMaterial({
     transparent: true, opacity: 0.7, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false,
   }), n);

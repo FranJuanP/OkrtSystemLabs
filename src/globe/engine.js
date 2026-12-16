@@ -1477,7 +1477,13 @@ function animate(marca){
     // este mismo fotograma, como hacía el modo de vista.
     try {
       post.render({ escena: scene, camara: camera, t, nivel, modo: vista, sinMovimiento: sinMovimiento(),
-        brillo: { ocultar: [estrellas, atmosfera, nubesMalla, ...espigas.map((e) => e.m)], globeMat, marcas: uniformesMarcadores.uModoBrillo } });
+        brillo: {
+          ocultar: [estrellas, atmosfera, nubesMalla, ...espigas.map((e) => e.m),
+            // Marcadores de las capas en vivo (sismos, incendios, ciber):
+            // fuera del bloom, que es solo para los CRÍTICOS.
+            ...globeGroup.children.filter((o) => o.userData.sinBrillo)],
+          globeMat, marcas: uniformesMarcadores.uModoBrillo,
+        } });
     } catch (err) {
       console.warn('AETHER Globe: post-proceso desactivado:', err);
       postRoto = true;
