@@ -31,6 +31,10 @@
 
   #hdr { position:absolute; top:0; left:0; right:0; display:flex; justify-content:space-between; align-items:flex-start; padding:26px 42px; }
   .brand { font-family:'Bebas Neue',sans-serif; font-size:52px; letter-spacing:.08em; line-height:1; color:#00FFC8; text-shadow:0 0 50px rgba(0,255,200,.7),0 0 100px rgba(0,255,200,.2); }
+  /* Título «Tau’ri»: el apóstrofo tipográfico (U+2019, glifo propio de
+     Bebas Neue) va junto a sus letras, sin el espaciado del resto. */
+  .brand .brand-apo { letter-spacing:0; margin-left:-.075em; margin-right:.01em; }
+  .brand .brand-cine { display:none; }
   .brand-sub { font-size:8px; letter-spacing:.4em; color:rgba(0,255,200,.32); margin-top:3px; }
   .hdr-r { display:flex; flex-direction:column; align-items:flex-end; gap:9px; }
   .live-b { display:flex; align-items:center; gap:8px; font-size:8px; letter-spacing:.3em; color:rgba(0,255,200,.5); }
@@ -671,6 +675,9 @@ body.modo-cine #capas-vivas { top: calc(var(--cine-franja) + 10px); bottom: auto
 body.modo-cine .cine-partido { opacity: 0; transition: opacity .6s ease; }
 body.modo-cine .cine-partido:hover, body.modo-cine .cine-partido:focus-within { opacity: 1; }
 #hdr .brand { transition: transform .6s ease, opacity .6s ease; transform-origin: 0 0; }
+/* El logotipo pequeño de CINE sigue siendo AETHER. */
+body.modo-cine #hdr .brand .brand-t { display: none; }
+body.modo-cine #hdr .brand .brand-cine { display: inline; }
 body.modo-cine #hdr .brand {
   transform: translateY(calc(var(--cine-franja) - 4px)) scale(.42); opacity: .4; text-shadow: none;
 }
