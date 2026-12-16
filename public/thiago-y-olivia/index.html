@@ -314,7 +314,23 @@ const sfx={
  fall:()=>tone(600,.5,'triangle',.08,120),
  win:()=>[523,659,784,1047,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.22,'triangle',.12),i*130))
 };
-function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';u.rate=.95;u.pitch=1.1;soundtrack.speech(u);speechSynthesis.speak(u)}catch(e){}}
+// La locución de un mundo se emite exclusivamente al seleccionarlo.
+let worldVoiceLocked=false;
+function say(t){if(!worldVoiceLocked)speakIntro(t)}
+function chooseWorld(launch,intro){quiet();worldVoiceLocked=true;launch();speakIntro(intro)}
+function legacyIntro(i){
+ const lines=kid==='thiago'
+  ? ['Bienvenido a la Copa Thiago. Elige tu prueba de fútbol.','Bienvenido al universo del cubo. Elige cálculo, lógica o cubo 3D.','Bienvenido al templo del dragón. Elige tu prueba.']
+  : ['Avanza y salta para coger las coronas.','Salta a las plataformas para recoger notas y pulsa espada ante los monstruos.','Toca la casa con el mismo dibujo.'];
+ return NAME[kid]+', '+lines[i];
+}
+const moduleIntros={
+ ajedrez:'¡Bienvenido al castillo del ajedrez, Thiago! Empieza por las lecciones o resuelve un problema de jaque mate.',
+ piano:'¡Bienvenido al piano mágico, Thiago! Elige una canción.',
+ rubik:'¡Hola, Thiago! Ya sabes hacer las dos primeras caras. Vamos a aprender a terminar el cubo.',
+ escuela:'¡Hola, Olivia! Elige un juego: los globos de colores, contar gatitos o las letras.'
+};
+function speakIntro(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';u.rate=.95;u.pitch=1.1;soundtrack.speech(u);speechSynthesis.speak(u)}catch(e){}}
 
 /* personajes */
 
@@ -1500,7 +1516,7 @@ function showDone(){
  ['hud','ctlL','ctlR'].forEach(i=>$('#'+i).classList.add('hide'));
  $('#scrDone').classList.remove('hide');say(name+' dice: '+m);
 }
-function showTitle(){soundtrack.play(6);cup=null;quiet();mini=null;L=null;state='menu';hideAll();['hud','ctlL','ctlR'].forEach(i=>$('#'+i).classList.add('hide'));$('#scrTitle').classList.remove('hide')}
+function showTitle(){worldVoiceLocked=false;soundtrack.play(6);cup=null;quiet();mini=null;L=null;state='menu';hideAll();['hud','ctlL','ctlR'].forEach(i=>$('#'+i).classList.add('hide'));$('#scrTitle').classList.remove('hide')}
 function stadium(){
  const host=$('#arena'),screen=$('#pitch'),hud=$('#match'),h=hud.getContext('2d'),panel=$('#brief'),A=s=>host.querySelector(s);
  let practice=false;let gl,prog,buf,active=false,paused=true,last=0,quality=1,slow=0,W,H,aspect,clock=0,camX,camY,camZ,sn,cs,f,player,def,ball,phase,t,level=0,run=0,goals=0,fail=0,streak=0,keeper,ka,shot,result,aimX,aimY,elapsed,seed,side,axis=0,stick=null,cool=0,boost=0,keys={},gates,frames=0;
@@ -2010,7 +2026,7 @@ return ()=>{state='menu';L=null;hideAll();for(let i of ['hud','ctlL','ctlR'])$('
      P.x=fx*T+4;P.y=y*T-P.h;P.vx=P.vy=0;P.on=0;P.safe={x:P.x,y:P.y};cam=Math.max(0,P.x-VW*.36);return true}
     return false}};
   TYO_L.cup={start(s){startLevel(0,s)},state:()=>cup&&({state,mode:cup.mode,keeper:cup.keeper,goal:cup.goal,flight:cup.flight,delay:cup.delay})}}}
-function showLevels(){soundtrack.play(-1);cup=null;mini=null;L=null;
+function showLevels(){worldVoiceLocked=false;quiet();soundtrack.play(-1);cup=null;mini=null;L=null;
  document.getElementById("guide").textContent=kid==='olivia'?'Elige una aventura':'Elige tu desafío';
  state='menu';hideAll();['hud','ctlL','ctlR'].forEach(i=>$('#'+i).classList.add('hide'));
  $('#lvTitle').textContent=`¿A dónde vamos, ${NAME[kid]}?`;
@@ -2018,12 +2034,12 @@ function showLevels(){soundtrack.play(-1);cup=null;mini=null;L=null;
  $('#lvList').querySelectorAll('.lv').forEach(b=>{const i=+b.dataset.i,t=THEMES[i],c=b.querySelector('canvas').getContext('2d');
   const paint=()=>c.drawImage(art[t.id],0,0,480,240);
   if(art[t.id].naturalWidth)paint();else art[t.id].addEventListener('load',paint,{once:true});
-  b.onclick=()=>{sfx.star();if(kid==='thiago'&&i===0)launchStadium();else if(kid==='thiago'&&i===1)launchCube();else startLevel(i)}});
+  b.onclick=()=>{sfx.star();chooseWorld(()=>{if(kid==='thiago'&&i===0)launchStadium();else if(kid==='thiago'&&i===1)launchCube();else startLevel(i)},legacyIntro(i))}});
  window.TYO.worlds.filter(w=>w.kid===kid).forEach((w,j)=>{const b=document.createElement('button');b.className='lv';b.dataset.w=w.id;
   b.innerHTML='<canvas width="480" height="240"></canvas><b></b><span></span>';b.querySelector('b').textContent=(THEMES.length+j+1)+'. '+w.name;b.querySelector('span').textContent=w.hint;
   const c=b.querySelector('canvas').getContext('2d');
   try{if(w.image){const im=new Image();im.onload=()=>c.drawImage(im,0,0,480,240);im.onerror=()=>w.paint(c,480,240);im.src=w.image}else w.paint(c,480,240)}catch(e){}
-  b.onclick=()=>{sfx.star();window.TYO.enter();w.launch()};$('#lvList').appendChild(b)});
+  b.onclick=()=>{sfx.star();chooseWorld(()=>{window.TYO.enter();w.launch()},moduleIntros[w.id]||`${NAME[kid]}, ${w.name}. ${w.hint}`)};$('#lvList').appendChild(b)});
  const slot=$('#resumeCup'),record=cupRead();slot.innerHTML='';
  if(kid==='olivia'){
  const modeBtn=document.createElement('button');
@@ -2032,13 +2048,13 @@ function showLevels(){soundtrack.play(-1);cup=null;mini=null;L=null;
  }
  if(kid==='thiago'){
  const add=(name,cb)=>{const a=document.createElement('button');a.textContent=name;a.onclick=cb;slot.appendChild(a)};
- add('Copa clásica',()=>startLevel(0));
+ add('Copa clásica',()=>chooseWorld(()=>startLevel(0),'Thiago, '+tips[0]));
  let progress={};try{progress=JSON.parse(localStorage.getItem('thiago3d')||'{}')||{}}catch{}
- for(let j=1;j<=Math.min(2,progress.unlocked||0);j++)add(['','3D · Precisión','3D · Final'][j],()=>launchStadium(j))
+ for(let j=1;j<=Math.min(2,progress.unlocked||0);j++)add(['','3D · Precisión','3D · Final'][j],()=>chooseWorld(()=>launchStadium(j),legacyIntro(0)))
  }
  if(kid==='thiago'&&record?.step){
   for(let i=1;i<=Math.min(2,record.step);i++){
-   const btn=document.createElement('button');btn.className='btn';btn.style.cssText='font-size:17px;margin:14px 5px 0;padding:10px 16px';btn.textContent='⚽ '+cupNames[i];btn.onclick=()=>{sfx.star();startLevel(0,i)};slot.appendChild(btn)
+   const btn=document.createElement('button');btn.className='btn';btn.style.cssText='font-size:17px;margin:14px 5px 0;padding:10px 16px';btn.textContent='⚽ '+cupNames[i];btn.onclick=()=>{sfx.star();chooseWorld(()=>startLevel(0,i),'Thiago, '+tips[i])};slot.appendChild(btn)
   }
  }
  $('#scrLevels').classList.remove('hide');
@@ -2052,7 +2068,7 @@ $('#pause').onclick=()=>{if(state!=='play')return;quiet();soundtrack.pause();sta
 addEventListener('blur',auto);document.addEventListener('visibilitychange',()=>{if(document.hidden)auto()})}
 $('#pResume').onclick=()=>{soundtrack.resume();$('#scrPause').classList.add('hide');state='play';last=performance.now()};
 $('#pMenu').onclick=showLevels;$('#pKid').onclick=showTitle;
-$('#doneNext').onclick=()=>(cup||TH.item==='crown'||pop()||mini)&&stage<2?startLevel(lvN,stage+1):startLevel(lvN===2?0:lvN+1);
+$('#doneNext').onclick=()=>{if((cup||TH.item==='crown'||pop()||mini)&&stage<2){startLevel(lvN,stage+1);return}const n=lvN===2?0:lvN+1;chooseWorld(()=>startLevel(n),legacyIntro(n))};
 $('#doneMenu').onclick=showLevels;document.getElementById('boot26').style.display='none';soundtrack.play(6);
 }
 </script>

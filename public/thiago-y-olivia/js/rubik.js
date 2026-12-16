@@ -211,7 +211,7 @@ function guided(i) {
   };
   sync();
   say(step.talk);
-  S.main.querySelector('[data-again]').onclick = () => say(step.talk + ' Ahora: ' + C.MOVE_TEXT[s.seq[s.idx]] + '.');
+  S.main.querySelector('[data-again]').onclick = () => msg(step.talk + ' Ahora: ' + C.MOVE_TEXT[s.seq[s.idx]] + '.');
   S.main.querySelector('[data-reset]').onclick = () => guided(i);
   S.main.querySelector('[data-view]').onclick = () => { cube.view = { ...VIEW0 }; cube.draw(); };
   s.onMove = async m => {

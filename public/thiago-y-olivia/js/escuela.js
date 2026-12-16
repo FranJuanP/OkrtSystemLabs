@@ -266,6 +266,17 @@ function loop(now) {
   if (a.id === 'contar') { g.fillStyle = '#8fe08a'; g.beginPath(); g.ellipse(W / 2, H * 1.02, W * .8, H * .62, 0, 0, 7); g.fill(); }
   const glow = a.repeats >= 2 && a.cur;
   const still = reduced();
+  // Consignas visuales: la voz solo presenta el mundo al entrar.
+  if (a.cur && !a.rewardT) {
+    const fs = Math.min(26, W * .055, H * .05);
+    if (a.id === 'colores') {
+      shadowText(g, 'Busca este color', W / 2, H * .06, fs, '#253b66');
+      g.beginPath(); g.arc(W / 2, H * .15, Math.min(W * .06, H * .045), 0, Math.PI * 2);
+      g.fillStyle = a.cur.target.hex; g.fill(); g.strokeStyle = '#ffffff'; g.lineWidth = 3; g.stroke();
+    } else {
+      shadowText(g, a.id === 'contar' ? '¿Cuántos gatitos hay?' : 'Busca la ' + a.cur.letter, W / 2, H * .06, fs, '#253b66');
+    }
+  }
   for (const o of a.objs) {
     const wig = o.wiggle && now - o.wiggle < 500 ? Math.sin((now - o.wiggle) / 30) * 8 : 0;
     if (o.kind === 'balloon') {
