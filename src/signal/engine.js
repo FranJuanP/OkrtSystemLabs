@@ -21,6 +21,7 @@ import {
   normalizarUSGS, normalizarEONET, normalizarGDELT, normalizarWHO,
   CONSULTAS_GDELT, urlGDELT, URLS, rehidratar,
 } from './normalizar.js';
+import { fuentesSinActualizar, textoSinActualizar } from './estado-fuentes.js';
 
 // ═══════════════════════════════════════════════
 //  AETHER SIGNAL — OkrtSystem Labs
@@ -463,6 +464,11 @@ async function cargarEventosDelServidor(ids) {
     if(!d || !Array.isArray(d.eventos)) return [];
     const quiero = new Set(ids);
     const salida = [];
+    /* Fuentes que fallaron en la última descarga del proceso periódico. Sus
+       eventos, si llegan, son de su última descarga buena (se vuelven a
+       publicar hasta 6 h): van con ESA hora y su fila dice desde cuándo no
+       se actualiza, en vez de quedarse en verde o desaparecer sin más. */
+    const caidas = new Map(fuentesSinActualizar(d).filter(f => quiero.has(f.id)).map(f => [f.id, f]));
     for(const ev of d.eventos){
       if(!quiero.has(ev.fuente)) continue;
       const metaFuente = SOURCE_LABELS[ev.fuente];
@@ -471,8 +477,9 @@ async function cargarEventosDelServidor(ids) {
          descarga en el proceso periodico porque asi esta disenada. Las dos
          llegan del fichero y ninguna es «en vivo», pero la segunda no esta
          degradada y el feed no debe rotularla como si lo estuviera. */
-      salida.push(Object.assign(rehidratar(ev, d.descargado),
-        metaFuente && metaFuente.servidor ? { servidor: true } : null));
+      const caida = caidas.get(ev.fuente);
+      salida.push(Object.assign(rehidratar(ev, caida && caida.desde ? caida.desde : d.descargado),
+        metaFuente && metaFuente.servidor && !caida ? { servidor: true } : null));
       /* Una fuente pendiente de autorizacion sigue estandolo aunque el
          servidor tenga eventos suyos de cuando respondia: su punto se queda
          en gris, no pasa a rojo. Y una fuente que SOLO se descarga en el
@@ -480,9 +487,15 @@ async function cargarEventosDelServidor(ids) {
       const meta = SOURCE_LABELS[ev.fuente];
       setSrc(ev.fuente,
         meta && meta.pendiente ? 'pendiente'
-          : meta && meta.servidor ? 'ok'
+          : meta && meta.servidor && !caida ? 'ok'
             : 'err');
     }
+    for(const [id, f] of caidas){
+      const meta = SOURCE_LABELS[id];
+      if(!meta || meta.pendiente) continue;
+      setSrc(id, 'err', textoSinActualizar({ etiqueta: meta.name, desde: f.desde }));
+    }
+    salida.avisadas = new Set(caidas.keys());
     return salida;
   } catch(e) {
     // Sin fichero y sin red no hay nada que mostrar, y eso ya lo dice la
@@ -581,11 +594,11 @@ async function loadAll() {
        despliegue- hay que DECIRLO: sin esto su punto se quedaba girando
        indefinidamente, que es la version de «cargando» que nunca termina. */
     cargarEventosDelServidor(['gdacs']).then((evs) => {
-      if(!evs.length) setSrc('gdacs', 'err', 'GDACS: sin lectura del proceso periódico');
+      if(!evs.length && !(evs.avisadas && evs.avisadas.has('gdacs'))) setSrc('gdacs', 'err', 'GDACS: sin lectura del proceso periódico');
       return evs;
     }),
     cargarEventosDelServidor(['gdeltgeo']).then((evs) => {
-      if(!evs.length) setSrc('gdeltgeo', 'err', 'GDELT eventos: sin lectura del proceso periódico');
+      if(!evs.length && !(evs.avisadas && evs.avisadas.has('gdeltgeo'))) setSrc('gdeltgeo', 'err', 'GDELT eventos: sin lectura del proceso periódico');
       return evs;
     }),
     cargarEventosDelServidor(['swpc']).then(async (evs) => {
@@ -594,7 +607,7 @@ async function loadAll() {
       if(!evs.length){
         const f = await estadoFuenteServidor('swpc');
         if(f && f.estado === 'ok') setSrc('swpc', 'ok', 'NOAA SWPC: sin tormentas activas');
-        else setSrc('swpc', 'err', 'NOAA SWPC: sin lectura del proceso periódico');
+        else if(!(evs.avisadas && evs.avisadas.has('swpc'))) setSrc('swpc', 'err', 'NOAA SWPC: sin lectura del proceso periódico');
       }
       return evs;
     }),

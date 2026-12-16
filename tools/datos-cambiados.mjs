@@ -15,7 +15,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { pedir } from './data/http.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -23,10 +23,22 @@ const PUBLICADA = 'https://franjuanp.github.io/OkrtSystemLabs/';
 const FICHEROS = ['events.json', 'ioda.json', 'ransomware.json', 'ioda-historico.json'];
 const MAXIMA_EDAD = 6 * 3600000;
 
-/** El JSON sin sus marcas de hora de primer nivel, como texto comparable. */
+/**
+ * El JSON sin sus marcas de hora, como texto comparable: `descargado` y la
+ * `ultima_buena` de cada fuente, que en una fuente que responde cambia en
+ * cada descarga. El ESTADO de la fuente sí cuenta: si una cae o vuelve, hay
+ * que desplegar para que la página lo diga.
+ */
 export function sinMarcas(j) {
   if (!j || typeof j !== 'object') return JSON.stringify(j);
   const { descargado, ...resto } = j;
+  if (resto.fuentes && typeof resto.fuentes === 'object') {
+    resto.fuentes = Object.fromEntries(Object.entries(resto.fuentes).map(([id, f]) => {
+      if (!f || typeof f !== 'object') return [id, f];
+      const { ultima_buena, ...sinFecha } = f;
+      return [id, sinFecha];
+    }));
+  }
   return JSON.stringify(resto);
 }
 
@@ -41,12 +53,17 @@ async function cambia(nombre) {
   return null;
 }
 
-const motivos = [];
-for (const f of FICHEROS) {
-  const m = await cambia(f);
-  console.log('  ' + (m || `${f}: igual que lo publicado`));
-  if (m) motivos.push(m);
+async function main() {
+  const motivos = [];
+  for (const f of FICHEROS) {
+    const m = await cambia(f);
+    console.log('  ' + (m || `${f}: igual que lo publicado`));
+    if (m) motivos.push(m);
+  }
+  const resultado = motivos.length > 0;
+  console.log(resultado ? 'cambia=true: hay que desplegar' : 'cambia=false: nada nuevo, no se despliega');
+  if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `cambia=${resultado}\n`);
 }
-const resultado = motivos.length > 0;
-console.log(resultado ? 'cambia=true: hay que desplegar' : 'cambia=false: nada nuevo, no se despliega');
-if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `cambia=${resultado}\n`);
+
+// Solo al ejecutarlo; importado (pruebas) no pide nada a la red.
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) await main();

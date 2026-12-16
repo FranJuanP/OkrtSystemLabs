@@ -33,7 +33,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { pedir } from './data/http.mjs';
+import { pedir, describirError, tipoDeError } from './data/http.mjs';
+import { arrastrarFuente, ultimaBuenaDe, TTL_ARRASTRE_MS } from '../src/signal/estado-fuentes.js';
 import {
   normalizarUSGS, normalizarEONET, normalizarGDELT, normalizarWHO, normalizarGDACS,
   CONSULTAS_GDELT, urlGDELT, urlGDACS, LIMITES_GDACS, URLS, FUENTES_PENDIENTES,
@@ -56,15 +57,18 @@ const REUTILIZAR_MS = 30 * 60000;
 /** Caché de las exportaciones de GDELT (ventana móvil de 24 h). */
 const CACHE_GDELT = path.join(ROOT, '.cache', 'gdelt');
 
-/** La copia publicada si tiene menos de 30 min, o null. */
-async function copiaReciente() {
+/** La copia publicada, de la edad que sea, o null. */
+async function copiaPublicada() {
   try {
     const j = await pedir(PUBLICADA + '?t=' + Date.now(), { timeoutMs: 20000, intentos: 2 });
-    const t = Date.parse(j && j.descargado);
-    if (j && j.esquema === 1 && Array.isArray(j.eventos) && Number.isFinite(t) && Date.now() - t < REUTILIZAR_MS) return j;
-  } catch (_e) { /* sin copia: se descarga */ }
+    if (j && j.esquema === 1 && Array.isArray(j.eventos)) return j;
+  } catch (_e) { /* sin copia */ }
   return null;
 }
+
+/** GDELT pide una consulta cada 5 s como mucho: se deja algo de margen. */
+const ESPACIO_GDELT_MS = 6000;
+const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** Cuántos eventos como mínimo para considerar la descarga aprovechable. */
 const MINIMO = 10;
@@ -74,8 +78,13 @@ async function main() {
   const momento = new Date(ahora).toISOString();
   console.log(`AETHER · eventos · ${momento}`);
 
+  /* La copia publicada sirve para dos cosas: reutilizarla entera si tiene
+     menos de 30 min, y, si no, sacar de ella la última descarga buena de
+     cada fuente y sus eventos por si alguna falla ahora. */
+  const previa = await copiaPublicada();
   if (!forzar) {
-    const copia = await copiaReciente();
+    const t = Date.parse(previa && previa.descargado);
+    const copia = Number.isFinite(t) && Date.now() - t < REUTILIZAR_MS ? previa : null;
     if (copia) {
       console.log(`  la copia publicada es de ${copia.descargado} (menos de 30 min): se reutiliza sin pedir nada a las fuentes`);
       if (enSeco) return;
@@ -102,8 +111,9 @@ async function main() {
       }
       console.log(`  ${id.padEnd(8)} ${String(lista.length).padStart(3)} eventos`);
     } catch (err) {
-      fuentes[id] = { estado: 'error', eventos: 0, etiqueta, error: err.message };
-      console.log(`  ${id.padEnd(8)} FALLO · ${err.message}`);
+      const motivo = describirError(err);
+      fuentes[id] = { estado: 'error', eventos: 0, etiqueta, error: motivo, tipo: tipoDeError(motivo) };
+      console.log(`  ${id.padEnd(8)} FALLO · ${motivo}`);
     }
   }
 
@@ -142,17 +152,19 @@ async function main() {
     const desde = new Date(ahora - 30 * 86400000).toISOString().slice(0, 10);
     const hasta = hoy.toISOString().slice(0, 10);
     let out = [];
-    let falladas = 0;
+    const motivos = [];
     for (const [nivel, limite] of Object.entries(LIMITES_GDACS)) {
       try {
         const d = await pedir(urlGDACS(nivel, desde, hasta), { timeoutMs: 45000 });
         out = out.concat(normalizarGDACS(d, ahora, limite));
       } catch (err) {
-        falladas++;
+        // El motivo se anota: sin él, el registro solo decía «han fallado».
+        motivos.push(`${nivel}: ${describirError(err).replace(/^\S+ :: /, '')}`);
+        console.log(`  gdacs    nivel ${nivel} falla · ${motivos[motivos.length - 1]}`);
       }
     }
-    if (falladas === Object.keys(LIMITES_GDACS).length) {
-      throw new Error('los tres niveles de alerta han fallado');
+    if (motivos.length === Object.keys(LIMITES_GDACS).length) {
+      throw new Error('los tres niveles de alerta han fallado · ' + motivos.join(' · '));
     }
     /* El mismo terremoto llega por USGS y por GDACS con títulos distintos,
        así que la deduplicación por título del feed no lo ve. Aquí se compara
@@ -171,18 +183,33 @@ async function main() {
   });
 
   await intentar('gdelt', 'GDELT', async () => {
+    /* GDELT contesta 429 si recibe más de una consulta cada 5 s, y antes
+       se le pedían las tres seguidas, con reintentos a 1 y 4 s: es decir,
+       justo lo que su límite prohíbe. Ahora van espaciadas 6 s, y el único
+       reintento espera 8. Si aun así falla, se publica la última lectura
+       buena (ver estado-fuentes.js) en vez de dejar la categoría vacía. */
     let out = [];
-    let falladas = 0;
+    const motivos = [];
+    let respondieron = 0;
     for (let qi = 0; qi < CONSULTAS_GDELT.length; qi++) {
+      if (qi > 0) await dormir(ESPACIO_GDELT_MS);
       try {
-        const d = await pedir(urlGDELT(CONSULTAS_GDELT[qi].q), { timeoutMs: 30000 });
-        out = out.concat(normalizarGDELT(d, qi, ahora));
+        const d = await pedir(urlGDELT(CONSULTAS_GDELT[qi].q), { timeoutMs: 30000, intentos: 2, esperaBaseMs: 8000 });
+        respondieron++;
+        const lista = normalizarGDELT(d, qi, ahora);
+        if (!lista.length) console.log(`  gdelt    consulta ${qi + 1} sin artículos · ${JSON.stringify(d).slice(0, 120)}`);
+        out = out.concat(lista);
       } catch (err) {
-        falladas++;
+        motivos.push(`consulta ${qi + 1}: ${describirError(err).replace(/^\S+ :: /, '')}`);
+        console.log(`  gdelt    ${motivos[motivos.length - 1]}`);
       }
     }
     // Que falle una de las tres consultas es admisible; las tres, no.
-    if (falladas === CONSULTAS_GDELT.length) throw new Error('las tres consultas han fallado');
+    if (!respondieron) throw new Error('las tres consultas han fallado · ' + motivos.join(' · '));
+    /* Tres búsquedas amplias en las últimas 24 h siempre tienen artículos:
+       que no vuelva ninguno es una respuesta rota, no un día tranquilo. Antes
+       contaba como «ok, 0 eventos» y la categoría desaparecía sin aviso. */
+    if (!out.length) throw new Error('las consultas respondieron sin artículos' + (motivos.length ? ' · ' + motivos.join(' · ') : ''));
     return out;
   });
 
@@ -214,6 +241,24 @@ async function main() {
     return eventosDestacados(buenas);
   });
 
+  /* Última descarga buena de cada fuente, y lo que se hace con las que
+     han fallado ahora: si su última buena tiene menos de 6 h se vuelven a
+     publicar sus eventos de la copia anterior, con su hora real; si no, se
+     retiran, pero la fecha se queda para que la página diga desde cuándo. */
+  for (const [id, f] of Object.entries(fuentes)) {
+    if (f.estado === 'ok') { f.ultima_buena = momento; continue; }
+    if (f.estado !== 'error') continue;
+    const a = arrastrarFuente(previa, id, ahora);
+    f.ultima_buena = a.ultima_buena;
+    if (a.eventos.length) {
+      f.arrastrados = a.eventos.length;
+      eventos.push(...a.eventos);
+    }
+    if (id === 'gdeltgeo' && a.eventos.length && previa && previa.conflicto) conflicto = previa.conflicto;
+    console.log(`  ${id.padEnd(8)} última buena ${a.ultima_buena || 'desconocida'}`
+      + (a.eventos.length ? ` · se publican sus ${a.eventos.length} eventos de entonces` : ` · sin eventos que publicar (más de ${TTL_ARRASTRE_MS / 3600000} h o ninguno)`));
+  }
+
   /* Mercados de predicción: no son eventos, van en su propia sección. */
   let mercados = null;
   try {
@@ -232,13 +277,13 @@ async function main() {
         aviso: 'Precio de preguntas concretas en mercados de predicción. No es una medida del riesgo del país.',
         paises: mercadosPorPais(todos, dic),
       };
-      fuentes.mercados = { estado: 'ok', eventos: 0, etiqueta: 'Polymarket · Manifold', mercados: todos.length, fallos };
+      fuentes.mercados = { estado: 'ok', eventos: 0, etiqueta: 'Polymarket · Manifold', mercados: todos.length, fallos, ultima_buena: momento };
     } else {
-      fuentes.mercados = { estado: 'error', eventos: 0, etiqueta: 'Polymarket · Manifold', error: 'ninguna respuesta útil' };
+      fuentes.mercados = { estado: 'error', eventos: 0, etiqueta: 'Polymarket · Manifold', error: 'ninguna respuesta útil', ultima_buena: ultimaBuenaDe(previa, 'mercados') };
     }
     console.log(`  mercados ${String(todos.length).padStart(3)} preguntas, ${fallos} peticiones fallidas`);
   } catch (err) {
-    fuentes.mercados = { estado: 'error', eventos: 0, etiqueta: 'Polymarket · Manifold', error: err.message };
+    fuentes.mercados = { estado: 'error', eventos: 0, etiqueta: 'Polymarket · Manifold', error: err.message, ultima_buena: ultimaBuenaDe(previa, 'mercados') };
   }
 
   // Mismo criterio de deduplicación que la página, para que la copia no

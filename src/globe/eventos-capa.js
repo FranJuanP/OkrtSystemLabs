@@ -32,6 +32,7 @@ import { SIN_DATO } from '../core/textos.js';
 import { GRAVEDAD, distintivo } from './categorias.js';
 import { geometria, materialHalo, orientacion } from './formas3d.js';
 import { montarLeyendaCategorias } from './leyenda.js';
+import { fuentesSinActualizar, textoSinActualizar } from '../signal/estado-fuentes.js';
 import {
   cargarEventos, haceCuanto, etiquetaFuente, HORAS_POR_DEFECTO,
 } from '../core/eventos-pais.js';
@@ -222,9 +223,30 @@ function montarBoton() {
   pintar();
 }
 
+/* Las fuentes que fallaron en la última descarga lo dicen bajo la leyenda,
+   «NASA EONET: sin actualizar desde 16/12 10:39 UTC», en vez de que su
+   categoría desaparezca del globo sin explicación. */
+function avisarFuentes(lectura) {
+  const caidas = fuentesSinActualizar(lectura).filter((f) => f.id !== 'mercados');
+  if (!caidas.length) return;
+  const det = document.getElementById('leg-eventos');
+  if (!det || document.getElementById('ev-fuentes-aviso')) return;
+  const aviso = document.createElement('div');
+  aviso.id = 'ev-fuentes-aviso';
+  aviso.className = 'leg-ev-nota leg-ev-aviso';
+  aviso.setAttribute('role', 'status');
+  for (const f of caidas) {
+    const linea = document.createElement('div');
+    linea.textContent = textoSinActualizar(f) + (f.arrastrados ? ' (se muestran sus eventos de entonces)' : '');
+    aviso.appendChild(linea);
+  }
+  det.appendChild(aviso);
+}
+
 async function iniciar() {
   const lectura = await cargarEventos();
   if (!lectura.ok) return;
+  avisarFuentes(lectura);
   const ahora = Date.now();
   const limite = ahora - HORAS_POR_DEFECTO * 3600000;
   const recientes = lectura.eventos.filter((ev) => {

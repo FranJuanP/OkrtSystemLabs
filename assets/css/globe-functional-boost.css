@@ -82,6 +82,7 @@ a.gsb-title:hover{ color:rgba(0,255,200,.95); text-decoration:underline; }
 .leg-ev-fila{ display:grid; grid-template-columns:auto auto; gap:6px 14px; }
 .leg-ev{ font-size:9px; letter-spacing:.16em; display:inline-flex; align-items:center; gap:5px; color:#C9D3E0; }
 .leg-ev-nota{ font-size:8.5px; color:#8fa6bf; margin-top:6px; line-height:1.4; letter-spacing:.04em; }
+.leg-ev-aviso{ color:#ffb347; }
 .cat-icono{ flex:none; vertical-align:-1px; }
 .evf-tipo{ display:inline-flex; align-items:center; gap:4px; }
 .evf-ayuda{ cursor:help; text-decoration:underline dotted; text-underline-offset:2px; }

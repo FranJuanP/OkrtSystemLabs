@@ -21,7 +21,7 @@ export const HORAS_POR_DEFECTO = 72;
 import { contar, fechaCorta } from './textos.js';
 
 const RUTA = 'data/events.json';
-const VACIO = Object.freeze({ ok: false, eventos: [], descargado: null, conflicto: null, mercados: null });
+const VACIO = Object.freeze({ ok: false, eventos: [], descargado: null, conflicto: null, mercados: null, fuentes: null });
 let promesa = null;
 
 /**
@@ -78,7 +78,7 @@ export function recientesConPais(eventos, opciones) {
  * interfaz lo dice en vez de enseñar «0 eventos» como si fuera un dato.
  *
  * @returns {Promise<{ok: boolean, eventos: object[], descargado: Date|null,
- *   conflicto: object|null, mercados: object|null}>}
+ *   conflicto: object|null, mercados: object|null, fuentes: object|null}>}
  */
 export function cargarEventos() {
   if (promesa) return promesa;
@@ -97,6 +97,8 @@ export function cargarEventos() {
         // Fase datos de OSIRIS: resumen de GDELT por país y mercados.
         conflicto: d.conflicto && d.conflicto.paises ? d.conflicto : null,
         mercados: d.mercados && d.mercados.paises ? d.mercados : null,
+        // Estado y última descarga buena de cada fuente (estado-fuentes.js).
+        fuentes: d.fuentes && typeof d.fuentes === 'object' ? d.fuentes : null,
       };
     } catch (_e) {
       promesa = null; // un fallo de red no se memoriza
