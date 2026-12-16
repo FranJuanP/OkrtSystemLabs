@@ -113,13 +113,16 @@ export const TIERRA_FRAG = `
     T = dot(T, T) > 1e-6 ? normalize(T) : vec3(1.0, 0.0, 0.0);
     vec3 B = cross(N, T);
     float ht = dot(H, T) / nh, hb = dot(H, B) / nh;
-    float rug = 0.022;
-    float alarga = 1.0 + 5.0 * (1.0 - nl);
+    // Siempre alargado hacia el sol (x2,2 de frente) y más cuanto más
+    // rasante: el reflejo del sol en el mar visto desde órbita es una
+    // estela, no un disco.
+    float rug = 0.016;
+    float alarga = 2.2 + 4.0 * (1.0 - nl);
     float lobulo = exp(-(ht * ht) / (rug * rug * alarga * alarga) - (hb * hb) / (rug * rug));
     float fresnel = 0.02 + 0.98 * pow(1.0 - max(dot(V, H), 0.0), 5.0);
     float cercaTerminador = 0.3 + 1.7 * (1.0 - smoothstep(0.05, 0.6, nl));
     float espec = lobulo * fresnel * cercaTerminador * smoothstep(0.0, 0.05, nl) * 14.0;
-    col += vec3(1.0, 0.9, 0.76) * min(espec, 0.55) * agua * (1.0 - 0.85 * nubes);
+    col += vec3(1.0, 0.82, 0.58) * min(espec, 0.5) * agua * (1.0 - 0.85 * nubes);
 
     // Banda crepuscular: el borde iluminado del terminador se tiñe de
     // naranja, estrecha y tenue (la atmósfera pone el resto).
