@@ -17,20 +17,29 @@
  *   propias y las capas en vivo con datos frescos, aunque estén apagadas.
  *   Cada plano lo dirige cine-plano.js: franjas reales a 2,39:1, el suceso en un
  *   punto fuerte de los tercios con la cámara a 2,4–3,2 y en oblicuo,
- *   deriva lenta (órbita y dolly de 3°), fundido a negro entre planos
- *   lejanos y un único foco (engine.js, fijarCine). La interfaz se
- *   desvanece salvo el logotipo; el rótulo va en la franja inferior.
- *   Cualquier interacción lo termina.
+ *   deriva lenta (órbita y dolly de 3°) y un único foco (engine.js,
+ *   fijarCine). Entre planos no hay fundido ni corte: un solo vuelo de
+ *   cámara por el círculo máximo (cine-vuelo.js), que sale con la deriva
+ *   del plano que acaba y entra con la del siguiente; a mitad de vuelo el
+ *   rótulo cambia en fundido cruzado y en el último cuarto el foco pasa al
+ *   suceso nuevo. El plano (6–9 s) se cuenta desde que llega el vuelo.
+ *   La interfaz se desvanece salvo el logotipo; el rótulo va en la franja
+ *   inferior. Cualquier interacción lo termina.
+ *   Avisa del vuelo con el evento «aether:cine-vuelo» en window (detail:
+ *   { fase: 'despegue' | 'llegada', parada }), para lo que se pliega antes
+ *   de despegar y se abre al llegar.
  *
  * Con prefers-reduced-motion: sin intro, sin CINE automático y sin
- * órbita; el botón sigue funcionando y los vuelos son saltos.
+ * órbita; el botón sigue funcionando y los vuelos son saltos (en CINE,
+ * con un fundido cruzado muy breve del rótulo, sin oscurecer la imagen).
  */
 import {
   registerOnStart, registerBeforeFrame, fijarCamara, fijarSolDesfase, estadoCamara,
-  setAutoRotate, flyTo, cancelarVuelo, sinMovimiento, COUNTRIES_DEDUP, fijarReticula,
-  fijarCine, FOV_CAMARA, RISK_HEX,
+  setAutoRotate, cancelarVuelo, sinMovimiento, COUNTRIES_DEDUP, fijarReticula,
+  fijarCine, FOV_CAMARA, RISK_HEX, volarCine,
 } from './engine.js';
-import { encuadre, deriva, conFundido, franjas } from './cine-plano.js';
+import { encuadre, velocidadDeriva, franjas } from './cine-plano.js';
+import { rotacionPara } from './camara.js';
 import { botonCapa } from './capas-ui.js';
 import { crearSorteo } from './cine-sorteo.js';
 import {
@@ -136,18 +145,6 @@ function rotulo() {
   return el;
 }
 
-/** Velo negro para el fundido entre planos lejanos (debajo de las franjas). */
-function velo() {
-  let el = document.getElementById('cine-velo');
-  if (!el) {
-    el = document.createElement('div');
-    el.id = 'cine-velo';
-    el.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(el);
-  }
-  return el;
-}
-
 /** Alto de las franjas (2,39:1) en --cine-franja. */
 function ajustarFranjas() {
   document.documentElement.style.setProperty('--cine-franja', franjas(innerWidth, innerHeight) + 'px');
@@ -155,10 +152,13 @@ function ajustarFranjas() {
 ajustarFranjas();
 window.addEventListener('resize', ajustarFranjas);
 
-/** Rótulo de tercio inferior: categoría pequeña, título grande, lugar y fecha. */
+/**
+ * Rótulo de tercio inferior: categoría pequeña, título grande, lugar y
+ * fecha. Cada rótulo es una capa nueva que entra en fundido cruzado sobre
+ * la anterior (solo el texto: la imagen no se toca).
+ */
 function pintarRotulo(parada, aviso = null) {
   const el = rotulo();
-  el.classList.remove('visible');
   let r;
   if (parada.punto) {
     r = rotuloEvento(parada.punto);
@@ -187,7 +187,23 @@ function pintarRotulo(parada, aviso = null) {
   pie.textContent = [r.lugar, r.fecha].filter(Boolean).join(' · ');
   // La selección se ha quedado sin datos: se dice en el pie de este plano.
   if (aviso) { pie.textContent = aviso; pie.classList.add('cr-aviso'); }
-  el.replaceChildren(cat, tit, pie);
+  const capa = document.createElement('div');
+  capa.className = 'cr-capa';
+  capa.append(cat, tit, pie);
+  for (const vieja of el.querySelectorAll('.cr-capa:not(.sale)')) {
+    vieja.classList.add('sale');
+    vieja.setAttribute('aria-hidden', 'true');
+    setTimeout(() => vieja.remove(), 700);
+  }
+  el.prepend(capa);
+  el.classList.add('visible');
+  // Al fotograma siguiente, para que la transición de opacidad arranque.
+  requestAnimationFrame(() => requestAnimationFrame(() => capa.classList.add('entra')));
+}
+
+/** Avisa de las fases del vuelo (el panel de incidencia se engancha aquí). */
+function avisarVuelo(fase, parada) {
+  try { window.dispatchEvent(new CustomEvent('aether:cine-vuelo', { detail: { fase, parada } })); } catch (_e) { /* sin eventos */ }
 }
 
 /**
@@ -209,13 +225,16 @@ function precargar() {
   for (const m of [sismosVivos, incendiosVivos, ciberVivo]) { try { m.precargarCine(); } catch (_e) { /* sin datos */ } }
 }
 
-/** El plano en curso: { parada, base: {rotY, z} cuando acaba el vuelo, t0, sentido }. */
+/**
+ * El plano en curso: { parada, base: {rotY, z} cuando acaba el vuelo, t0,
+ * sentido, vel (deriva por ms), duracion }.
+ */
 let plano = null;
 
-function siguiente() {
+/** `forzada`: solo para el diagnóstico (e2e), un plano dado en lugar del sorteo. */
+function siguiente(forzada = null) {
   if (!cine) return;
   clearTimeout(cine.temporizador);
-  const anterior = cine.actual || null;
   const filtro = aplicar(seleccion, reserva());
   let aviso = null;
   if (filtro.aviso) {
@@ -226,40 +245,43 @@ function siguiente() {
     pintarMenu();
   }
   sorteo.fijarReserva(filtro.reserva);
-  const p = sorteo.siguiente();
+  const p = forzada || sorteo.siguiente();
   if (!p) { salirCine(); return; }
   const duracion = sorteo.duracion();
   const lado = cine.i % 2;
   cine.i += 1;
   cine.actual = p;
   const enc = encuadre(p, { ancho: innerWidth, alto: innerHeight, fov: FOV_CAMARA }, lado);
-  plano = { parada: p, base: null, t0: 0, sentido: lado ? -1 : 1, encuadre: enc, duracion };
-  rotulo().classList.remove('visible');
-  const volar = () => {
-    if (!cine) return;
-    fijarCine(true, { iso: p.grupo === 'pais' ? p.id : null, evento: p.punto || null, marca: p.marca || null });
-    pintarRotulo(p, aviso);
-    flyTo(enc.lat, enc.lng, enc.z, {
-      alTerminar() {
-        // Base de la deriva: donde ha dejado el vuelo la cámara.
-        if (plano && plano.parada === p) { const c = estadoCamara(); plano.base = { rotY: c.rotY, z: c.z }; plano.t0 = performance.now(); }
-        velo().classList.remove('visible');
-        if (cine) setTimeout(() => { if (cine) rotulo().classList.add('visible'); }, 250);
-      },
-    });
-  };
-  if (conFundido(anterior, p) && !sinMovimiento()) {
-    // Planos lejanos: fundido a negro, salto cerca del destino y vuelo corto.
-    velo().classList.add('visible');
-    setTimeout(() => {
-      if (!cine) return;
-      fijarCamara({ rotX: Math.max(-1.35, Math.min(1.35, enc.lat * Math.PI / 180)), rotY: -Math.PI / 2 - (enc.lng + 12) * Math.PI / 180, z: enc.z + 0.3 });
-      volar();
-    }, 420);
-  } else {
-    volar();
-  }
-  cine.temporizador = setTimeout(siguiente, duracion);
+  const sentido = lado ? -1 : 1;
+  // El vuelo sale con la deriva del plano que acaba (si ya derivaba).
+  const anterior = plano;
+  const velIni = anterior && anterior.base ? anterior.vel : null;
+  const nuevo = { parada: p, base: null, t0: 0, sentido, encuadre: enc, duracion, vel: velocidadDeriva(duracion, sentido) };
+  plano = nuevo;
+  // Lo que se pliega antes de despegar (el panel de incidencia).
+  avisarVuelo('despegue', p);
+  const hitos = { rotulo: false, foco: false };
+  const enfocar = () => fijarCine(true, { iso: p.grupo === 'pais' ? p.id : null, evento: p.punto || null, marca: p.marca || null });
+  volarCine({ ...rotacionPara(enc.lat, enc.lng), z: enc.z }, {
+    velIni,
+    velFin: sinMovimiento() ? null : nuevo.vel,
+    alProgreso(u) {
+      if (!cine || plano !== nuevo) return;
+      // A mitad de vuelo, el rótulo en fundido cruzado; en el último cuarto, el foco.
+      if (!hitos.rotulo && u >= 0.5) { hitos.rotulo = true; pintarRotulo(p, aviso); }
+      if (!hitos.foco && u >= 0.75) { hitos.foco = true; enfocar(); }
+    },
+    alTerminar() {
+      if (!cine || plano !== nuevo) return;
+      // Base de la deriva: donde deja el vuelo la cámara; el plano se cuenta desde aquí.
+      const c = estadoCamara();
+      nuevo.base = { rotY: c.rotY, z: c.z };
+      nuevo.t0 = performance.now();
+      avisarVuelo('llegada', p);
+      clearTimeout(cine.temporizador);
+      cine.temporizador = setTimeout(() => siguiente(), duracion);
+    },
+  });
 }
 
 export function entrarCine({ auto = false } = {}) {
@@ -289,8 +311,8 @@ export function salirCine() {
   setAutoRotate(true);
   document.body.classList.remove('modo-cine');
   fijarReticula(1);
-  document.getElementById('cine-rotulo')?.classList.remove('visible');
-  document.getElementById('cine-velo')?.classList.remove('visible');
+  const r = document.getElementById('cine-rotulo');
+  if (r) { r.classList.remove('visible'); r.replaceChildren(); }
   if (boton) { boton.classList.remove('active'); boton.setAttribute('aria-pressed', 'false'); boton.textContent = '▶ CINE'; }
 }
 
@@ -300,9 +322,9 @@ export function enCine() { return !!cine; }
 // y dolly de unos 3° en lo que queda de plano (cine-plano.js).
 registerBeforeFrame(() => {
   if (!cine || !plano || !plano.base || sinMovimiento() || estadoCamara().volando) return;
-  const ahora = performance.now();
-  const d = deriva((ahora - plano.t0) / (plano.duracion * 0.7), plano.sentido);
-  fijarCamara({ rotY: plano.base.rotY + d.dRotY, z: plano.base.z + d.dZ });
+  // Velocidad constante hasta el despegue: el vuelo sale de ella sin parar.
+  const t = performance.now() - plano.t0;
+  fijarCamara({ rotY: plano.base.rotY + plano.vel.rotY * t, z: plano.base.z + plano.vel.z * t });
 });
 
 // Cualquier interacción saca de CINE (salvo en los primeros 400 ms, que
@@ -480,12 +502,14 @@ montarSelector();
 window.__AETHER_CINE__ = Object.freeze({
   entrar: entrarCine, salir: salirCine, enCine,
   /** Diagnóstico (capturas): salta al plano siguiente. */
-  siguiente() { if (cine) siguiente(); },
+  siguiente(forzada) { if (cine) siguiente(forzada && Number.isFinite(forzada.lat) ? { grupo: 'pais', id: 'diag', titulo: 'Diagnóstico', severity: 'HIGH', ...forzada } : null); },
   /** Diagnóstico: el plano en curso, para saber cuándo está asentado. */
   get plano() {
     if (!cine || !plano) return null;
     return {
-      id: plano.parada.id, encuadre: plano.encuadre, asentado: !!plano.base,
+      id: plano.parada.id, encuadre: plano.encuadre, asentado: !!plano.base, volando: estadoCamara().volando,
+      // Distancia y campo de la cámara: el disco del planeta en pantalla (e2e de luminancia).
+      z: estadoCamara().z, fov: FOV_CAMARA,
       rotulo: !!document.querySelector('#cine-rotulo.visible'),
       foco: plano.parada.punto ? { lat: plano.parada.lat, lng: plano.parada.lng } : { lat: plano.parada.lat, lng: plano.parada.lng },
     };

@@ -6,8 +6,9 @@
  *   encuadre     dónde poner la cámara para que el suceso caiga en un
  *                punto fuerte de los tercios del cuadro visible, con la
  *                distancia en 2,4–3,2 y una inclinación de 15–25°
- *   deriva       órbita y dolly lentos durante el plano (2–4°)
- *   conFundido   si el salto al plano siguiente es lejano: fundido a negro
+ *   velocidadDeriva  órbita y dolly lentos durante el plano (3° en todo
+ *                el plano), a velocidad constante: el vuelo al plano
+ *                siguiente sale de ella sin parar (cine-vuelo.js)
  *
  * La cámara mira siempre al centro del globo (ver camara.js). Desplazar el
  * centro del plano un ángulo α respecto del suceso lo saca del centro de
@@ -26,8 +27,6 @@ export const INCLINACION_MIN = 15;
 export const INCLINACION_MAX = 25;
 export const DERIVA_GRADOS = 3;
 export const DOLLY = 0.08;
-/** Por encima de este ángulo entre planos, fundido a negro. */
-export const SALTO_LEJANO_GRADOS = 50;
 
 const RAD = Math.PI / 180;
 
@@ -87,10 +86,14 @@ export function encuadre(suceso, { ancho, alto, fov }, lado = 0) {
   return { lat: Math.max(-75, Math.min(75, lat)), lng, z: +mejor.z.toFixed(2), inclinacion: mejor.a, objetivo };
 }
 
-/** Deriva en el instante u (0..1) del plano: { dRotY rad, dZ }. */
-export function deriva(u, sentido = 1) {
-  const e = Math.min(1, Math.max(0, u));
-  return { dRotY: sentido * DERIVA_GRADOS * RAD * e, dZ: -DOLLY * e };
+/**
+ * Velocidad de la deriva de un plano de `duracion` ms: { rotY rad/ms, z
+ * por ms }. En todo el plano suma DERIVA_GRADOS de órbita y DOLLY de
+ * acercamiento; no se para antes del despegue.
+ */
+export function velocidadDeriva(duracion, sentido = 1) {
+  const d = Math.max(1, duracion);
+  return { rotY: sentido * DERIVA_GRADOS * RAD / d, z: -DOLLY / d };
 }
 
 /** Ángulo (grados) entre dos puntos {lat, lng}. */
@@ -100,4 +103,3 @@ export function anguloEntre(a, b) {
   return Math.acos(Math.max(-1, Math.min(1, c))) / RAD;
 }
 
-export const conFundido = (a, b) => !!a && !!b && anguloEntre(a, b) > SALTO_LEJANO_GRADOS;

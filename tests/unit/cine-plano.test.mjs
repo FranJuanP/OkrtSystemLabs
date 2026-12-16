@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  franjas, encuadre, deriva, conFundido, pxDeAngulo, anguloDePx, RAZON,
+  franjas, encuadre, velocidadDeriva, pxDeAngulo, anguloDePx, RAZON,
   Z_MIN, Z_MAX, INCLINACION_MIN, INCLINACION_MAX, DERIVA_GRADOS,
 } from '../../src/globe/cine-plano.js';
 
@@ -52,20 +52,16 @@ describe('CINE · dirección de plano', () => {
     expect(izq.lat).toBeLessThan(10);
   });
 
-  it('la deriva es de 2 a 4° por plano, con dolly hacia dentro', () => {
-    const fin = deriva(1);
-    const grados = fin.dRotY * 180 / Math.PI;
-    expect(grados).toBeGreaterThanOrEqual(2);
-    expect(grados).toBeLessThanOrEqual(4);
+  it('la deriva suma 3° y un dolly hacia dentro en todo el plano, a velocidad constante', () => {
+    for (const ms of [6000, 9000]) {
+      const v = velocidadDeriva(ms, 1);
+      expect(v.rotY * ms * 180 / Math.PI).toBeCloseTo(DERIVA_GRADOS, 9);
+      expect(v.z).toBeLessThan(0);
+      expect(velocidadDeriva(ms, -1).rotY).toBeCloseTo(-v.rotY, 15);
+    }
     expect(DERIVA_GRADOS).toBe(3);
-    expect(fin.dZ).toBeLessThan(0);
-    expect(deriva(0).dRotY).toBe(0);
-    expect(deriva(2).dRotY).toBeCloseTo(fin.dRotY);
-  });
-
-  it('fundido solo entre planos lejanos', () => {
-    expect(conFundido({ lat: 18, lng: -72 }, { lat: 15, lng: -61 })).toBe(false);
-    expect(conFundido({ lat: 18, lng: -72 }, { lat: 15, lng: 40 })).toBe(true);
-    expect(conFundido(null, { lat: 0, lng: 0 })).toBe(false);
+    // Un plano más largo deriva más despacio (el mismo recorrido).
+    expect(velocidadDeriva(9000).rotY).toBeLessThan(velocidadDeriva(6000).rotY);
+    expect(Number.isFinite(velocidadDeriva(0).rotY)).toBe(true);
   });
 });

@@ -46,8 +46,9 @@ import {
   NIVELES_CALIDAD, nivelInicial, elegirCalidad, ajustarCalidad, esMovil,
 } from './calidad.js';
 import {
-  ZOOM_MIN, ZOOM_MAX, ROT_X_MAX, crearVuelo, rotacionPara,
+  ZOOM_MIN, ZOOM_MAX, ROT_X_MAX, crearVuelo, rotacionPara, desenrollar,
 } from './camara.js';
+import { crearVueloCine } from './cine-vuelo.js';
 import { cargarDatos } from '../core/datos.js';
 // Las etiquetas de nivel salen de la misma tabla que el resto de la app.
 import { NIVELES } from '../core/scoring.js';
@@ -1147,6 +1148,10 @@ let zObjetivo = 2.9;
 const inercia = { x: 0, y: 0 };      // radianes por fotograma de 60 Hz
 let ultimoArrastre = 0;
 let vuelo = null;                     // { plan, t0, alTerminar }
+/* Vuelo entre planos de CINE (cine-vuelo.js): mientras dura, el globo se
+   orienta con una matriz completa (con giro y alabeo), no con rotX/rotY. */
+let vueloCine = null;                 // { plan, t0, alProgreso, alTerminar }
+const matrizVuelo = new THREE.Matrix4();
 const recortarX = (x) => Math.max(-ROT_X_MAX, Math.min(ROT_X_MAX, x));
 const recortarZ = (z) => Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, z));
 
@@ -1173,9 +1178,37 @@ function soltar(){
 
 /** Corta el vuelo en curso (si lo hay) donde esté. */
 export function cancelarVuelo(){
-  if (!vuelo) return;
-  vuelo = null;
+  if (!vuelo && !vueloCine) return;
+  // Un vuelo de CINE cortado deja el globo mirando al mismo punto, con el
+  // norte arriba (rotX/rotY ya son sus equivalentes) y dentro de los topes.
+  if (vueloCine) rotX = recortarX(rotX);
+  vuelo = null; vueloCine = null;
   tRotX = rotX; tRotY = rotY; zObjetivo = camera.position.z;
+}
+
+/**
+ * Vuelo entre planos de CINE: un solo movimiento continuo por el círculo
+ * máximo, con la altura en arco, alabeo ligero y el «arriba» girando suave
+ * (cine-vuelo.js). Sale con la velocidad de la deriva del plano que acaba
+ * (velIni, {rotY, z} por ms) y entra con la del siguiente (velFin).
+ * alProgreso(u, s) se llama cada fotograma; alTerminar, al llegar. Con
+ * prefers-reduced-motion no hay vuelo: salto directo.
+ */
+export function volarCine(fin, { velIni = null, velFin = null, alProgreso = null, alTerminar = null } = {}){
+  vuelo = null; vueloCine = null;
+  autoRot = false; clearTimeout(resumeTimer);
+  inercia.x = 0; inercia.y = 0;
+  const destino = { rotX: recortarX(fin.rotX), rotY: desenrollar(fin.rotY, rotY), z: Math.max(ZOOM_MIN, Math.min(20, fin.z)) };
+  if (sinMovimiento()) {
+    rotX = tRotX = destino.rotX; rotY = tRotY = destino.rotY;
+    camera.position.z = zObjetivo = destino.z;
+    if (alProgreso) alProgreso(1, 1);
+    if (alTerminar) alTerminar();
+    return 0;
+  }
+  const plan = crearVueloCine({ rotX, rotY, z: camera.position.z }, destino, { velIni, velFin });
+  vueloCine = { plan, t0: performance.now(), alProgreso, alTerminar };
+  return plan.duracion;
 }
 
 /**
@@ -1185,7 +1218,7 @@ export function cancelarVuelo(){
  */
 export function flyTo(lat, lon, distancia, { alTerminar } = {}){
   if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
-  vuelo = null;
+  vuelo = null; vueloCine = null;
   const z = recortarZ(Number.isFinite(distancia) ? distancia : camera.position.z);
   autoRot = false; clearTimeout(resumeTimer);
   inercia.x = 0; inercia.y = 0;
@@ -1203,7 +1236,7 @@ export function flyTo(lat, lon, distancia, { alTerminar } = {}){
 
 /** Estado de la cámara, para la intro y el modo CINE. */
 export function estadoCamara(){
-  return { rotX, rotY, z: camera.position.z, volando: !!vuelo, autoRot };
+  return { rotX, rotY, z: camera.position.z, volando: !!vuelo || !!vueloCine, autoRot };
 }
 /** Coloca el globo sin transición (la intro puede pasar de ZOOM_MAX). */
 export function fijarCamara({ rotX: x, rotY: y, z } = {}){
@@ -1505,6 +1538,18 @@ function animate(marca){
     rotX = tRotX = e.rotX; rotY = tRotY = e.rotY;
     camera.position.z = zObjetivo = e.z;
     if (u >= 1) { const fin = vuelo.alTerminar; vuelo = null; if (fin) fin(); }
+  } else if (vueloCine) {
+    const v = vueloCine;
+    const u = Math.min(1, (performance.now() - v.t0) / v.plan.duracion);
+    const e = v.plan.en(u);
+    rotX = tRotX = e.rotX; rotY = tRotY = e.rotY;
+    camera.position.z = zObjetivo = e.z;
+    const m = e.m;
+    matrizVuelo.set(m[0], m[1], m[2], 0, m[3], m[4], m[5], 0, m[6], m[7], m[8], 0, 0, 0, 0, 1);
+    globeGroup.quaternion.setFromRotationMatrix(matrizVuelo);
+    if (u >= 1) vueloCine = null;
+    if (v.alProgreso) { try { v.alProgreso(u, e.s); } catch (_e) { /* el vuelo sigue */ } }
+    if (u >= 1 && v.alTerminar) v.alTerminar();
   } else {
     // Sin giro automático con un país abierto: se queda de frente.
     if(autoRot && !selectedCountry) tRotY += .00065 * f60;
@@ -1519,7 +1564,8 @@ function animate(marca){
     const kz = 1 - Math.pow(0.86, f60);
     camera.position.z += (zObjetivo - camera.position.z) * kz;
   }
-  globeGroup.rotation.y=rotY; globeGroup.rotation.x=rotX;
+  // Fuera del vuelo de CINE, Euler XYZ sin giro (el vuelo deja rotation.z).
+  if (!vueloCine) globeGroup.rotation.set(rotX, rotY, 0);
   /* T30 · El latido de los anillos lo calcula el shader con la fase de cada
      instancia. Aqui solo se mueve el reloj: tres asignaciones por fotograma
      en vez de 633 escalas y 633 opacidades. */

@@ -664,7 +664,7 @@ body::before { top: 0; }
 body::after { bottom: 0; }
 body.modo-cine::before, body.modo-cine::after { height: var(--cine-franja); }
 /* Solo en CINE: fuera de CINE cada elemento conserva sus transiciones. */
-body.modo-cine > *:not(#gl-canvas):not(#hud):not(#cine-rotulo):not(#cine-velo):not(#loading),
+body.modo-cine > *:not(#gl-canvas):not(#hud):not(#cine-rotulo):not(#loading),
 body.modo-cine #hud > *:not(#hdr):not(#capas-vivas), body.modo-cine #hdr > :not(:first-child), body.modo-cine #hdr .brand-sub,
 body.modo-cine #capas-vivas > :not(.cv-fila), body.modo-cine .cv-fila > :not(.cine-partido) {
   opacity: 0 !important; pointer-events: none !important; transition: opacity .6s ease !important;
@@ -681,11 +681,6 @@ body.modo-cine #hdr .brand .brand-cine { display: inline; }
 body.modo-cine #hdr .brand {
   transform: translateY(calc(var(--cine-franja) - 4px)) scale(.42); opacity: .4; text-shadow: none;
 }
-#cine-velo {
-  position: fixed; inset: 0; background: #000; z-index: 39; pointer-events: none;
-  opacity: 0; transition: opacity .38s ease;
-}
-#cine-velo.visible { opacity: 1; }
 #cine-rotulo {
   position: fixed; left: 0; right: 0; bottom: 0; height: var(--cine-franja); z-index: 41;
   display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .35em;
@@ -694,6 +689,15 @@ body.modo-cine #hdr .brand {
   transition: opacity .7s ease, transform .7s ease;
 }
 body.modo-cine #cine-rotulo.visible { opacity: 1; transform: translateY(0); }
+/* Cada rótulo es una capa: la nueva entra mientras la anterior sale (fundido
+   cruzado del texto, a mitad del vuelo entre planos). */
+#cine-rotulo { display: grid; place-items: center; }
+#cine-rotulo .cr-capa {
+  grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; gap: .35em; max-width: 100%;
+  opacity: 0; transition: opacity .55s ease;
+}
+#cine-rotulo .cr-capa.entra { opacity: 1; }
+#cine-rotulo .cr-capa.sale { opacity: 0; }
 #cine-rotulo .cr-cat {
   font: 600 clamp(8px, 1.1vh, 11px)/1 'Space Mono', monospace; letter-spacing: .28em; text-transform: uppercase; opacity: .9;
 }
@@ -738,7 +742,9 @@ body.modo-cine #cine-rotulo.visible { opacity: 1; transform: translateY(0); }
 #cine-menu .cm-sin .cm-num { font-style: italic; }
 
 @media (prefers-reduced-motion: reduce) {
-  body::before, body::after, #cine-rotulo, #cine-velo, #hdr .brand, .cine-partido { transition: none; }
+  body::before, body::after, #cine-rotulo, #hdr .brand, .cine-partido { transition: none; }
+  /* Sin vuelo: salto directo, con un fundido cruzado muy breve del rótulo. */
+  #cine-rotulo .cr-capa { transition: opacity .15s linear; }
 }
 
 /* ── Paneles sin solapes (paneles.js) ───────────────────────────────── */
