@@ -32,21 +32,23 @@
  *                                     USGS ha mirado y no espera daños graves
  *   sin PAGER                         la de la magnitud, como antes
  *
- * Un aviso de tsunami sube la severidad al menos a HIGH, con o sin PAGER.
+ * La marca `tsunami` de USGS no cuenta: vale 1 en cualquier sismo grande en
+ * zona oceánica, haya o no tsunami, y no es un aviso. Se enseña en la
+ * ficha como «POSIBLE», con su ayuda, pero no sube la gravedad.
  */
 import { formatearLugarUSGS, lugarUSGSEnFrase, traducirPais } from '../core/lugares.js';
-import { SIN_DATO, contar, decimal, fechaCorta, textoTsunami, AYUDA_TSUNAMI } from '../core/textos.js';
+import { SIN_DATO, contar, decimal, entero, fechaCorta, textoTsunami, AYUDA_TSUNAMI } from '../core/textos.js';
+import { catSignalDeEvento } from './gdelt-geo.js';
 
 const ORDEN_SEV = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
 const SEV_PAGER = { red: 'CRITICAL', orange: 'HIGH', yellow: 'MEDIUM' };
-export function severidadSismo(mag, alerta, tsunami) {
+export function severidadSismo(mag, alerta) {
   const m = Number(mag) || 0;
   const porMagnitud = m >= 7 ? 'CRITICAL' : m >= 6 ? 'HIGH' : m >= 5 ? 'MEDIUM' : 'LOW';
   const a = String(alerta || '').toLowerCase();
   let sev = porMagnitud;
   if (SEV_PAGER[a]) sev = SEV_PAGER[a];
   else if (a === 'green' && ORDEN_SEV.indexOf(porMagnitud) > 1) sev = 'MEDIUM';
-  if (tsunami && ORDEN_SEV.indexOf(sev) < 2) sev = 'HIGH';
   return sev;
 }
 
@@ -55,7 +57,7 @@ export function normalizarUSGS(d, ahora = Date.now()) {
   return (d.features || []).slice(0, 30).map((f) => {
     const p = f.properties || {};
     const mag = p.mag || 0;
-    const sev = severidadSismo(mag, p.alert, p.tsunami);
+    const sev = severidadSismo(mag, p.alert);
     const coords = (f.geometry && f.geometry.coordinates) || [];
     const prof = coords[2] || 0;
     const lugar = formatearLugarUSGS(p.place);
@@ -113,6 +115,52 @@ export const CATEGORIAS_EONET_ES = {
   'Water Color': 'Color del agua',
 };
 
+/**
+ * Prefijos de tipo de los títulos de EONET, por categoría: una tabla
+ * cerrada. Solo se traduce el tipo; el nombre propio se queda como está
+ * («Tropical Cyclone Yani» → «Ciclón tropical Yani»). Los más largos van
+ * primero para que «Tropical Cyclone» no se lea como «Cyclone».
+ */
+export const PREFIJOS_EONET = {
+  'Severe Storms': [
+    ['Extratropical Cyclone', 'Ciclón extratropical'], ['Tropical Cyclone', 'Ciclón tropical'],
+    ['Tropical Storm', 'Tormenta tropical'], ['Tropical Depression', 'Depresión tropical'],
+    ['Super Typhoon', 'Supertifón'], ['Typhoon', 'Tifón'], ['Hurricane', 'Huracán'],
+    ['Cyclone', 'Ciclón'], ['Severe Storm', 'Tormenta fuerte'],
+  ],
+  Wildfires: [['Prescribed Fire', 'Quema prescrita'], ['Wildfire', 'Incendio forestal']],
+  Volcanoes: [['Volcano', 'Volcán']],
+  Floods: [['Flooding', 'Inundaciones'], ['Floods', 'Inundaciones'], ['Flood', 'Inundación']],
+  'Sea and Lake Ice': [['Iceberg', 'Iceberg'], ['Sea Ice', 'Hielo marino'], ['Lake Ice', 'Hielo lacustre']],
+  Drought: [['Drought', 'Sequía']],
+  'Dust and Haze': [['Dust Storm', 'Tormenta de polvo'], ['Dust and Haze', 'Polvo y calima'], ['Haze', 'Calima']],
+  Landslides: [['Landslide', 'Deslizamiento de tierra']],
+  Earthquakes: [['Earthquake', 'Terremoto']],
+  Snow: [['Snowstorm', 'Tormenta de nieve'], ['Snow', 'Nieve']],
+};
+
+/**
+ * El título de EONET con el tipo en español. Los volcanes llevan el tipo
+ * detrás del nombre («Etna Volcano, Italy» → «Volcán Etna, Italy»). Si el
+ * título no empieza por un tipo de la tabla de su categoría, se deja el
+ * original.
+ */
+export function tituloEONET(titulo, categoria) {
+  const t = String(titulo || '');
+  const tabla = PREFIJOS_EONET[categoria] || [];
+  if (categoria === 'Volcanoes') {
+    const v = /^(.+?)\s+Volcano\b(.*)$/.exec(t);
+    if (v) return `Volcán ${v[1]}${v[2]}`;
+  }
+  for (const [en, es] of tabla) {
+    if (t.slice(0, en.length).toLowerCase() !== en.toLowerCase()) continue;
+    const resto = t.slice(en.length);
+    if (resto && !/^[\s,:–-]/.test(resto)) continue; // «Floodplain» no es «Flood»
+    return es + resto.replace(/^\s+in\s+/i, ' en ');
+  }
+  return t;
+}
+
 /** «En seguimiento desde hoy», «desde hace 1 día», «desde hace 5 días». */
 export function textoSeguimiento(dias) {
   return dias < 1 ? 'En seguimiento desde hoy.' : `En seguimiento desde hace ${contar(dias, 'día')}.`;
@@ -135,7 +183,9 @@ export function normalizarEONET(d, ahora = Date.now()) {
       lat: geo && geo.type === 'Point' && coords[1] != null ? Number(coords[1]) : null,
       lng: geo && geo.type === 'Point' && coords[0] != null ? Number(coords[0]) : null,
       familia: FAMILIA_EONET[titulo] || 'otro',
-      title: ev.title,
+      title: tituloEONET(ev.title, titulo),
+      // El original, en inglés, para asignar el país (paises.js).
+      tituloOriginal: ev.title,
       location: tipo || 'Evento natural',
       time: geo ? new Date(geo.date) : new Date(ahora),
       severity: days < 2 ? 'HIGH' : 'MEDIUM',
@@ -188,7 +238,9 @@ export function normalizarReliefWeb(d, ahora = Date.now()) {
 
 /** Las tres consultas que se le hacen a GDELT, con su categoría y gravedad. */
 export const CONSULTAS_GDELT = [
-  { q: 'conflict+war+military', cat: 'conflict', sev: 'HIGH' },
+  // Artículos de prensa, sin actores: no son la categoría Conflicto del
+  // globo (categoriaPorActores), así que van a GEOPOLÍTICA.
+  { q: 'conflict+war+military', cat: 'geo', sev: 'HIGH' },
   { q: 'sanctions+geopolitical+crisis', cat: 'geo', sev: 'MEDIUM' },
   { q: 'economic+recession+market+crash', cat: 'eco', sev: 'MEDIUM' },
 ];
@@ -383,6 +435,43 @@ function fechaGDACS(valor, porDefecto) {
 }
 
 const SEVERIDAD_GDACS = { Red: 'CRITICAL', Orange: 'HIGH', Green: 'LOW' };
+
+/**
+ * La descripción de un evento de GDACS, en español y a partir de sus
+ * campos: tipo y nombre, países, la medida que da GDACS según su unidad
+ * (magnitud y profundidad, viento máximo, superficie), la alerta y las
+ * fechas. No se usa el texto de la fuente, que viene en inglés.
+ *
+ * @param {{tipo:string, nombre?:string, paises:string, nivel:string,
+ *   severidad?:{severity?:number, severityunit?:string, severitytext?:string},
+ *   desde?:Date, hasta?:Date}} e
+ */
+export function descripcionGDACS({ tipo, nombre, paises, nivel, severidad, desde, hasta }) {
+  const sv = severidad || {};
+  const unidad = String(sv.severityunit || '').toLowerCase();
+  const valor = Number(sv.severity);
+  const texto = String(sv.severitytext || '');
+  const frases = [];
+  const mag = /Magnitude\s+([\d.]+)\s*M/i.exec(texto);
+  const magnitud = unidad === 'm' && Number.isFinite(valor) && valor > 0 ? valor : mag ? Number(mag[1]) : null;
+  let cabeza = tipo + (nombre ? ' ' + nombre : '');
+  if (magnitud) cabeza += ` de magnitud ${decimal(magnitud, 1)}`;
+  frases.push(cabeza + (paises && paises !== SIN_DATO ? ` en ${paises}` : '') + '.');
+  const prof = /Depth:\s*([\d.]+)\s*km/i.exec(texto);
+  if (prof) frases.push(`Profundidad: ${entero(Number(prof[1]))} km.`);
+  if (Number.isFinite(valor) && valor > 0) {
+    if (unidad === 'km/h') frases.push(`Viento máximo: ${entero(valor)} km/h.`);
+    else if (unidad === 'km2') frases.push(`Superficie afectada: ${entero(valor)} km².`);
+    else if (unidad === 'ha') frases.push(`Superficie quemada: ${entero(valor)} ha.`);
+  }
+  frases.push(`Alerta ${String(ALERTA_ES[nivel] || nivel).toLowerCase()} de GDACS.`);
+  const d = desde && Number.isFinite(desde.getTime()) ? fechaCorta(desde) : null;
+  const h = hasta && Number.isFinite(hasta.getTime()) ? fechaCorta(hasta) : null;
+  if (d && h && d !== h) frases.push(`Del ${d} al ${h}.`);
+  else if (d) frases.push(`Fecha: ${d}.`);
+  frases.push('Alerta automática, sin revisión humana previa.');
+  return frases.join(' ');
+}
 const ALERTA_ES = { Red: 'ROJA', Orange: 'NARANJA', Green: 'VERDE' };
 
 /**
@@ -441,10 +530,15 @@ export function normalizarGDACS(d, ahora = Date.now(), limite = 25) {
         lng: coords[0] != null ? Number(coords[0]) : null,
         familia: tipo.familia,
         alerta: nivel,
-        detail: `${p.htmldescription || p.description || p.name || tipo.nombre}`
-          + ` Alerta ${String(ALERTA_ES[nivel] || nivel).toLowerCase()} de GDACS`
-          + (sev ? `. ${sev}` : '')
-          + '. Alerta automática, sin revisión humana previa.',
+        detail: descripcionGDACS({
+          tipo: tipo.nombre,
+          nombre: p.eventname || '',
+          paises: paisCorto,
+          nivel,
+          severidad: p.severitydata,
+          desde: cuando,
+          hasta: p.todate ? fechaGDACS(p.todate, ahora) : null,
+        }),
         impacts: {
           'ALERTA': ALERTA_ES[nivel] || nivel,
           'TIPO': tipo.nombre.toUpperCase(),
@@ -578,6 +672,8 @@ export const URLS = {
  */
 export function rehidratar(evento, momento) {
   return Object.assign({}, evento, {
+    // Los events.json anteriores rotulaban Conflicto todo GDELT.
+    cat: catSignalDeEvento(evento) || evento.cat,
     time: new Date(evento.time),
     isNew: false,
     stale: true,

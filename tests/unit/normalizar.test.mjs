@@ -63,7 +63,10 @@ describe('USGS', () => {
     expect(con(4.8, 'yellow').severity).toBe('MEDIUM');
     expect(con(7.1, 'green').severity).toBe('MEDIUM');      // grande pero sin daños esperados
     expect(con(4.7, 'green').severity).toBe('LOW');
-    expect(con(5.2, null, 1).severity).toBe('HIGH');        // aviso de tsunami
+    // La marca de tsunami no es un aviso y no sube la gravedad.
+    expect(con(5.2, null, 1).severity).toBe('MEDIUM');
+    expect(con(4.7, 'green', 1).severity).toBe('LOW');
+    expect(con(5.2, null, 1).impacts.TSUNAMI).toBe('POSIBLE');
     expect(con(5.6, 'red').impacts.PAGER).toBe('ROJA');
     expect(con(5.6, null).impacts.PAGER).toBe('Sin dato');
   });
@@ -162,7 +165,8 @@ describe('GDELT', () => {
 
   it('da a cada consulta su categoría', () => {
     const art = { articles: [{ title: 'T', seendate: '20261017T120000Z', domain: 'x.com' }] };
-    expect(normalizarGDELT(art, 0, AHORA)[0].cat).toBe('conflict');
+    // Artículos de prensa sin actores: no son la categoría Conflicto del globo.
+    expect(normalizarGDELT(art, 0, AHORA)[0].cat).toBe('geo');
     expect(normalizarGDELT(art, 1, AHORA)[0].cat).toBe('geo');
     expect(normalizarGDELT(art, 2, AHORA)[0].cat).toBe('eco');
   });

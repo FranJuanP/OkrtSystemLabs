@@ -189,6 +189,31 @@ export const AYUDA_GOLDSTEIN = 'Valor que la escala de Goldstein asigna al TIPO 
 
 const NOMBRE_CATEGORIA = { conflicto: 'Conflicto', seguridad: 'Seguridad', sinatribuir: 'Violencia sin atribuir' };
 
+/**
+ * La categoría de Signal (`cat`) de cada categoría por actores: la misma
+ * que pinta el globo. Lo que no tiene categoría por actores no es
+ * Conflicto (ver catSignalDeEvento).
+ */
+export const CAT_SIGNAL_DE_FAMILIA = { conflicto: 'conflict', seguridad: 'seguridad', sinatribuir: 'sinatribuir' };
+
+/**
+ * La categoría con que Signal muestra un evento. Los sucesos de GDELT
+ * geolocalizados van por su categoría por actores (`familia`, que pone
+ * eventosDestacados con categoriaPorActores); uno sin ella, que el globo no
+ * pinta, va a «otros». Los artículos de la búsqueda de GDELT, que tampoco
+ * se pintan, no son Conflicto: van a GEOPOLÍTICA. Sirve también para los
+ * events.json anteriores, que traían `cat: 'conflict'` en todos.
+ */
+export function catSignalDeEvento(ev) {
+  if (!ev) return null;
+  const fuente = String(ev.fuente || '').toLowerCase();
+  if (fuente === 'gdeltgeo' || String(ev.id || '').startsWith('gdeltgeo_')) {
+    return CAT_SIGNAL_DE_FAMILIA[ev.familia] || 'other';
+  }
+  if (ev.cat === 'conflict' && String(ev.source || '').toUpperCase() === 'GDELT') return 'geo';
+  return ev.cat || null;
+}
+
 /** Etiqueta del campo Goldstein en la ficha (y clave de su ayuda). */
 export const CLAVE_GOLDSTEIN = 'ESCALA GOLDSTEIN (TEÓRICA)';
 
@@ -259,7 +284,7 @@ export function eventosDestacados(filas, max = 40) {
         id: 'gdeltgeo_' + g.id,
         source: 'GDELT · eventos',
         fuente: 'gdeltgeo',
-        cat: 'conflict',
+        cat: CAT_SIGNAL_DE_FAMILIA[g.categoria],
         familia: g.categoria,
         lat: g.lat,
         lng: g.lng,

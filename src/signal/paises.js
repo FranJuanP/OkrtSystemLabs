@@ -213,6 +213,7 @@ export function paisesDeEvento(ev, dic) {
     const p = paisesEnTexto(ev.lugarOriginal || ev.location, dic);
     return p.length ? p : paisesEnTexto(ev.title, dic);
   }
-  // EONET y cualquier fuente nueva: el título es lo que nombra el lugar.
-  return paisesEnTexto(ev.title, dic);
+  // EONET y cualquier fuente nueva: el título es lo que nombra el lugar
+  // (el original en inglés, si el título se ha traducido).
+  return paisesEnTexto(ev.tituloOriginal || ev.title, dic);
 }

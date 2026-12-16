@@ -18,6 +18,7 @@ import {
   setSrc, updateSignalCount, updateFeedState,
   registerAfterLoad,
 } from './engine.js';
+import { tituloEONET } from './normalizar.js';
 
 
 const TARGET_TOTAL = 24;
@@ -79,7 +80,7 @@ const shadowSources = [
       return features.slice(0, SHADOW_SOURCE_LIMIT).map((feature, idx) => {
         const props = feature && feature.properties || {};
         const categories = Array.isArray(props.categories) ? props.categories.map(c => c && c.title).filter(Boolean) : [];
-        const title = props.title || `Evento natural ${idx+1}`;
+        const title = props.title ? tituloEONET(props.title, categories[0]) : `Evento natural ${idx+1}`;
         const firstCategory = String(categories[0] || '').toLowerCase();
         const cat = /fire|wildfire|volcano|severe storms?|flood|dust/i.test(firstCategory) ? 'climate' : 'geo';
         return {

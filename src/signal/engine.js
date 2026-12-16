@@ -16,6 +16,7 @@
  *    que es lo mismo pero explícito y sin parchear nada.
  */
 import { esc, safeHref, safeUrl } from '../core/escape.js';
+import { CAT_COLOR, CAT_LABEL, CATS_FILTRO } from './categorias-signal.js';
 import {
   normalizarUSGS, normalizarEONET, normalizarGDELT, normalizarWHO,
   CONSULTAS_GDELT, urlGDELT, URLS, rehidratar,
@@ -58,16 +59,8 @@ const SEV = {
   MEDIUM:   { cls:'sev-medium',   bg:'bg-medium',   bar:'bar-medium',   color:'#FFB020' },
   LOW:      { cls:'sev-low',      bg:'bg-low',      bar:'bar-low',      color:'#00FFC8' },
 };
-const CAT_COLOR = {
-  conflict:'#FF4060', geo:'#FF8030', eco:'#FFB020',
-  seismic:'#60BFFF', climate:'#00FFC8', humanitarian:'#C060FF',
-  health:'#FF60A0', tech:'#7A9CFF', other:'#888'
-};
-const CAT_LABEL = {
-  conflict:'CONFLICTO', geo:'GEOPOLÍTICA', eco:'ECONOMÍA',
-  seismic:'SISMOLOGÍA', climate:'CLIMA', humanitarian:'HUMANITARIA',
-  health:'SALUD', tech:'ESPACIAL', other:'OTRO'
-};
+/* Color y nombre de cada categoría: los sucesos de GDELT, con los del
+   globo (categorias-signal.js). */
 
 /* ── T1 · estado real de las fuentes y ultima lectura ──────────────────────
    El punto de estado de cada fuente refleja unicamente el resultado de su
@@ -664,7 +657,7 @@ function applyFilter(){
 }
 
 function updateCounts(){
-  const cats = ['all','conflict','geo','eco','seismic','climate','humanitarian','health','tech'];
+  const cats = ['all', ...CATS_FILTRO];
   cats.forEach(cat=>{
     const count = cat==='all' ? allSignals.length : allSignals.filter(s=>s.cat===cat).length;
     const el = document.getElementById('cnt-'+cat);
