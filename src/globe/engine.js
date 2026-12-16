@@ -36,6 +36,7 @@ import * as THREE from 'three';
 import { TIERRA_VERT, TIERRA_FRAG, NUBES_VERT, NUBES_FRAG, ATMOS_VERT, ATMOS_FRAG } from './shaders-tierra.js';
 import { crearPostproceso, admiteHDR } from './postproceso.js';
 import { GLSL_VISTA } from './vista-glsl.js';
+import { elegirEtiquetas, maxEtiquetas, prioridadEtiqueta, INTERVALO_ETIQUETAS_MS } from './etiquetas.js';
 import {
   NIVELES_CALIDAD, nivelInicial, elegirCalidad, ajustarCalidad, esMovil,
 } from './calidad.js';
@@ -276,7 +277,16 @@ const scene  = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(42, W/H, 0.1, 200);
 camera.position.set(0, 0, 2.9);
 const lctx   = lblCanvas.getContext('2d');
-lblCanvas.width = W; lblCanvas.height = H;
+/* Las etiquetas se pintan en su propio lienzo, encima del WebGL y después
+   del grano, la viñeta y la aberración: salen nítidas. A la densidad del
+   dispositivo (antes a 1×, borrosas en pantallas de alta densidad); se
+   dibuja en píxeles CSS. */
+function ajustarLienzoEtiquetas(w, h){
+  const d = Math.min(devicePixelRatio || 1, 2);
+  lblCanvas.width = Math.round(w * d); lblCanvas.height = Math.round(h * d);
+  lctx.setTransform(d, 0, 0, d, 0, 0);
+}
+ajustarLienzoEtiquetas(W, H);
 
 const globeGroup = new THREE.Group();
 scene.add(globeGroup);
@@ -316,7 +326,7 @@ function buildStars() {
 let estrellas = null;
 
 // ── ATMÓSFERA ──
-const RADIO_ATMOSFERA = 1.06;
+const RADIO_ATMOSFERA = 1.045;
 let atmosfera = null;
 function crearAtmosfera(){
   const mat = new THREE.ShaderMaterial({
@@ -327,9 +337,9 @@ function crearAtmosfera(){
       uRa: { value: RADIO_ATMOSFERA },
       uMuestras: { value: NIVELES_CALIDAD[nivelInicial()].atmosfera },
       uPasosLuz: { value: NIVELES_CALIDAD[nivelInicial()].pasosLuz },
-      uSol: { value: 22.0 },
+      uSol: { value: 28.0 },
       uExposicion: { value: 1.0 },
-      uSobreDisco: { value: 0.15 },
+      uSobreDisco: { value: 0.1 },
     },
     vertexShader: ATMOS_VERT, fragmentShader: ATMOS_FRAG,
     transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
@@ -679,7 +689,7 @@ function w2s(localPos){
   const tc2=camera.position.clone().sub(gC).normalize();
   const f=n.dot(tc2); if(f<.1) return null;
   const p=wPos.clone().project(camera);
-  return{x:(p.x*.5+.5)*lblCanvas.width,y:(-p.y*.5+.5)*lblCanvas.height,f};
+  return{x:(p.x*.5+.5)*innerWidth,y:(-p.y*.5+.5)*innerHeight,f};
 }
 
 // ── DRAW RETICLE ──
@@ -793,15 +803,55 @@ function drawArcTrails(){
   });
 }
 
+/* Etiquetas visibles (etiquetas.js): se recalculan como mucho cada 150 ms,
+   con histéresis; entre medias solo se recolocan. */
+let etiquetasVisibles = new Set();
+let ultimoCalculoEtiquetas = -1e9;
+const anchoEtiqueta = new Map();
+const posEtiqueta = COUNTRIES_DEDUP.map((c) => ll2v(c.lat, c.lng, 1.025));
+/** Etiquetas candidatas: gravedades que llevan etiqueta siempre (las demás, al pasar el ratón o pulsar). */
+const GRAVEDAD_CON_ETIQUETA = new Set(['CRITICAL', 'HIGH', 'MEDIUM', 'LOW']);
+function paisBajoRaton(){
+  if (isDrag || Math.abs(mouse.x) > 1 || Math.abs(mouse.y) > 1) return null;
+  const mx = (mouse.x * .5 + .5) * innerWidth, my = (-mouse.y * .5 + .5) * innerHeight;
+  let mejor = null, dMin = 14;
+  COUNTRIES_DEDUP.forEach((c, i) => {
+    const sc = w2s(posEtiqueta[i]); if (!sc) return;
+    const d = Math.hypot(sc.x - mx, sc.y - my);
+    if (d < dMin) { dMin = d; mejor = c.iso; }
+  });
+  return mejor;
+}
+function recalcularEtiquetas(){
+  const fijas = new Set();
+  if (selectedCountry) fijas.add(selectedCountry);
+  const bajo = paisBajoRaton();
+  if (bajo) fijas.add(bajo);
+  const cands = [];
+  lctx.font = '8px "Space Mono",monospace';
+  COUNTRIES_DEDUP.forEach((c, i) => {
+    if (!GRAVEDAD_CON_ETIQUETA.has(c.risk) && !fijas.has(c.iso)) return;
+    const sc = w2s(posEtiqueta[i]); if (!sc || sc.f < .2) return;
+    const nombre = c.name.toUpperCase();
+    if (!anchoEtiqueta.has(nombre)) anchoEtiqueta.set(nombre, lctx.measureText(nombre).width);
+    cands.push({ id: c.iso, x: sc.x + 13, y: sc.y - 17, w: anchoEtiqueta.get(nombre), h: 10,
+                 prioridad: prioridadEtiqueta(c.risk, c.score) });
+  });
+  etiquetasVisibles = elegirEtiquetas(cands, { max: maxEtiquetas(camera.position.z), previas: etiquetasVisibles, fijas });
+}
+
 function drawLabels(){
-  lctx.clearRect(0,0,lblCanvas.width,lblCanvas.height);
+  lctx.clearRect(0,0,innerWidth,innerHeight);
 
   // draw arc trails first (behind labels)
   drawArcTrails();
 
-  COUNTRIES_DEDUP.forEach(c=>{
-    const pos=ll2v(c.lat,c.lng,1.025);
-    const sc=w2s(pos); if(!sc) return;
+  const ahora = performance.now();
+  if (ahora - ultimoCalculoEtiquetas >= INTERVALO_ETIQUETAS_MS) { ultimoCalculoEtiquetas = ahora; recalcularEtiquetas(); }
+
+  COUNTRIES_DEDUP.forEach((c, i)=>{
+    if (!etiquetasVisibles.has(c.iso)) return;
+    const sc=w2s(posEtiqueta[i]); if(!sc) return;
     const a=Math.min(1,(sc.f-.1)/.35);
     const col=RISK_HEX[c.risk];
     const isSel=c.iso===selectedCountry;
@@ -1012,7 +1062,15 @@ export function orbitar(dRotY, dZ = 0){
 export function setAutoRotate(v){ autoRot = !!v; }
 /** Desfase del sol (radianes) sobre su giro de 120 s; la intro lo usa para el amanecer. */
 let solDesfase = 0;
+/** Ángulo del sol fijado desde el diagnóstico (capturas comparables), o null. */
+let solFijo = null;
 export function fijarSolDesfase(r){ solDesfase = Number.isFinite(r) ? r : 0; }
+/** Opacidad de la retícula holográfica: 1 normal; el modo CINE la baja casi a 0. */
+let reticula = 1;
+export function fijarReticula(v){
+  reticula = Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 1;
+  if (globeMat) globeMat.uniforms.uReticula.value = reticula;
+}
 
 window.addEventListener('mousemove',e=>{
   mouse.x=(e.clientX/innerWidth)*2-1;
@@ -1263,7 +1321,7 @@ function animate(marca){
   const dt = Math.min(clock3.getDelta(), 0.25), t = clock3.getElapsed();
   medirCalidad(dt * 1000);
   const f60 = dt * 60;
-  const sa = t * (Math.PI * 2 / 120) + solDesfase;
+  const sa = solFijo !== null ? solFijo : t * (Math.PI * 2 / 120) + solDesfase;
   sunDir.set(Math.cos(sa), 0.28, Math.sin(sa)).normalize();
   const nubesRot = t * 0.004;
   if(globeMat) {
@@ -1388,6 +1446,7 @@ async function init(){
       uExposicion: { value: 1.35 },
       uLuces:      { value: 1.0 },
       uModoBrillo: { value: 0 },
+      uReticula:   { value: reticula },
     },
     vertexShader:TIERRA_VERT, fragmentShader:TIERRA_FRAG, transparent:false,
     defines: calidad.nombre === 'bajo' ? { CALIDAD_BAJA: 1 } : {},
@@ -1435,7 +1494,7 @@ window.addEventListener('resize',()=>{
   camera.aspect=w/h; camera.updateProjectionMatrix();
   // Los destinos del post-proceso se ajustan solos al tamaño del lienzo.
   renderer.setSize(w,h);
-  lblCanvas.width=w; lblCanvas.height=h;
+  ajustarLienzoEtiquetas(w, h);
 });
 
 // ══════════════════════════════════════════════════
@@ -1879,6 +1938,10 @@ window.__AETHER_GLOBE_DIAG__ = { renderer, scene, camera, globeGroup, dotMeshes,
   },
   get post(){ return post; },
   get camara(){ return estadoCamara(); },
+  /* Para capturas comparables: el sol quieto en un ángulo y la cámara en
+     un sitio, sin giro automático. null suelta el sol. */
+  fijarSol(a){ solFijo = Number.isFinite(a) ? a : null; },
+  fijarCamara(c){ autoRot = false; fijarCamara(c); },
   fijarCalidad(n){ if (NIVELES_CALIDAD[n]) { calidad.forzada = n; aplicarCalidad(n, 'forzada desde diagnóstico'); } },
 };
 

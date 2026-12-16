@@ -62,6 +62,7 @@ export const TIERRA_FRAG = `
   uniform float uLuces;
   uniform float uModoBrillo;
   uniform float uHayNubes;
+  uniform float uReticula;
   varying vec2 vUv;
   varying vec3 vNormal;
   varying vec3 vPosVista;
@@ -99,12 +100,26 @@ export const TIERRA_FRAG = `
     vec3 col = tierra * luz * (1.0 - 0.38 * nubes * dia);
     col += noche * 0.55 * (1.0 - dia) + luces * 2.2;
 
-    // Reflejo del sol en el mar: estrecho y fuerte, más un brillo ancho.
+    // Reflejo del sol en el mar. No es una mancha redonda: es un brillo
+    // especular estrecho (lóbulo gaussiano en la pendiente del semivector,
+    // como Beckmann) que se alarga en la dirección de la luz cuanto más
+    // rasante llega, con fresnel de Schlick (F0 = 0,02, agua) y más
+    // intenso cerca del terminador. El pico se queda por debajo de 1 tras
+    // el tone mapping y no entra en el pase de brillo: no dispara el bloom.
     vec3 H = normalize(L + V);
-    float nh = max(dot(N, H), 0.0);
-    float fresnel = 0.04 + 0.96 * pow(1.0 - max(dot(N, V), 0.0), 5.0);
-    float espec = (pow(nh, 1400.0) * 1.4 + pow(nh, 45.0) * 0.09) * (0.4 + fresnel);
-    col += vec3(1.0, 0.92, 0.80) * espec * agua * dia * (1.0 - 0.85 * nubes);
+    float nh = max(dot(N, H), 1e-3);
+    float nl = max(sunDot, 0.0);
+    vec3 T = L - N * sunDot;
+    T = dot(T, T) > 1e-6 ? normalize(T) : vec3(1.0, 0.0, 0.0);
+    vec3 B = cross(N, T);
+    float ht = dot(H, T) / nh, hb = dot(H, B) / nh;
+    float rug = 0.022;
+    float alarga = 1.0 + 5.0 * (1.0 - nl);
+    float lobulo = exp(-(ht * ht) / (rug * rug * alarga * alarga) - (hb * hb) / (rug * rug));
+    float fresnel = 0.02 + 0.98 * pow(1.0 - max(dot(V, H), 0.0), 5.0);
+    float cercaTerminador = 0.3 + 1.7 * (1.0 - smoothstep(0.05, 0.6, nl));
+    float espec = lobulo * fresnel * cercaTerminador * smoothstep(0.0, 0.05, nl) * 14.0;
+    col += vec3(1.0, 0.9, 0.76) * min(espec, 0.55) * agua * (1.0 - 0.85 * nubes);
 
     // Banda crepuscular: el borde iluminado del terminador se tiñe de
     // naranja, estrecha y tenue (la atmósfera pone el resto).
@@ -121,12 +136,18 @@ export const TIERRA_FRAG = `
 
     // Capa holográfica de AETHER, fina sobre la Tierra real (después del
     // tone mapping: es interfaz, no luz).
+    // Retícula: líneas finas con borde suave (fwidth), poco opaca, que se
+    // desvanece hacia el limbo y por el lado nocturno; en CINE casi no se
+    // ve (uReticula).
     vec3 cyan = vec3(0.0, 1.0, 0.78);
-    float gf = max(step(0.97, fract(vUv.y * 72.0)), step(0.97, fract(vUv.x * 144.0))) * 0.035;
-    float gc = max(step(0.93, fract(vUv.y * 12.0)), step(0.93, fract(vUv.x * 24.0))) * 0.06;
-    col += cyan * (gf + gc) * (0.3 + 0.7 * (1.0 - dia)) * 0.6;
+    vec2 g1 = abs(fract(vUv * vec2(24.0, 12.0) + 0.5) - 0.5) / max(fwidth(vUv * vec2(24.0, 12.0)), vec2(1e-4));
+    vec2 g2 = abs(fract(vUv * vec2(144.0, 72.0) + 0.5) - 0.5) / max(fwidth(vUv * vec2(144.0, 72.0)), vec2(1e-4));
+    float gc = 1.0 - smoothstep(0.0, 0.9, min(g1.x, g1.y));
+    float gf = 1.0 - smoothstep(0.0, 0.7, min(g2.x, g2.y));
+    float haciaLimbo = smoothstep(0.08, 0.55, dot(N, V));
+    col += cyan * (gc * 0.035 + gf * 0.012) * haciaLimbo * (0.25 + 0.75 * dia) * uReticula;
     float sw = fract(uTime * 0.05);
-    col += cyan * (1.0 - smoothstep(0.0, 0.004, abs(vUv.y - sw))) * 0.12;
+    col += cyan * (1.0 - smoothstep(0.0, 0.004, abs(vUv.y - sw))) * 0.08 * haciaLimbo * uReticula;
   #ifndef CALIDAD_BAJA
     float lat = abs((vUv.y - 0.5) * 2.0);
     col += vec3(0.05, 0.45, 0.65) * smoothstep(0.78, 1.0, lat) * (sin(uTime * 0.8 + vUv.x * 14.0) * 0.5 + 0.5) * 0.10 * (1.0 - dia + 0.2);
@@ -185,8 +206,10 @@ export const ATMOS_FRAG = `
   varying vec3 vPosVista;
   ${GLSL_AGX}
   const float PI = 3.14159265;
-  const float HR = 0.013;
-  const float HM = 0.0045;
+  // Escalas de altura: capa fina, con caída exponencial rápida hacia el
+  // espacio, para que el limbo del planeta se vea nítido debajo.
+  const float HR = 0.0085;
+  const float HM = 0.003;
   const vec3 BR = vec3(1.25, 2.95, 7.2);
   const float BM = 2.2;
   vec2 esfera(vec3 o, vec3 d, float r){
@@ -239,6 +262,11 @@ export const ATMOS_FRAG = `
     float g = 0.76;
     float fM = 3.0 / (8.0 * PI) * ((1.0 - g * g) * (1.0 + mu * mu)) / ((2.0 + g * g) * pow(1.0 + g * g - 2.0 * g * mu, 1.5));
     vec3 col = uSol * (sumR * BR * fR + sumM * BM * fM);
+    // Menos intensidad en el lado diurno; el crepúsculo (luz rasante en el
+    // punto del rayo más cercano al planeta) se conserva entero.
+    vec3 pc = d * max(-dot(-uCentro, d), 0.0) - uCentro;
+    float diurno = smoothstep(0.15, 0.75, dot(normalize(pc), L));
+    col *= mix(1.0, 0.6, diurno);
     // Sobre el disco, poca neblina: los marcadores tienen que leerse.
     if (golpea) col *= uSobreDisco;
     col = agx(col, uExposicion);

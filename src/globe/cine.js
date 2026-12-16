@@ -19,7 +19,7 @@
  */
 import {
   registerOnStart, registerBeforeFrame, fijarCamara, fijarSolDesfase, estadoCamara,
-  setAutoRotate, flyTo, cancelarVuelo, sinMovimiento, COUNTRIES_DEDUP,
+  setAutoRotate, flyTo, cancelarVuelo, sinMovimiento, COUNTRIES_DEDUP, fijarReticula,
 } from './engine.js';
 import { botonCapa } from './capas-ui.js';
 import { ordenarRecorrido, PLANO_MS } from './cine-orden.js';
@@ -157,6 +157,7 @@ export function entrarCine({ auto = false } = {}) {
   cine = { paradas: lista, i: 0, temporizador: null, auto, desde: performance.now() };
   setAutoRotate(false);
   document.body.classList.add('modo-cine');
+  fijarReticula(0.08); // en CINE la retícula casi no se ve
   if (boton) { boton.classList.add('active'); boton.setAttribute('aria-pressed', 'true'); boton.textContent = '■ CINE'; }
   ultimoPuntero = null;
   siguiente();
@@ -169,6 +170,7 @@ export function salirCine() {
   cancelarVuelo();
   setAutoRotate(true);
   document.body.classList.remove('modo-cine');
+  fijarReticula(1);
   document.getElementById('cine-rotulo')?.classList.remove('visible');
   if (boton) { boton.classList.remove('active'); boton.setAttribute('aria-pressed', 'false'); boton.textContent = '▶ CINE'; }
 }

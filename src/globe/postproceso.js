@@ -40,7 +40,13 @@ export const AJUSTES_POR_DEFECTO = {
   grano: 0.035,
   vineta: 0.35,
   aberracion: 0.0035,
+  // Rodilla del bloom: donde se suman varios halos (zonas densas) el
+  // resplandor se comprime en vez de crecer sin límite y formar manchas.
+  bloomRodilla: 2.2,
 };
+
+/** Rodilla suave sobre el canal mayor, como el shader (pruebas): [r,g,b] → [r,g,b]. */
+export const rodillaBrillo = (b, k) => { const f = 1 / (1 + k * Math.max(...b)); return b.map((x) => x * f); };
 
 /** La máscara del bloom: de nada a todo entre estos dos niveles del pase de brillo (lineal). */
 export const MASCARA_BRILLO = [0.02, 0.15];
@@ -57,6 +63,7 @@ function fragFinal(glslVista) {
   uniform vec2 uRes;
   uniform float uTiempo;
   uniform float uFuerzaBrillo;
+  uniform float uRodilla;
   uniform float uGrano;
   uniform float uVineta;
   uniform float uAberracion;
@@ -76,6 +83,9 @@ function fragFinal(glslVista) {
     // bloom en todo el cielo se vería como un fondo violeta o verde. En
     // esos modos solo cuenta el resplandor de verdad.
     if (uModo > 0) b = max(b - 0.008, 0.0) * 0.7;
+    // Halos solapados: se comprimen con una rodilla suave sobre el canal
+    // mayor, el mismo factor para los tres: no cambia el tono.
+    b = b / (1.0 + uRodilla * max(b.r, max(b.g, b.b)));
     return texture2D(tEscena, uv).rgb + b * uFuerzaBrillo * (1.0 - m);
   }
   /* Lo que se vería en pantalla en ese punto, ya en sRGB: es lo que leen
@@ -97,7 +107,10 @@ function fragFinal(glslVista) {
     c = aSrgb(c);
     float r = length(dir * vec2(uRes.x / uRes.y, 1.0));
     c *= mix(1.0, smoothstep(1.05, 0.30, r), uVineta);
-    c += (hash(vUv * uRes + fract(uTiempo * 7.0) * 113.0) - 0.5) * uGrano;
+    // Grano neutro (el mismo valor en los tres canales: sin tinte) y
+    // proporcional a la luminancia: el negro del espacio sigue negro.
+    float luma = dot(c, vec3(0.2126, 0.7152, 0.0722));
+    c += (hash(vUv * uRes + fract(uTiempo * 7.0) * 113.0) - 0.5) * uGrano * smoothstep(0.02, 0.25, luma);
     gl_FragColor = vec4(c, 1.0);
   }`;
 }
@@ -124,6 +137,7 @@ export function crearPostproceso(renderer, { glslVista, hdr = true }) {
       uRes: { value: new THREE.Vector2(1, 1) },
       uTiempo: { value: 0 },
       uFuerzaBrillo: { value: 0 },
+      uRodilla: { value: AJUSTES_POR_DEFECTO.bloomRodilla },
       uGrano: { value: 0 },
       uVineta: { value: 0 },
       uAberracion: { value: 0 },
@@ -217,6 +231,7 @@ export function crearPostproceso(renderer, { glslVista, hdr = true }) {
     u.uTiempo.value = t || 0;
     u.uModo.value = modo || 0;
     u.uFuerzaBrillo.value = nivel.bloom && hdr ? 1 : 0;
+    u.uRodilla.value = ajustes.bloomRodilla;
     u.uGrano.value = nivel.grano && !sinMovimiento ? ajustes.grano : 0;
     u.uVineta.value = nivel.vineta ? ajustes.vineta : 0;
     u.uAberracion.value = nivel.aberracion ? ajustes.aberracion : 0;

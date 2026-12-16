@@ -13,7 +13,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { CATEGORIAS } from '../../src/globe/categorias.js';
-import { AJUSTES_POR_DEFECTO, MASCARA_BRILLO } from '../../src/globe/postproceso.js';
+import { AJUSTES_POR_DEFECTO, MASCARA_BRILLO, rodillaBrillo } from '../../src/globe/postproceso.js';
 import {
   hexARgb, aLineal, aSrgb, simular, linALab, de2000, tono, tonoOk, agx,
 } from './apoyo/color.mjs';
@@ -49,7 +49,9 @@ const suave = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a)
  */
 const pixelFinal = (escena, fuente, bloom, fuerza) => {
   const m = suave(MASCARA_BRILLO[0], MASCARA_BRILLO[1], Math.max(...fuente));
-  return escena.map((x, i) => Math.min(1, x + bloom[i] * fuerza * (1 - m)));
+  // La rodilla del bloom (zonas densas) va antes de sumar.
+  const b = rodillaBrillo(bloom, AJUSTES_POR_DEFECTO.bloomRodilla);
+  return escena.map((x, i) => Math.min(1, x + b[i] * fuerza * (1 - m)));
 };
 const centroDeMarcador = (k) => (c) => pixelFinal(c, c, c, k);
 /** Sin máscara (como estaba en la primera versión): lo que se descartó. */
