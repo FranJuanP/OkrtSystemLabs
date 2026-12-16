@@ -50,14 +50,14 @@ export async function legado(browser, { base, ok, shots, size: [name, w, h] }) {
     await shot(label.split(':')[0].replace(/\W+/g, '-'));
   };
 
-  /* 1. Plataformas de Ola (showDone): Palacio arcoíris, nivel 1 */
-  await pick('ola');
-  // la vista 3D o 2D de Ola se recuerda
+  /* 1. Plataformas de Olivia (showDone): Palacio arcoíris, nivel 1 */
+  await pick('olivia');
+  // la vista 3D o 2D de Olivia se recuerda
   const modeBtn = page.locator('button', { hasText: 'Cambiar a' });
   await modeBtn.click();
-  ok(await page.evaluate(() => localStorage.getItem('olaDepth')) === '2d', 'Ola: la vista 2D se guarda');
+  ok(await page.evaluate(() => localStorage.getItem('oliviaDepth')) === '2d', 'Olivia: la vista 2D se guarda');
   await modeBtn.click();
-  ok(await page.evaluate(() => localStorage.getItem('olaDepth')) === '3d', 'Ola: la vista 3D se guarda');
+  ok(await page.evaluate(() => localStorage.getItem('oliviaDepth')) === '3d', 'Olivia: la vista 3D se guarda');
   await card(0);
   await page.waitForSelector('#hud:not(.hide)');
   await page.waitForTimeout(1200);
@@ -66,13 +66,13 @@ export async function legado(browser, { base, ok, shots, size: [name, w, h] }) {
   ok(await visible(page, '#scrPause'), 'plataformas: se pausa solo al perder el foco');
   await jsClick(page, '#pResume');
   ok(!(await visible(page, '#scrPause')), 'plataformas: "Seguir jugando" vuelve al nivel');
-  ok(await page.evaluate(() => window.TYO.test.legacy.plat.warp()), 'plataformas: Ola aparece cerca de la meta');
+  ok(await page.evaluate(() => window.TYO.test.legacy.plat.warp()), 'plataformas: Olivia aparece cerca de la meta');
   await page.keyboard.down('ArrowRight');
   const done1 = await page.waitForSelector('#scrDone:not(.hide)', { timeout: 25000 }).then(() => true, () => false);
   await page.keyboard.up('ArrowRight');
-  ok(done1, 'plataformas: Ola cruza la meta andando y sale la pantalla de nivel superado');
-  await toast('plataformas de Ola: Palacio 1', '#scrDone .box');
-  ok(await has(page, 'ola', '3:nivel0'), 'álbum de Ola: pegatina del Palacio arcoíris nivel 1');
+  ok(done1, 'plataformas: Olivia cruza la meta andando y sale la pantalla de nivel superado');
+  await toast('plataformas de Olivia: Palacio 1', '#scrDone .box');
+  ok(await has(page, 'olivia', '3:nivel0'), 'álbum de Olivia: pegatina del Palacio arcoíris nivel 1');
   await jsClick(page, '#doneMenu'); await page.waitForSelector('#scrLevels:not(.hide)');
   // Villa Miau también se pausa sola
   await card(2);
@@ -82,8 +82,8 @@ export async function legado(browser, { base, ok, shots, size: [name, w, h] }) {
   ok(await visible(page, '#scrPause'), 'Villa Miau: se pausa sola al perder el foco');
   await jsClick(page, '#pMenu'); await page.waitForSelector('#scrLevels:not(.hide)');
 
-  /* 2. Copa clásica de Trueno (showDone; es la que sale sin WebGL): 5 goles */
-  await pick('trueno');
+  /* 2. Copa clásica de Thiago (showDone; es la que sale sin WebGL): 5 goles */
+  await pick('thiago');
   await page.evaluate(() => window.TYO.test.legacy.cup.start(1));
   await page.waitForTimeout(800);
   const t0 = Date.now();
@@ -98,11 +98,11 @@ export async function legado(browser, { base, ok, shots, size: [name, w, h] }) {
   }
   ok(await visible(page, '#scrDone'), 'Copa clásica: cinco goles y pantalla de nivel superado');
   await toast('Copa clásica: tiros a puerta', '#scrDone .box');
-  ok(await has(page, 'trueno', '0:copa1'), 'álbum de Trueno: pegatina de la Copa (tiros a puerta)');
+  ok(await has(page, 'thiago', '0:copa1'), 'álbum de Thiago: pegatina de la Copa (tiros a puerta)');
   await jsClick(page, '#doneMenu'); await page.waitForSelector('#scrLevels:not(.hide)');
   await page.waitForTimeout(800);
 
-  /* 3. Copa Trueno 3D (summary): prueba 1, las 12 puertas */
+  /* 3. Copa Thiago 3D (summary): prueba 1, las 12 puertas */
   await card(0);
   await page.waitForSelector('#arena:not(.hide)');
   const gl = await page.evaluate(() => !!window.TYO.test.legacy.stadium.state().active);
@@ -110,11 +110,11 @@ export async function legado(browser, { base, ok, shots, size: [name, w, h] }) {
   await page.locator('#trials button').first().click();
   await page.click('#mStart');
   await page.waitForTimeout(800);
-  ok(await page.evaluate(() => window.TYO.test.legacy.stadium.warp()), 'Copa 3D: Trueno llega a la última puerta (como al reintentar)');
+  ok(await page.evaluate(() => window.TYO.test.legacy.stadium.warp()), 'Copa 3D: Thiago llega a la última puerta (como al reintentar)');
   const sum = await page.waitForFunction(() => document.getElementById('mTitle')?.textContent === 'Prueba superada' && !document.getElementById('brief').classList.contains('hide'), null, { timeout: 15000 }).then(() => true, () => false);
   ok(sum, 'Copa 3D: cruza la puerta 12 y sale "Prueba superada"');
   await toast('Copa 3D: prueba 1', '#brief article');
-  ok(await has(page, 'trueno', '0:3d0'), 'álbum de Trueno: pegatina de la Copa 3D prueba 1');
+  ok(await has(page, 'thiago', '0:3d0'), 'álbum de Thiago: pegatina de la Copa 3D prueba 1');
   await jsClick(page, '#mBack'); await page.waitForSelector('#scrLevels:not(.hide)');
   await page.waitForTimeout(800);
 
@@ -132,7 +132,7 @@ export async function legado(browser, { base, ok, shots, size: [name, w, h] }) {
   const comp = await page.waitForSelector('#lab #redo', { timeout: 10000 }).then(() => true, () => false);
   ok(comp, 'Universo del cubo: ocho operaciones tecleadas y reto completado');
   await toast('Universo del cubo: cálculo', '#lab');
-  ok(await has(page, 'trueno', '1:reto0'), 'álbum de Trueno: pegatina del reto de cálculo');
+  ok(await has(page, 'thiago', '1:reto0'), 'álbum de Thiago: pegatina del reto de cálculo');
   ok(await page.evaluate(() => window.TYO.test.legacy.cube.state().answer !== null), 'Cálculo extremo: preguntas del módulo de cálculo');
 
   /* 4b. Cubo 3D: examen final, mezcla real y pistas del método por capas */
@@ -154,7 +154,7 @@ export async function legado(browser, { base, ok, shots, size: [name, w, h] }) {
   ok(fin && /PLATA/.test(await page.locator('#lab .sheet small').first().textContent()), 'Cubo 3D: pantalla final con medalla de plata (hubo pistas)');
   ok(/Récord nuevo/.test(await page.locator('#lab .sheet p').first().textContent()), 'Cubo 3D: primer récord guardado');
   ok(await page.evaluate(() => JSON.parse(localStorage.getItem('tyoCubo3D')).best > 0), 'Cubo 3D: el récord queda en localStorage');
-  ok(await has(page, 'trueno', '1:reto2'), 'álbum de Trueno: pegatina del Cubo 3D');
+  ok(await has(page, 'thiago', '1:reto2'), 'álbum de Thiago: pegatina del Cubo 3D');
   await shot('cubo3d-final');
   await page.emulateMedia({ reducedMotion: null });
   await jsClick(page, '#isleExit'); await page.waitForSelector('#scrLevels:not(.hide)');
@@ -181,7 +181,7 @@ export async function legado(browser, { base, ok, shots, size: [name, w, h] }) {
   }
   ok(won, 'Templo del dragón: 15 soles atrapados con los botones');
   await toast('Templo del dragón: nubes', '#txtT');
-  ok(await has(page, 'trueno', '2:prueba0'), 'álbum de Trueno: pegatina del Templo del dragón');
+  ok(await has(page, 'thiago', '2:prueba0'), 'álbum de Thiago: pegatina del Templo del dragón');
   // prueba 2: a × b + c con tres respuestas verosímiles
   await page.locator('#txtT button', { hasText: 'Siguiente' }).click();
   await page.locator('#txtT button', { hasText: '¡Vamos!' }).click();
@@ -198,7 +198,7 @@ export async function legado(browser, { base, ok, shots, size: [name, w, h] }) {
   await jsClick(page, '#leaveT'); await page.waitForSelector('#scrLevels:not(.hide)');
 
   /* 6. Se ven en el álbum, en la página de cada mundo */
-  for (const [kid, pg, ids] of [['trueno', 0, ['copa1', '3d0']], ['trueno', 1, ['reto0', 'reto2']], ['trueno', 2, ['prueba0']], ['ola', 0, ['nivel0']]]) {
+  for (const [kid, pg, ids] of [['thiago', 0, ['copa1', '3d0']], ['thiago', 1, ['reto0', 'reto2']], ['thiago', 2, ['prueba0']], ['olivia', 0, ['nivel0']]]) {
     if ((await page.evaluate(() => window.TYO.kid)) !== kid) { await pick(kid); }
     await page.waitForTimeout(600);
     await page.click('#albumBtn');

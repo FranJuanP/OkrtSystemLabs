@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import * as L from '../../public/thiago-y-olivia/js/escuela-logica.js';
 
-describe('escuela de Ola', () => {
+describe('escuela de Olivia', () => {
   it('colores: el objetivo está entre los globos, sin repetirse y con 3 a 5 globos', () => {
     const rnd = L.rng(1);
     let prev;
@@ -28,9 +28,9 @@ describe('escuela de Ola', () => {
     expect(L.countAloud(3)).toBe('uno, dos, tres. ¡Tres gatitos!');
     expect(L.countAloud(1)).toBe('uno. ¡Un gatito!');
   });
-  it('letras: primero vocales, luego O de Ola y T de Trueno', () => {
+  it('letras: primero vocales, luego O de Olivia y T de Thiago', () => {
     expect(L.LETTER_ROUNDS.slice(0, 5).map(r => r.letter).join('')).toBe('AEIOU');
-    expect(L.LETTER_ROUNDS.slice(5).map(r => r.letter + r.word)).toEqual(['OOla', 'TTrueno']);
+    expect(L.LETTER_ROUNDS.slice(5).map(r => r.letter + r.word)).toEqual(['OOlivia', 'TThiago']);
     const rnd = L.rng(3);
     L.LETTER_ROUNDS.forEach((_, i) => {
       const r = L.letterRound(i, rnd);

@@ -2,30 +2,16 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>
-// Conserva las partidas y preferencias guardadas antes del cambio de personajes.
-try {
- for (const [anterior, actual] of [
-  ['\x63\x6f\x70\x61\x54\x68\x69\x61\x67\x6f\x31\x34', 'copaTrueno14'],
-  ['\x6f\x6c\x69\x76\x69\x61\x44\x65\x70\x74\x68', 'olaDepth'],
-  ['\x74\x68\x69\x61\x67\x6f\x33\x64', 'trueno3d'],
-  ['\x74\x68\x69\x61\x67\x6f\x43\x75\x62\x6f\x73\x31\x38', 'truenoCubos18'],
- ]) {
-  const valor = localStorage.getItem(anterior);
-  if (valor !== null && localStorage.getItem(actual) === null) localStorage.setItem(actual, valor);
- }
-} catch {}
-</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Trueno y Ola">
+<meta name="apple-mobile-web-app-title" content="Thiago y Olivia">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1e9bf0">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="aventura-192.png">
-<link rel="apple-touch-icon" href="aventura-apple-touch.png">
-<title>La gran aventura de Trueno y Ola</title>
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>La gran aventura de Thiago y Olivia</title>
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -111,7 +97,7 @@ h1{font-size:clamp(30px,6vw,60px);line-height:1.02;color:#fff;text-shadow:0 5px 
 <script>
 // El navegador solo deja sonar el audio tras un toque: la pantalla del logo lo pide al terminar de cargar
 // Barra de progreso real: imágenes al terminar de cargar y la música del título por bytes
-(function(){var IMGS=['img/trueno.png','img/ola.png','img/guia-verde.png','img/guia-azul.png','img/mundo-0.webp','img/mundo-1.webp','img/mundo-2.webp','img/mundo-3.webp','img/mundo-4.webp','img/mundo-5.webp','img/monstruos.webp','img/ola-pop.webp','img/ola-escena.webp'],AUD=['audio/legado-6.mp3'],N=IMGS.length+AUD.length,part={},finished=false,waiters=[];
+(function(){var IMGS=['img/thiago.png','img/olivia.png','img/rosa.png','img/juanfran.png','img/mundo-0.webp','img/mundo-1.webp','img/mundo-2.webp','img/mundo-3.webp','img/mundo-4.webp','img/mundo-5.webp','img/monstruos.webp','img/kpop.webp','img/lila.webp'],AUD=['audio/legado-6.mp3'],N=IMGS.length+AUD.length,part={},finished=false,waiters=[];
 function paint(){var s=0;for(var k in part)s+=part[k];var p=Math.min(100,Math.round(s/N*100)),bar=document.getElementById('okrtBar');if(bar){bar.firstChild.style.width=p+'%';bar.setAttribute('aria-valuenow',p)}if(s>=N&&!finished){finished=true;waiters.forEach(function(f){f()})}}
 function set(u,v){if((part[u]||0)<v){part[u]=v;paint()}}
 IMGS.forEach(function(u){var i=new Image();i.onload=i.onerror=function(){set(u,1)};i.src=u});
@@ -133,13 +119,13 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 <div class="ov title" id="scrTitle">
   <div class="inner">
-    <h1>LA GRAN AVENTURA DE<br>TRUENO Y OLA</h1>
+    <h1>LA GRAN AVENTURA DE<br>THIAGO Y OLIVIA</h1>
     <p class="lead">¿QUIÉN JUEGA?</p><div id="boot26" style="background:#152648;color:white;padding:10px;border-radius:14px;margin:6px auto;max-width:640px;font:700 15px system-ui">CARGANDO EL JUEGO…</div>
     <div class="kids">
-      <button class="kid" data-kid="trueno" style="--c:#e11d2e"><img data-face="trueno" src="img/trueno.png" alt=""><b>TRUENO</b><span>EL CRACK DEL EQUIPO</span></button>
-      <button class="kid" data-kid="ola" style="--c:#ff5c9a"><img data-face="ola" src="img/ola.png" alt=""><b>OLA</b><span>LA ESTRELLA POP</span></button>
+      <button class="kid" data-kid="thiago" style="--c:#e11d2e"><img data-face="thiago" src="img/thiago.png" alt=""><b>THIAGO</b><span>7 AÑOS · EL CRACK DEL EQUIPO</span></button>
+      <button class="kid" data-kid="olivia" style="--c:#ff5c9a"><img data-face="olivia" src="img/olivia.png" alt=""><b>OLIVIA</b><span>4 AÑOS · LA ESTRELLA POP</span></button>
     </div>
-    <div class="titos"><img data-face="guiaVerde" src="img/guia-verde.png" alt=""><img data-face="guiaAzul" src="img/guia-azul.png" alt=""><span>OS ESPERAN AL FINAL DE CADA NIVEL <b>GUÍA VERDE</b> Y <b>GUÍA AZUL</b></span></div>
+    <div class="titos"><img data-face="rosa" src="img/rosa.png" alt=""><img data-face="juanfran" src="img/juanfran.png" alt=""><span>OS ESPERAN AL FINAL DE CADA NIVEL <b>TITA ROSA</b> Y <b>TITO JUANFRAN</b></span></div>
     <p class="rot">GIRA LA TABLET PARA JUGAR MEJOR 🔄</p>
   </div>
 </div>
@@ -193,7 +179,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 #resumeCup button{font-size:16px;margin:12px 4px 0;padding:10px 15px;border-radius:14px;background:#122345;color:white}
 @media(orientation:landscape) and (max-height:560px){.levels{grid-template-columns:repeat(3,minmax(0,1fr))}.lv canvas{max-height:22vh}.kid img{width:26vh}.title .inner{margin:auto}}
 </style>
-<div id="arena" class="hide"><canvas id="pitch"></canvas><canvas id="match"></canvas><button id="mPause" aria-label="Pausa">Ⅱ</button><div id="stick"><div id="nub"></div></div><button id="skill">FINTA</button><div id="brief"><article><img id="portrait7" alt="" style="float:right;width:60px;margin-left:10px"><b>COPA TRUENO • 3D</b><h2 id="mTitle"></h2><p id="mInfo"></p><div id="trials" class="hide"></div><button id="mStart"></button><button id="selectTrial">Elegir prueba</button><button id="mBack">Salir al menú</button></article></div></div>
+<div id="arena" class="hide"><canvas id="pitch"></canvas><canvas id="match"></canvas><button id="mPause" aria-label="Pausa">Ⅱ</button><div id="stick"><div id="nub"></div></div><button id="skill">FINTA</button><div id="brief"><article><img id="portrait7" alt="" style="float:right;width:60px;margin-left:10px"><b>COPA THIAGO • 3D</b><h2 id="mTitle"></h2><p id="mInfo"></p><div id="trials" class="hide"></div><button id="mStart"></button><button id="selectTrial">Elegir prueba</button><button id="mBack">Salir al menú</button></article></div></div>
 
 <style>
 #isles{position:fixed;inset:0;z-index:60;color:white;background:#081632 center/cover;display:flex;flex-direction:column;overflow:auto;touch-action:pan-y;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));font-family:system-ui;--mint:#72f9d1}
@@ -260,8 +246,8 @@ window.addEventListener('error',function(e){
 const IMG={};
 const monsters=new Image();monsters.src='img/monstruos.webp';
 
-const popIcon='img/ola-pop.webp';
-IMG.lilac=new Image();IMG.lilac.src='img/ola-escena.webp';
+const popIcon='img/kpop.webp';
+IMG.lilac=new Image();IMG.lilac.src='img/lila.webp';
 
 for(const k in FACES){const i=new Image();i.src=FACES[k];IMG[k]=i}
 document.querySelectorAll('[data-face]').forEach(e=>e.src=FACES[e.dataset.face]);
@@ -333,22 +319,22 @@ let worldVoiceLocked=false;
 function say(t){if(!worldVoiceLocked)speakIntro(t)}
 function chooseWorld(launch,intro){quiet();worldVoiceLocked=true;launch();speakIntro(intro)}
 function legacyIntro(i){
- const lines=kid==='trueno'
-  ? ['Bienvenido a la Copa Trueno. Elige tu prueba de fútbol.','Bienvenido al universo del cubo. Elige cálculo, lógica o cubo 3D.','Bienvenido al templo del dragón. Elige tu prueba.']
+ const lines=kid==='thiago'
+  ? ['Bienvenido a la Copa Thiago. Elige tu prueba de fútbol.','Bienvenido al universo del cubo. Elige cálculo, lógica o cubo 3D.','Bienvenido al templo del dragón. Elige tu prueba.']
   : ['Avanza y salta para coger las coronas.','Salta a las plataformas para recoger notas y pulsa espada ante los monstruos.','Toca la casa con el mismo dibujo.'];
  return NAME[kid]+', '+lines[i];
 }
 const moduleIntros={
- ajedrez:'¡Bienvenido al castillo del ajedrez, Trueno! Empieza por las lecciones o resuelve un problema de jaque mate.',
- piano:'¡Bienvenido al piano mágico, Trueno! Elige una canción.',
- rubik:'¡Hola, Trueno! Ya sabes hacer las dos primeras caras. Vamos a aprender a terminar el cubo.',
- escuela:'¡Hola, Ola! Elige un juego: los globos de colores, contar gatitos o las letras.'
+ ajedrez:'¡Bienvenido al castillo del ajedrez, Thiago! Empieza por las lecciones o resuelve un problema de jaque mate.',
+ piano:'¡Bienvenido al piano mágico, Thiago! Elige una canción.',
+ rubik:'¡Hola, Thiago! Ya sabes hacer las dos primeras caras. Vamos a aprender a terminar el cubo.',
+ escuela:'¡Hola, Olivia! Elige un juego: los globos de colores, contar gatitos o las letras.'
 };
 function speakIntro(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';u.rate=.95;u.pitch=1.1;soundtrack.speech(u);speechSynthesis.speak(u)}catch(e){}}
 
 /* personajes */
 
-const NAME={trueno:'Trueno',ola:'Ola'};
+const NAME={thiago:'Thiago',olivia:'Olivia'};
 
 /* mundos */
 const T=48,ROWS=12;
@@ -358,7 +344,7 @@ const base=[
  {name:'El castillo de las coronas',intro:'¡Llega al castillo y busca las coronas!',sky:['#ff9a8b','#ffe1a8'],top:'#a7f3d0',top2:'#6ee7b7',dirt:'#8b8fa8',dirt2:'#777b94',brick:'#c084fc',enemy:'#fb923c',item:'crown',bg:'castle'}
 ];
 const art=["img/mundo-0.webp","img/mundo-1.webp","img/mundo-2.webp","img/mundo-3.webp","img/mundo-4.webp","img/mundo-5.webp"].map(src=>{const im=new Image();im.src=src;return im});
-/* fondo de la pantalla de inicio: los mundos de Trueno a la izquierda y los de Ola a la derecha */
+/* fondo de la pantalla de inicio: los mundos de Thiago a la izquierda y los de Olivia a la derecha */
 {const css=document.createElement('style');css.textContent=`
 #scrTitle{background:#0b1736}
 #scrTitle .inner{position:relative;z-index:1}
@@ -381,16 +367,16 @@ function world(b,id,name,item,unit,hint,colors){
  return {...base[b],id,name,item,unit,hint,intro:hint,top,top2,dirt,dirt2,brick}
 }
 const routes={
- trueno:[
- world(0,0,'Copa Trueno 3D','ball','balones','3 pruebas · Entrenamiento libre','83ec40 269952 185541 26765b e33a52'),
+ thiago:[
+ world(0,0,'Copa Thiago 3D','ball','balones','3 pruebas · Entrenamiento libre','83ec40 269952 185541 26765b e33a52'),
  world(1,1,'Universo del cubo','cube','cubos','Cálculo · Lógica · Cubo 3D','56f7ff 139ad9 222966 37479e 8661ef'),
  world(0,2,'Templo del dragón','fire','llamas','Vuelo · Cálculo · Guardián de jade','ffc249 c55b28 622f45 a94338 f77b32')],
- ola:[
+ olivia:[
  world(2,3,'Palacio arcoíris','crown','coronas','3 niveles · Salta y recoge coronas','ffdf92 f58daf ac639f dc83b1 fbb4c9'),
  world(1,4,'Guerreras K-pop','note','notas','Salta, recoge notas y usa tu espada','48f4ff e142c1 361650 693196 ff519e'),
  world(2,5,'Villa Miau','paw','huellas','3 aventuras · Rescata gatitos','95f3c5 3bb5a4 267b88 50a79a f89b78')]
 };
-let THEMES=routes.trueno;
+let THEMES=routes.thiago;
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 let stage=0,waiting=0;
 const palaceNames=['Jardín de las coronas','Puentes de algodón','Escalera real'];
@@ -400,7 +386,7 @@ const palacePaths=[
  [[9,10],[7,5],[6,5],[8,6],[9,12],[7,4],[8,5],[6,5],[9,11],[7,5],[6,4],[8,5],[9,12],[7,5],[8,4],[6,5],[9,9]]
 ];
 function makeLevel(n){
- const R=rng(n*977+31),easy=kid==='ola',W=pop()?[82,120,164][stage]:easy?(n?54+12*n:25+palacePaths[stage].reduce((v,p)=>v+p[1],0)):98+24*n,g=[...Array(ROWS)].map(()=>Array(W).fill(' '));
+ const R=rng(n*977+31),easy=kid==='olivia',W=pop()?[82,120,164][stage]:easy?(n?54+12*n:25+palacePaths[stage].reduce((v,p)=>v+p[1],0)):98+24*n,g=[...Array(ROWS)].map(()=>Array(W).fill(' '));
  const items=[],enemies=[];let h=9,x=0;
  const col=(c,top)=>{for(let y=top;y<ROWS;y++)g[y][c]='#'};
  const it=(c,r)=>items.push({x:(c+.5)*T,y:(r+.5)*T,got:0,ph:R()*6});
@@ -450,7 +436,7 @@ let dpr=1,VW=0,VH=0,scale=1;
 function resize(){dpr=Math.min(2,window.devicePixelRatio||1);cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;scale=innerHeight/(ROWS*T);VW=innerWidth/scale;VH=ROWS*T}
 addEventListener('resize',resize);resize();
 
-let kid='trueno',lvN=0,L=null,TH=THEMES[0],P=null,cam=0,time=0,state='menu',score=0,parts=[],pops=[],doneT=0;
+let kid='thiago',lvN=0,L=null,TH=THEMES[0],P=null,cam=0,time=0,state='menu',score=0,parts=[],pops=[],doneT=0;
 const keys={l:0,r:0,j:0};let jbuf=0;
 
 let mini=null;
@@ -460,7 +446,7 @@ function mix(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+
 function beginVillage(){
  L.total=[3,4,3][stage];
  mini={x:.5,run:0,dir:1,open:[],won:[],order:mix([0,1,2,3,4]),cards:mix([0,1,2,0,1,2]),cursor:0,keyboard:false};
- nextCat();say('Ola, '+prompts[stage].toLowerCase())
+ nextCat();say('Olivia, '+prompts[stage].toLowerCase())
 }
 function nextCat(){
  const m=mini;
@@ -487,10 +473,10 @@ function arrive(){
   if(stage===2)m.won.push(...m.open);
   if(stage===0)m.won.push(i);
   m.open=[];m.phase='happy';score++;updScore();sfx.star();
-  if(score<L.total)cheer(['¡Lo has encontrado, Ola!','¡Otro gatito a salvo, Ola!','¡Qué memoria, Ola!'][stage],4)
+  if(score<L.total)cheer(['¡Lo has encontrado, Olivia!','¡Otro gatito a salvo, Olivia!','¡Qué memoria, Olivia!'][stage],4)
  }else{
   m.phase='retry';m.bad=i;m.errors++;tone(320,.2,'sine',.09);
-  if(m.errors===2)cheer('¡Tú puedes, Ola! Mira la luz.',5)
+  if(m.errors===2)cheer('¡Tú puedes, Olivia! Mira la luz.',5)
  }
 }
 function tickMini(dt){
@@ -541,10 +527,10 @@ function miniScene(){
  function box(x,y,w,h,r,c){ctx.fillStyle=c;rr(x-w/2,y-h/2,w,h,r);ctx.fill()}
  function textAt(v,x,y,z,c='#fff'){ctx.fillStyle=c;ctx.font='bold '+z+'px system-ui';ctx.fillText(v,x,y,VW*.93)}
  box(VW/2,491,VW+4,186,0,'#ffdea9');box(VW/2,403,VW+4,16,0,'#68bd92');
- const message=end?['¡El barrio está a salvo!','¡Todos fuera de las cestas!','¡La familia está reunida!'][stage]:win?'¡Un gatito a salvo!':m.phase==='retry'?'¡Otra pista, Ola!':stage===0?'Busca esta casa   '+clues[m.target]:stage===1?(m.phase==='peek'?'¡Mira al gatito!':'¿En qué cesta está?'):m.open.length?'Busca su pareja':'Destapa dos cartas';
+ const message=end?['¡El barrio está a salvo!','¡Todos fuera de las cestas!','¡La familia está reunida!'][stage]:win?'¡Un gatito a salvo!':m.phase==='retry'?'¡Otra pista, Olivia!':stage===0?'Busca esta casa   '+clues[m.target]:stage===1?(m.phase==='peek'?'¡Mira al gatito!':'¿En qué cesta está?'):m.open.length?'Busca su pareja':'Destapa dos cartas';
  box(VW/2,128,Math.min(VW*.97,460),64,30,'#30214ced');textAt(message,VW/2,128,29);
  if(end){
-  for(let i=0;i<3;i++)person(['guiaVerde','ola','guiaAzul'][i],VW/2+(i-1)*Math.min(126,VW*.29),405,i===2?-1:1,0,{wave:true});
+  for(let i=0;i<3;i++)person(['rosa','olivia','juanfran'][i],VW/2+(i-1)*Math.min(126,VW*.29),405,i===2?-1:1,0,{wave:true});
  }else{
   let hint=m.target;
   if(stage===2){let first=m.open[0]??m.cards.findIndex((v,i)=>!m.won.includes(i));hint=m.open.length?m.cards.findIndex((v,i)=>v===m.cards[first]&&i!==first):first}
@@ -570,7 +556,7 @@ function miniScene(){
    }
    box(0,h*.36,30,22,10,'#342746');textAt(m.bad===i?'?':i+1,0,h*.36,16);ctx.restore()
   }
-  person('ola',m.x*VW,506,m.dir,m.run,{wave:win,small:.97});
+  person('olivia',m.x*VW,506,m.dir,m.run,{wave:win,small:.97});
   if(win)for(let k=0;k<8;k++)star(m.x*VW+52*Math.cos(k*.785),452+49*Math.sin(k*.785),7,'#ffaf11')
  }
  for(let j=0;j<L.total;j++){
@@ -592,24 +578,24 @@ function support(cx){
  if(cx>L.finish*.72&&progressMark<2){
   if(cheer('¡Ya vemos la meta, '+name+'!'))progressMark=2
  }else if(cx>L.finish*.27&&progressMark<1){
-  const praise={ball:'¡Qué bien vas, Trueno! ¡A por otro balón!',fire:'¡Trueno, a por más llamas!',crown:'¡Ola, a por más coronas!',cube:'¡Sigue así, Trueno!'};
+  const praise={ball:'¡Qué bien vas, Thiago! ¡A por otro balón!',fire:'¡Thiago, a por más llamas!',crown:'¡Olivia, a por más coronas!',cube:'¡Sigue así, Thiago!'};
   if(cheer(score?praise[TH.item]:'¡Tú puedes, '+name+'!'))progressMark=1
  }
 }
 let cup=null;
 const cupNames=['Escuela de regates','Puntería de oro','La gran final'];
 const tips=['Cambia de carril y usa la finta contra los defensas. Esquiva siempre los conos.','Marca cinco goles. Mira al portero y apunta al hueco.','Vas perdiendo dos a uno. Supera a los defensas y marca para ir a penaltis.'];
-function cupRead(){try{return JSON.parse(localStorage.getItem('copaTrueno14'))||{}}catch{return {}}}
-function cupSave(){try{localStorage.setItem('copaTrueno14',JSON.stringify(cup.record))}catch{}}
+function cupRead(){try{return JSON.parse(localStorage.getItem('copaThiago14'))||{}}catch{return {}}}
+function cupSave(){try{localStorage.setItem('copaThiago14',JSON.stringify(cup.record))}catch{}}
 function beginCup(){
  const record=cupRead()||{};
  cup={record,mode:stage===1?'shot':'run',lane:1,pos:1,step:0,turn:0,feint:0,cool:0,goal:0,tries:0,
  aim:0,keeper:0,phase:Math.random()*6,flash:'',delay:0,flight:0,us:0,them:0,round:0,elapsed:0,misses:0,
  waves:Array.from({length:stage===2?7:13},(_,i)=>({safe:Math.floor(Math.random()*3),double:i>3||stage===2,cone:i%3===0,side:Math.random()<.5?1:2}))};
  cup.waves.forEach((v,i,a)=>{if(i&&v.safe===a[i-1].safe)v.safe=(v.safe+1)%3});
- $('#lvname').innerHTML='<img src="'+FACES.trueno+'">Copa '+(stage+1)+'/3';
+ $('#lvname').innerHTML='<img src="'+FACES.thiago+'">Copa '+(stage+1)+'/3';
  $('.pad.jump').textContent=stage===1?'TIRA':'FINTA';
- cupHud();say('Trueno, '+tips[stage])
+ cupHud();say('Thiago, '+tips[stage])
 }
 function cupHud(){
  const c=cup;
@@ -647,13 +633,13 @@ function resolveCup(){
   if(ok)c.goal++;
   cupMsg(ok?'¡GOOOL!':'¡Parada! Busca el hueco',.95);
   if(c.goal===5)c.finish=true;
-  else if(c.goal===3&&ok)cheer('¡Qué puntería, Trueno!')
+  else if(c.goal===3&&ok)cheer('¡Qué puntería, Thiago!')
  }else if(c.mode==='equal'){
-  if(ok){cupMsg('¡2 – 2!  A penaltis',1.8);c.next='pen';say('¡Empate, Trueno! Ahora tiras tú.')}
+  if(ok){cupMsg('¡2 – 2!  A penaltis',1.8);c.next='pen';say('¡Empate, Thiago! Ahora tiras tú.')}
   else cupMsg('¡Casi! Vuelve a tirar')
  }else if(c.mode==='pen'){
   if(ok)c.us++;
-  cupMsg(ok?'¡Gol de Trueno!':'¡La paró!',1.15);c.next='save';
+  cupMsg(ok?'¡Gol de Thiago!':'¡La paró!',1.15);c.next='save';
   c.rival=Math.floor(Math.random()*3)-1;
  }else{
   if(!ok)c.them++;c.round++;
@@ -661,7 +647,7 @@ function resolveCup(){
   if(c.round>=5){
    if(c.us>c.them){c.finish=true;cupMsg('¡Campeón de Copa!',1.7)}
    else if(c.us===c.them)cupMsg('Empate · Una ronda más',1.65);
-   else{c.restart=true;cupMsg('¡Otra tanda, Trueno!',2)}
+   else{c.restart=true;cupMsg('¡Otra tanda, Thiago!',2)}
   }
  }
  cupHud()
@@ -694,7 +680,7 @@ function cupTick(dt){
     c.step++;sfx.star();cupHud();
     if(c.step===c.waves.length){
      if(!stage)cupEnd();else{c.mode='equal';cupMsg('¡Tira para empatar!',1.1);cupHud()}
-    }else if(c.step===5)cheer('¡Bien regateado, Trueno!')
+    }else if(c.step===5)cheer('¡Bien regateado, Thiago!')
    }
   }return
  }
@@ -751,7 +737,7 @@ function cupDraw(){
  }
  if(state==='done'){
   for(let i=0;i<64;i++){ctx.fillStyle=['#ffd53d','#ff4863','#fff','#52e5ff'][i%4];ctx.fillRect((i*137)%W,(i*71+doneT*165)%576,6,10)}
-  for(let i=0;i<3;i++)person(['guiaVerde','trueno','guiaAzul'][i],M+(i-1)*Math.min(135,W*.29),436,i===2?-1:1,0,{wave:true});
+  for(let i=0;i<3;i++)person(['rosa','thiago','juanfran'][i],M+(i-1)*Math.min(135,W*.29),436,i===2?-1:1,0,{wave:true});
   label(stage===2?'🏆':'⭐',M,214,105);ctx.restore();return
  }
  if(run){
@@ -775,7 +761,7 @@ function cupDraw(){
   const x=M+(c.pos-1)*gap,hop=c.feint?Math.sin(c.feint/.67*Math.PI):0;
   oval(x,465,37,8,'#103b47aa');
   if(hop)oval(x,422,51,60,'#ffec6e70');
-  person('trueno',x,465-hop*27,1,c.delay?0:time*10,{air:hop>.2});
+  person('thiago',x,465-hop*27,1,c.delay?0:time*10,{air:hop>.2});
   ball(x+20+hop*24,458-Math.abs(Math.sin(time*7))*10,15);
   box(M,513,Math.min(W*.39,215),29,14,'#102647');label(c.cool?'Recargando…':'Finta lista',M,513,17,'#ffe789',W*.36)
  }else{
@@ -795,8 +781,8 @@ function cupDraw(){
   const gx=M+side*(save?(c.target%3-1||0)*u:c.keeper+(u?(c.block-c.keeper)*u:0));
   const bx=M+side*(save?c.rival:c.target%3-1||0)*u;
   const by=452+((save?286:c.target<3?203:304)-452)*u-43*Math.sin(Math.PI*u);
-  if(save){person('trueno',gx,348,1,0,{wave:true});player(M-49,470,1.1,false)}
-  else{player(gx,351-(c.target<3?70:5)*u,1.34,true,c.keeper*.22);person('trueno',M-47,470,1,0,{air:c.flight>.29})}
+  if(save){person('thiago',gx,348,1,0,{wave:true});player(M-49,470,1.1,false)}
+  else{player(gx,351-(c.target<3?70:5)*u,1.34,true,c.keeper*.22);person('thiago',M-47,470,1,0,{air:c.flight>.29})}
   ball(bx,by,18-6*u);
   if(stage===2&&c.mode!=='equal')label('Tanda · '+(c.round+1),M+Math.min(W*.25,160),388,19)
  }
@@ -806,8 +792,8 @@ function cupDraw(){
 }
 
 function startLevel(n,step=0){
- if(kid==='trueno'&&n===2)return launchDragon();
- if(kid==='trueno'&&n===1){launchCube();return}
+ if(kid==='thiago'&&n===2)return launchDragon();
+ if(kid==='thiago'&&n===1){launchCube();return}
  cup=null;$('.pad.jump').textContent='¡SALTA!';
  stage=step;waiting=0;
  nextVoice=4.5;progressMark=falls=0;
@@ -819,13 +805,13 @@ function startLevel(n,step=0){
  document.body.classList[pop()?'add':'remove']('concert');
  L=makeLevel(n);score=0;parts=[];pops=[];cam=0;time=0;doneT=0;
  P={x:2*T,y:9*T-88,w:34,h:88,sq:0,vx:0,vy:0,dir:1,on:0,coy:0,inv:0,knock:0,run:0,safe:{x:2*T,y:9*T-88}};
- soundtrack.play(kid==='trueno'?0:3+n);state='play';hideAll();['hud','ctlL','ctlR'].forEach(i=>$('#'+i).classList.remove('hide'));
+ soundtrack.play(kid==='thiago'?0:3+n);state='play';hideAll();['hud','ctlL','ctlR'].forEach(i=>$('#'+i).classList.remove('hide'));
  mini=null;
- if(kid==='trueno'&&n===0){beginCup();return}
- if(kid==='ola'&&n===2){
+ if(kid==='thiago'&&n===0){beginCup();return}
+ if(kid==='olivia'&&n===2){
   beginVillage();
   $('#ctlL').classList.add('hide');$('#ctlR').classList.add('hide');
-  $('#lvname').innerHTML='<img src="'+FACES.ola+'" alt="">Miau '+(stage+1)+'/3';updScore();return
+  $('#lvname').innerHTML='<img src="'+FACES.olivia+'" alt="">Miau '+(stage+1)+'/3';updScore();return
 
  }
  $('#lvname').innerHTML=`<img src="${pop()?popIcon:FACES[kid]}" alt="">${TH.item==='crown'?'👑 '+(stage+1)+'/3':pop()?'K-pop '+(stage+1)+'/3':TH.name}`;updScore();
@@ -857,11 +843,11 @@ function update(dt){
   return
  }
  if(state==='play'){
-  const tgt=(keys.r-keys.l)*(kid==='ola'?150:300);
+  const tgt=(keys.r-keys.l)*(kid==='olivia'?150:300);
   if(P.knock>0)P.knock-=dt;else if(!tgt&&P.on)P.vx=0;else P.vx+=(tgt-P.vx)*Math.min(1,dt*14);
   if(keys.r&&!keys.l)P.dir=1;if(keys.l&&!keys.r)P.dir=-1;
   jbuf-=dt;P.coy=P.on?.1:P.coy-dt;
-  if(kid==='ola'&&P.on&&tgt){
+  if(kid==='olivia'&&P.on&&tgt){
    const edge=Math.floor((P.x+17+Math.sign(tgt)*34)/T);
    if(edge>=0&&edge<L.W&&solid(edge,Math.floor((P.y+P.h-5)/T))){
     waiting+=dt;
@@ -869,7 +855,7 @@ function update(dt){
    }else waiting=0;
   }else waiting=0;
   if(waiting>.45&&stage>0&&waiting-dt<=.45){
-   cheer('¡Salta, Ola!',9);
+   cheer('¡Salta, Olivia!',9);
   }
   if(jbuf>0&&P.coy>0){P.vy=pop()&&P.y<130?-560:pop()?-915:-1010;jbuf=0;P.coy=0;sfx.jump()}
   P.vy=Math.min(P.vy+2300*dt,1300);
@@ -879,10 +865,10 @@ function update(dt){
   if(P.y>ROWS*T+80){sfx.fall();P.x=P.safe.x;P.y=P.safe.y-10;P.vx=P.vy=P.run=0;P.on=0;P.inv=1.2;cheer((falls++%2)?'¡Tú puedes, '+NAME[kid]+'!':'¡Vamos, '+NAME[kid]+'! Probamos otra vez',6)}
   if(pop())concert(dt);
   const cx=P.x+P.w/2,cy=P.y+P.h/2;
-  for(const s of L.items)if(!s.got&&Math.abs(s.x-cx)<(pop()?34:kid==='ola'?50:38)&&Math.abs(s.y-cy)<(pop()?60:kid==='ola'?106:54)){s.got=1;
+  for(const s of L.items)if(!s.got&&Math.abs(s.x-cx)<(pop()?34:kid==='olivia'?50:38)&&Math.abs(s.y-cy)<(pop()?60:kid==='olivia'?106:54)){s.got=1;
    if(pop()){
     tone([523,587,659,784,880,1047,880,784][notes%8],.29,'triangle',.17);notes++;
-    if(notes===L.items.length)cheer('¡Todas las notas, Ola!',3)
+    if(notes===L.items.length)cheer('¡Todas las notas, Olivia!',3)
    }else{score++;sfx.star()}updScore();puff(s.x,s.y,'#ffd23f',8)}
   for(const p of pops){p.t+=dt;p.vy+=1400*dt;p.y+=p.vy*dt;if(p.t>.55&&!p.done){p.done=1;score++;updScore();sfx.star();puff(p.x,p.y,'#ffd23f',8)}}
   pops=pops.filter(p=>pop()?p.t<.5:!p.done);
@@ -930,7 +916,7 @@ function fabric(c){
  return g;
 }
 const PEOPLE={
- trueno:{img:'trueno',s:1,skin:'#f3cbab',sleeve:'#ffffff',shoe:'#1d2340',sole:'#fff',socks:'#ffffff',
+ thiago:{img:'thiago',s:1,skin:'#f3cbab',sleeve:'#ffffff',shoe:'#1d2340',sole:'#fff',socks:'#ffffff',
   body(p){ // camiseta y pantalón corto de fútbol
    ctx.beginPath();ctx.roundRect(-14,-60,28,34,[10,10,6,6]);fillOut(fabric('#ffffff'));
    ctx.fillStyle='#d5a333';for(const side of [-1,1])ctx.fillRect(side*12-1,-50,2,19);
@@ -940,22 +926,22 @@ const PEOPLE={
    ctx.beginPath();ctx.moveTo(-6,-60);ctx.lineTo(0,-53);ctx.lineTo(6,-60);ctx.strokeStyle='#14234b';ctx.lineWidth=3;ctx.stroke();
    ctx.save();ctx.scale(p.dir,1);ctx.fillStyle='#14234b';ctx.font='900 17px Fredoka,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('7',0,-38);ctx.restore();
    ctx.beginPath();ctx.roundRect(-14,-30,28,11,[2,2,5,5]);fillOut('#ffffff');ctx.fillStyle='#14234b';ctx.fillRect(-1,-29,2,9);ctx.fillRect(-12,-29,2,8);ctx.fillRect(10,-29,2,8)}},
- ola:{img:'ola',s:1,skin:'#f6d0b8',sleeve:'#ff5c9a',shoe:'#e11d74',socks:'#ffffff',
+ olivia:{img:'olivia',s:1,skin:'#f6d0b8',sleeve:'#ff5c9a',shoe:'#e11d74',socks:'#ffffff',
   body(p){ // vestido con falda de vuelo
    ctx.beginPath();ctx.roundRect(-12,-60,24,22,[9,9,3,3]);fillOut(fabric('#ff5c9a'));
    ctx.beginPath();ctx.moveTo(-12,-40);ctx.quadraticCurveTo(-20,-30,-24,-19);for(let i=0;i<6;i++)ctx.quadraticCurveTo(-24+i*8+4,-14,-24+(i+1)*8,-19);ctx.quadraticCurveTo(20,-30,12,-40);ctx.closePath();fillOut(fabric('#ff5c9a'));
    ctx.fillStyle='#ffd1e3';[[-14,-27],[-3,-24],[8,-27],[16,-22],[-8,-33],[3,-34]].forEach(([x,y])=>{ctx.beginPath();ctx.arc(x,y,2.3,0,7);ctx.fill()});
    ctx.beginPath();ctx.moveTo(-8,-60);ctx.quadraticCurveTo(0,-52,8,-60);ctx.strokeStyle='#fff';ctx.lineWidth=3.5;ctx.stroke();
    ctx.save();ctx.translate(0,-48);ctx.scale(.55,.55);ctx.beginPath();ctx.moveTo(0,8);ctx.bezierCurveTo(-14,-2,-10,-14,0,-6);ctx.bezierCurveTo(10,-14,14,-2,0,8);ctx.fillStyle='#fff';ctx.fill();ctx.restore()}},
- guiaVerde:{img:'guiaVerde',s:1.25,skin:'#f1ccb0',sleeve:'#1f1f26',long:1,legs:'#2a2a33',shoe:'#1f1f26',
+ rosa:{img:'rosa',s:1.25,skin:'#f1ccb0',sleeve:'#1f1f26',long:1,legs:'#2a2a33',shoe:'#1f1f26',
   body(){ctx.beginPath();ctx.roundRect(-15,-62,30,38,[11,11,6,6]);fillOut(fabric('#1f1f26'));ctx.beginPath();ctx.moveTo(-6,-62);ctx.lineTo(0,-46);ctx.lineTo(6,-62);ctx.closePath();ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#4b4b58';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-9,-61);ctx.lineTo(-2,-40);ctx.moveTo(9,-61);ctx.lineTo(2,-40);ctx.stroke();ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.arc(-9,-36,2,0,7);ctx.fill()}},
- guiaAzul:{img:'guiaAzul',s:1.3,skin:'#e3b796',sleeve:'#3d4c63',legs:'#2b4a78',shoe:'#6b4423',
+ juanfran:{img:'juanfran',s:1.3,skin:'#e3b796',sleeve:'#3d4c63',legs:'#2b4a78',shoe:'#6b4423',
   body(){ctx.beginPath();ctx.roundRect(-16,-62,32,38,[11,11,6,6]);fillOut(fabric('#3d4c63'));ctx.strokeStyle='#22d3ee';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-7,-62);ctx.lineTo(0,-54);ctx.lineTo(7,-62);ctx.stroke();ctx.fillStyle='#cbd5e1';for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(0,-50+i*7,1.5,0,7);ctx.fill()}ctx.strokeStyle='rgba(255,255,255,.3)';ctx.strokeRect(-12,-52,9,8)}}
 };
 const concerts=['Luces de neón','La pista encantada','El gran concierto'];
 let notes=0;
 let swing=0,lock=0,ask=0,queued=false;
-const pop=()=>TH.item==='note'&&kid==='ola';
+const pop=()=>TH.item==='note'&&kid==='olivia';
 function concert(dt){
  swing=Math.max(0,swing-dt);lock=Math.max(0,lock-dt);
  const e=L.enemies.find(v=>v.alive);
@@ -983,7 +969,7 @@ function concert(dt){
   puff(e.x+20,e.y-35,'#61ffff',20);tone(720,.35,'sine',.09,1560);
  }
  const protectedBoss=chief&&(e.jumpSeal||time<e.guard);
- if(near&&!protectedBoss&&++ask===1)cheer('¡Ola, pulsa la espada!',6);
+ if(near&&!protectedBoss&&++ask===1)cheer('¡Olivia, pulsa la espada!',6);
  if(!near)ask=0;
  if((queued||(!chief&&keys.hit))&&lock<=0){
   queued=false;lock=.51;swing=.36;tone(540,.21,'sine',.09,1430);
@@ -994,20 +980,20 @@ function concert(dt){
     e.guard=time+1.15;
     e.jumpSeal=stage===2&&e.hp===2;
     tone(415+(4-e.hp)*85,.25,'triangle',.1);
-    if(e.jumpSeal)say('¡Ola, salta para romper el escudo!');
-    else if(e.hp===1)say('¡Una más, Ola!');
+    if(e.jumpSeal)say('¡Olivia, salta para romper el escudo!');
+    else if(e.hp===1)say('¡Una más, Olivia!');
    }
    if(!e.hp){
     e.alive=0;score++;updScore();ask=0;
     pops.push({x:e.x+20,y:e.y,vy:-355,t:0,done:1});
     puff(e.x+20,e.y-18,'#ffb6f9',16);tone([523,659,784,1047][score%4],.45,'triangle',.13);
-    if(score===L.total)cheer('¡Lo lograste, Ola! ¡A la meta!',3);
-    else if(score%3===0)cheer('¡Qué ritmo, Ola!',5)
+    if(score===L.total)cheer('¡Lo lograste, Olivia! ¡A la meta!',3);
+    else if(score%3===0)cheer('¡Qué ritmo, Olivia!',5)
    }
   }
  }
 }
-const idol={...PEOPLE.ola,img:'lilac',sleeve:'#ffac13',long:true,socks:'#28223f',shoe:'#29234a',
+const idol={...PEOPLE.olivia,img:'lilac',sleeve:'#ffac13',long:true,socks:'#28223f',shoe:'#29234a',
  body(){
   rr(-5,-73,10,17,4);fillOut('#f5b489');
   rr(-12,-47,24,16,4);fillOut(fabric('#ffc397'));
@@ -1080,7 +1066,7 @@ function spirit(e){
  ctx.restore()
 }
 function person(who,fx,fy,dir,run,o={}){
- const p=who==="ola"&&pop()?idol:PEOPLE[who];p.dir=dir;const s=p.s*(o.small||1),sq=o.sq||0;
+ const p=who==="olivia"&&pop()?idol:PEOPLE[who];p.dir=dir;const s=p.s*(o.small||1),sq=o.sq||0;
  ctx.save();ctx.translate(fx,fy);ctx.scale(s*dir*(1+sq*.8),s*(1-sq));
  const sw=run?Math.sin(run):0,air=o.air,bob=run?-Math.abs(Math.cos(run))*3:0;
  ctx.translate(0,bob);
@@ -1144,7 +1130,7 @@ function background(){
  const g=ctx.createLinearGradient(0,60,0,450);g.addColorStop(0,'#1d103000');g.addColorStop(1,'#180b3059');ctx.fillStyle=g;ctx.fillRect(0,0,VW,VH);
  for(let i=0;i<22;i++)star(((i*191+cam*.08)%VW),60+(i*79+time*16)%320,2+Math.sin(time*2+i),'#ffffffba')
 }
-function olaWorld(){
+function oliviaWorld(){
  const surface=document.createElement('canvas'),gl=surface.getContext('webgl',{alpha:true,antialias:true});
  if(!gl||!gl.createShader)return null;
  const {PI,cos,sin,min,max,abs}=Math;
@@ -1220,7 +1206,7 @@ function olaWorld(){
  rr(x-w/2,y-z*.89,w,z*1.78,z*.76);ctx.fillStyle=c;ctx.fill();text(v,x,y,z,'white',w-8)
  }
  function doll(who,x,y,d,run,air,wave,S=1){
- const idolOn=who==='ola'&&pop(),girl=who==='ola',skin=0xffbd94,main=idolOn?0xffad12:girl?0xff4088:who==='guiaVerde'?0x33244b:0x245792;
+ const idolOn=who==='olivia'&&pop(),girl=who==='olivia',skin=0xffbd94,main=idolOn?0xffad12:girl?0xff4088:who==='rosa'?0x33244b:0x245792;
  const b=run?sin(run):0,tilt=air?-.11:run?.06+.05*b:0;
  const Y=y-(run?abs(b)*3:0),X=(v)=>x+v*S*d,H=v=>Y-v*S;
  function gem(a,l,z,w,r,c){bead(X(a),H(l),z*S,w*S,r*S,w*S,c)}
@@ -1363,11 +1349,11 @@ function olaWorld(){
  }
  block(fx,fy-168,-56,112,26,22,neon?0x47c9ef:0xffbc39);
  overlay.push(()=>tag('META',fx,fy-170,87));
- for(let k=0;k<2;k++){const a=fx+T*(2.4+1.4*k);disk(a,fy-1,0,23,15,0x71385c);doll(k?'guiaAzul':'guiaVerde',a,fy,-1,0,false,true,1.2)}
+ for(let k=0;k<2;k++){const a=fx+T*(2.4+1.4*k);disk(a,fy-1,0,23,15,0x71385c);doll(k?'juanfran':'rosa',a,fy,-1,0,false,true,1.2)}
  }
  const foot=P.y+P.h,cx=P.x+P.w/2-ox,gy=groundY(P.x+P.w/2,foot-2);
  if(gy!==null)disk(cx,gy-1,0,22,15,neon?0x231344:0x955972);
- doll('ola',cx,foot,P.dir,P.run,!P.on,false);
+ doll('olivia',cx,foot,P.dir,P.run,!P.on,false);
  overlay.push(()=>{
  ctx.save();ctx.translate(-ox,0);
  for(const e of L.enemies)if(e.alive&&e.x>ox-90&&e.x<ox+VW+90)spirit(e);
@@ -1375,7 +1361,7 @@ function olaWorld(){
  for(const p of parts){ctx.globalAlpha=max(0,1-p.t/p.life);star(p.x,p.y,7,p.c)}
  ctx.restore();
  if(waiting>.4)tag('↑ SALTA',cx,foot-145,104);
- if(fx<VW&&state==='play')tag('¡Ánimo, Ola!',fx+142,fy-202,155)
+ if(fx<VW&&state==='play')tag('¡Ánimo, Olivia!',fx+142,fy-202,155)
  })
  }
  function cat(x,y,z,k,s){
@@ -1414,10 +1400,10 @@ function olaWorld(){
  for(let i=-6;i<=6;i++)block(mid+i*94,508,-198,93,3,368,i%2?0xf9cb95:0xf8d9ac);
  let hint=m.target;
  if(stage===2){const first=m.open[0]??m.cards.findIndex((v,i)=>!m.won.includes(i));hint=m.open.length?m.cards.findIndex((v,i)=>v===m.cards[first]&&i!==first):first}
- const msg=end?'¡Todos a salvo!':win?'¡Un gatito a salvo!':m.phase==='retry'?'¡Otra pista, Ola!':stage===0?'Busca esta casa       ':stage===1?(m.phase==='peek'?'¡Mira al gatito!':'¿En qué cesta está?'):m.open.length?'Busca su pareja':'Destapa dos cartas';
+ const msg=end?'¡Todos a salvo!':win?'¡Un gatito a salvo!':m.phase==='retry'?'¡Otra pista, Olivia!':stage===0?'Busca esta casa       ':stage===1?(m.phase==='peek'?'¡Mira al gatito!':'¿En qué cesta está?'):m.open.length?'Busca su pareja':'Destapa dos cartas';
  overlay.push(()=>{tag(msg,mid,125,min(425,VW*.96),'#392353',min(26,VW/15));if(msg.startsWith('Busca esta'))symbol(m.target,mid+min(136,VW*.34),125,39)});
  if(end){
- for(let i=0;i<3;i++)doll(['guiaVerde','ola','guiaAzul'][i],mid+(i-1)*min(122,VW*.3),445,i===2?-1:1,0,false,true,i===1?1.12:1.42)
+ for(let i=0;i<3;i++)doll(['rosa','olivia','juanfran'][i],mid+(i-1)*min(122,VW*.3),445,i===2?-1:1,0,false,true,i===1?1.12:1.42)
  }else{
  for(let i=0;i<spotCount();i++){
  const {x,y,w}=spot(i),h=stage===2?94:min(w*.82,124),done=m.won.includes(i),guide=i===hint&&(m.errors>=2||m.idle>5)&&m.phase==='ready',hot=guide||m.dest===i||m.keyboard&&m.cursor===i;
@@ -1451,7 +1437,7 @@ function olaWorld(){
  }
  const a=m.x*VW;
  disk(a,506,0,24,13,0xae7747);
- doll('ola',a,506,m.dir,m.run,false,win,.94)
+ doll('olivia',a,506,m.dir,m.run,false,win,.94)
  }
  for(let i=0;i<L.total;i++){const x=mid+(i-(L.total-1)/2)*min(67,VW/5);
  if(i<score)cat(x,544,8,i,.81);else overlay.push(()=>symbol(5,x,542,32))}
@@ -1468,13 +1454,13 @@ function olaWorld(){
  ctx.drawImage(surface,0,0,VW,576);ctx.save();for(const f of overlay)f();ctx.restore();return true
  }
 }
-let olaRenderer,depthMode=true;try{depthMode=localStorage.getItem('olaDepth')!=='2d'}catch{}
+let oliviaRenderer,depthMode=true;try{depthMode=localStorage.getItem('oliviaDepth')!=='2d'}catch{}
 function playDepth(){
- if(kid!=='ola'||!depthMode)return false;
+ if(kid!=='olivia'||!depthMode)return false;
  try{
- if(olaRenderer===undefined)olaRenderer=olaWorld();
- return olaRenderer&&olaRenderer()
- }catch(err){console.warn(err);olaRenderer=null;return false}
+ if(oliviaRenderer===undefined)oliviaRenderer=oliviaWorld();
+ return oliviaRenderer&&oliviaRenderer()
+ }catch(err){console.warn(err);oliviaRenderer=null;return false}
 }
 
 function draw(){
@@ -1494,7 +1480,7 @@ function draw(){
  ctx.fillStyle='#e5e7eb';ctx.fillRect(fx-4,fy-230,8,230);ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.arc(fx,fy-234,10,0,7);ctx.fill();
  const fl=Math.sin(time*5)*6;ctx.fillStyle='#ff5c9a';ctx.beginPath();ctx.moveTo(fx+4,fy-224);ctx.quadraticCurveTo(fx+50,fy-214+fl,fx+90,fy-200);ctx.quadraticCurveTo(fx+50,fy-188-fl,fx+4,fy-172);ctx.fill();star(fx+40,fy-198,12,'#fff');
  const near=P.x>L.finish-VW;
- shadow(fx+2.4*T,fy);shadow(fx+3.8*T,fy);person('guiaVerde',fx+2.4*T,fy,-1,0,{wave:near});person('guiaAzul',fx+3.8*T,fy,-1,0,{wave:near});
+ shadow(fx+2.4*T,fy);shadow(fx+3.8*T,fy);person('rosa',fx+2.4*T,fy,-1,0,{wave:near});person('juanfran',fx+3.8*T,fy,-1,0,{wave:near});
  if(near&&state==='play'){ctx.fillStyle='#fff';rr(fx+1.4*T,fy-215,150,46,20);ctx.fill();ctx.fillStyle='#ff5c9a';ctx.font='700 22px Fredoka,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('¡Ánimo, '+NAME[kid]+'!',fx+1.4*T+75,fy-192)}
  for(const s of L.items)if(!s.got&&s.x>cam-40&&s.x<cam+VW+40)drawItem(TH.item,s.x,s.y,time+s.ph);
  for(const p of pops)drawItem(TH.item,p.x,p.y,time);
@@ -1519,11 +1505,11 @@ addEventListener('keydown',e=>{if(cup&&state==='play'){if(['ArrowLeft','ArrowRig
 addEventListener('keyup',e=>{const k=action(e);if(k)keys[k]=0});
 addEventListener('blur',()=>{keys.l=keys.r=keys.hit=keys.j=jbuf=0;queued=false});
 /* pantallas */
-const MSG={trueno:['¡Eres un crack, Trueno!','¡Has resuelto los tres retos, Trueno!','¡Qué máquina eres, Trueno!'],ola:['¡Ola, eres la reina del palacio!','¡Ola, qué bien suenan tus canciones!','¡Lo has hecho genial, princesa!']};
+const MSG={thiago:['¡Eres un crack, Thiago!','¡Has resuelto los tres retos, Thiago!','¡Qué máquina eres, Thiago!'],olivia:['¡Olivia, eres la reina del palacio!','¡Olivia, qué bien suenan tus canciones!','¡Lo has hecho genial, princesa!']};
 function showDone(){
  try{window.TYO.award(kid,TH.id,(cup?'copa':'nivel')+stage)}catch(e){} // álbum: primera vez que se supera
- const last3=lvN===2,r=Math.random()<.5,name=r?'Guía Verde':'Guía Azul',m=cup?['¡Qué regates, Trueno!','¡Cinco goles, Trueno!','¡La Copa es tuya, Trueno!'][stage]:mini?['¡Ola, encontraste las tres casas!','¡Bravo, Ola! Los cuatro gatitos están a salvo.','¡Ola, has reunido a los diez gatitos de Villa Miau!'][stage]:pop()?['¡Ola, has encendido las luces!','¡Bravo, Ola! ¡Ya vuelan las notas!','¡Ola, eres la estrella del concierto!'][stage]:TH.item==='crown'?['¡Ola, has cruzado el jardín!','¡Bravo, Ola! Ya ves el palacio.','¡Ola, has conquistado el Palacio Arcoíris!'][stage]:last3?`¡Qué bien lo has hecho, ${NAME[kid]}!`:MSG[kid][lvN%3];
- $('#doneFaces').innerHTML=`<img src="${FACES.guiaVerde}" alt=""><img class="big" src="${pop()?popIcon:FACES[kid]}" alt=""><img src="${FACES.guiaAzul}" alt="">`;
+ const last3=lvN===2,r=Math.random()<.5,name=r?'Tita Rosa':'Tito Juanfran',m=cup?['¡Qué regates, Thiago!','¡Cinco goles, Thiago!','¡La Copa es tuya, Thiago!'][stage]:mini?['¡Olivia, encontraste las tres casas!','¡Bravo, Olivia! Los cuatro gatitos están a salvo.','¡Olivia, has reunido a los diez gatitos de Villa Miau!'][stage]:pop()?['¡Olivia, has encendido las luces!','¡Bravo, Olivia! ¡Ya vuelan las notas!','¡Olivia, eres la estrella del concierto!'][stage]:TH.item==='crown'?['¡Olivia, has cruzado el jardín!','¡Bravo, Olivia! Ya ves el palacio.','¡Olivia, has conquistado el Palacio Arcoíris!'][stage]:last3?`¡Qué bien lo has hecho, ${NAME[kid]}!`:MSG[kid][lvN%3];
+ $('#doneFaces').innerHTML=`<img src="${FACES.rosa}" alt=""><img class="big" src="${pop()?popIcon:FACES[kid]}" alt=""><img src="${FACES.juanfran}" alt="">`;
  $('#doneWho').textContent=name+' dice:';$('#doneMsg').textContent=m;
  $('#doneStars').textContent=cup?[`13 regates · ${Math.ceil(cup.elapsed)} s · Récord: ${cup.record.time} s`,`5 goles en ${cup.tries} tiros · Mejor marca: ${cup.record.shots}`,`🏆 Penaltis ${cup.us} – ${cup.them} · Copas: ${cup.record.titles}`][stage]:pop()?`🎵 ${notes} de ${L.items.length} notas · 👾 ${score} monstruos`:mini?('🐾 '+score+' de '+L.total+' gatitos rescatados'):`Has recogido ${score} de ${L.total} ${TH.unit} ⭐`;
  $('#doneNext').textContent=cup&&stage<2?cupNames[stage+1]+' ▶':(cup||TH.item==='crown'||pop()||mini)&&stage<2?'Nivel '+(stage+2)+' ▶':last3?'Jugar otra vez ▶':'Siguiente mundo ▶';
@@ -1698,7 +1684,7 @@ function stadium(){
  function bar(x,y,w,b,col){h.fillStyle=col;h.beginPath();if(h.roundRect)h.roundRect(x-w/2,y-b/2,w,b,min(12*r,b/2));else h.rect(x-w/2,y-b/2,w,b);h.fill()}
  function txt(v,x,y,b,col='#fff'){h.font='900 '+(b*r)+'px system-ui';h.textBaseline='middle';h.textAlign='center';h.fillStyle=col;h.fillText(v,x,y,W*.85)}
  const mid=W/2,navy='#071832ee',lime='#c3ff50';
- bar(mid,38*r,350*r,52*r,navy);txt(practice?'PRÁCTICA':'TRUENO',mid-106*r,38*r,15);txt(practice?goals+' / '+fail:level===0?goals+' / 12':level===1?goals+' / 7':goals+'  –  2',mid,38*r,24,lime);
+ bar(mid,38*r,350*r,52*r,navy);txt(practice?'PRÁCTICA':'THIAGO   7',mid-106*r,38*r,15);txt(practice?goals+' / '+fail:level===0?goals+' / 12':level===1?goals+' / 7':goals+'  –  2',mid,38*r,24,lime);
  txt(practice?(fail?Math.round(100*goals/fail)+' %':'∞'):level===0?'FALLOS  '+fail+'/3':level===1?'TIROS  '+fail+'/10':'ATAQUE  '+min(fail+1,5)+'/5',mid+105*r,38*r,14);
  if(phase==='rush'){
  let next=gates.find(v=>!v.done);
@@ -1741,7 +1727,7 @@ function stadium(){
  success=ok;phase='result';t=0;result=text;
  if(level===0){if(!ok)fail++;win=ok}
  else{fail++;if(ok)goals++;win=!practice&&goals>=(level===1?7:3)}
- if(ok){sfx.win();if(win)say(level===2?'¡Campeón de Copa, Trueno!':'¡Muy bien, Trueno!')}else sfx.bump()
+ if(ok){sfx.win();if(win)say(level===2?'¡Campeón de Copa, Thiago!':'¡Muy bien, Thiago!')}else sfx.bump()
  }
  function path(u){return {x:shot.x+(shot.tx-shot.x)*u,y:.21+(shot.ty-.21)*u+2.25*u*(1-u),z:shot.z*(1-u)}}
  function press(){
@@ -1808,16 +1794,16 @@ function stadium(){
  A('#selectTrial').onclick=selector;
  function menu(title,msg,label,fn){
  A('#trials').classList.add('hide');A('#mStart').classList.remove('hide');A('#selectTrial').classList.remove('hide');
- A('#portrait7').src=FACES.trueno;
+ A('#portrait7').src=FACES.thiago;
  soundtrack.pause();paused=true;resetInput();panel.classList.remove('hide');A('#mTitle').textContent=title;A('#mInfo').textContent=msg;A('#mStart').textContent=label;A('#mStart').onclick=fn
  }
  function ready(){soundtrack.play(0);panel.classList.add('hide');paused=false;last=performance.now();tone(1100,.15,'sine',.09)}
  function begin(i,free=false){practice=free;
- let best='';try{const rec=JSON.parse(localStorage.getItem('trueno3d')||'{}');if(rec[i])best=' Récord: '+rec[i]+[' s.',' tiros.',' ataques.'][i]}catch{}
+ let best='';try{const rec=JSON.parse(localStorage.getItem('thiago3d')||'{}');if(rec[i])best=' Récord: '+rec[i]+[' s.',' tiros.',' ataques.'][i]}catch{}
  level=i;goals=fail=elapsed=0;spawn();scene();menu(practice?'Entrenamiento':titles[i],practice?trainingText:info[i]+best,i===2?'Jugar la final':'Empezar',ready)
  }
  function summary(ok){
- if(ok){try{window.TYO.award('trueno',0,'3d'+level)}catch(e){}try{let r=JSON.parse(localStorage.getItem('trueno3d')||'{}');r[level]=Math.min(r[level]||1e5,level?fail:Math.ceil(elapsed));r.unlocked=max(r.unlocked||0,min(2,level+1));localStorage.setItem('trueno3d',JSON.stringify(r))}catch{}}
+ if(ok){try{window.TYO.award('thiago',0,'3d'+level)}catch(e){}try{let r=JSON.parse(localStorage.getItem('thiago3d')||'{}');r[level]=Math.min(r[level]||1e5,level?fail:Math.ceil(elapsed));r.unlocked=max(r.unlocked||0,min(2,level+1));localStorage.setItem('thiago3d',JSON.stringify(r))}catch{}}
  menu(ok?(level===2?'🏆 ¡Campeón!':'Prueba superada'):'Fin de la serie',level===0?goals+' de 12 puertas · '+Math.ceil(elapsed)+' s':goals+' goles en '+fail+' intentos',ok&&level<2?'Siguiente prueba':'Repetir',()=>begin(ok&&level<2?level+1:level))
  }
  function pause(){if(active&&!paused)menu('Pausa',practice?trainingText:info[level],'Continuar',ready)}
@@ -1866,9 +1852,9 @@ function cubeWorld(){
  function stop(){clearTimeout(delay);if(exam){exam.stop();exam=null}quiet()}
  function view(html){main.innerHTML=html;area.scrollTop=0}
  function home(){
- soundtrack.pause();stop();mode=-1;try{record=JSON.parse(localStorage.getItem('truenoCubos18'))||{}}catch{}
+ soundtrack.pause();stop();mode=-1;try{record=JSON.parse(localStorage.getItem('thiagoCubos18'))||{}}catch{}
  const desc=['Ocho operaciones mezcladas: sumas, restas, productos y raíces. Subes de nivel al acertar.','Seis enigmas de series, claves y números ocultos.','Examen final: cubo mezclado de verdad, con cronómetro, récord y medalla.'];
- view('<div class="sheet"><small>TRUENO  /  '+labels.filter((_,i)=>record[i]).length+' DE 3 MEDALLAS</small><h2>El universo del cubo</h2><div class="challenges">'+labels.map((v,i)=>'<button data-try="'+i+'" style="--tone:'+['#7ffbdb','#ffbc66','#ba9dff'][i]+'"><small>0'+(i+1)+'</small><strong>'+v+'</strong><p>'+desc[i]+'</p><div class="medal">'+(record[i]?'★ '+record[i]:'Jugar →')+'</div></button>').join('')+'</div></div>');
+ view('<div class="sheet"><small>THIAGO  /  '+labels.filter((_,i)=>record[i]).length+' DE 3 MEDALLAS</small><h2>El universo del cubo</h2><div class="challenges">'+labels.map((v,i)=>'<button data-try="'+i+'" style="--tone:'+['#7ffbdb','#ffbc66','#ba9dff'][i]+'"><small>0'+(i+1)+'</small><strong>'+v+'</strong><p>'+desc[i]+'</p><div class="medal">'+(record[i]?'★ '+record[i]:'Jugar →')+'</div></button>').join('')+'</div></div>');
  main.querySelectorAll('[data-try]').forEach(b=>b.onclick=()=>begin(+b.dataset.try))
  }
  function open(){state='menu';L=null;hideAll();for(const id of ['hud','ctlL','ctlR'])$('#'+id).classList.add('hide');area.style.backgroundImage='linear-gradient(#050c2955,#060c2cb8),url('+art[1].src+')';area.classList.remove('hide');home()}
@@ -1877,15 +1863,15 @@ function cubeWorld(){
  function begin(i){
  soundtrack.play(1);stop();mode=i;idx=mistakes=help=0;level=CALC()?CALC().START_LEVEL:1;full=i===0?8:6;plan=i===0&&CALC()?CALC().roundPlan():null;
  if(i===2){playCube();return}
- next();say(i?'Trueno, descubre la regla. Puedes pedir una pista.':'Trueno, ocho operaciones. Tómate tu tiempo.')
+ next();say(i?'Thiago, descubre la regla. Puedes pedir una pista.':'Thiago, ocho operaciones. Tómate tu tiempo.')
  }
  function complete(){
  const done=mode,gold=!help&&!mistakes,grade=gold?'Oro':done===2?'Plata':'Superado';
- if(record[done]!=='Oro')record[done]=grade;try{window.TYO.award('trueno',1,'reto'+done)}catch(e){}
- try{localStorage.setItem('truenoCubos18',JSON.stringify(record))}catch{}
+ if(record[done]!=='Oro')record[done]=grade;try{window.TYO.award('thiago',1,'reto'+done)}catch(e){}
+ try{localStorage.setItem('thiagoCubos18',JSON.stringify(record))}catch{}
  const summary=done===2?moves+' giros · '+clk(result.secs)+(result.isNew?' · ¡Récord nuevo!':' · Récord '+clk(result.best))+' · Mezcla de '+depth:full+' aciertos · '+mistakes+' errores';
- mode=3;sfx.win();say('¡Lo has conseguido, Trueno!');
- view('<div class="sheet mid"><img width="98" src="'+FACES.trueno+'"><small>★ '+labels[done].toUpperCase()+' · '+grade.toUpperCase()+'</small><h2>¡Lo has conseguido, Trueno!</h2><p>'+summary+' · '+help+' pistas</p><div class="line" style="justify-content:center"><button id="redo">Repetir</button><button class="cta" id="advance">'+(done===2?'Mis medallas':'Siguiente prueba')+'</button></div></div>');
+ mode=3;sfx.win();say('¡Lo has conseguido, Thiago!');
+ view('<div class="sheet mid"><img width="98" src="'+FACES.thiago+'"><small>★ '+labels[done].toUpperCase()+' · '+grade.toUpperCase()+'</small><h2>¡Lo has conseguido, Thiago!</h2><p>'+summary+' · '+help+' pistas</p><div class="line" style="justify-content:center"><button id="redo">Repetir</button><button class="cta" id="advance">'+(done===2?'Mis medallas':'Siguiente prueba')+'</button></div></div>');
  el('redo').onclick=()=>begin(done);el('advance').onclick=()=>done===2?home():begin(done+1)
  }
  function math(i,l){
@@ -1912,7 +1898,7 @@ function cubeWorld(){
  if(v==='✓'){
  if(!answer)return;
  if(Number(answer)===question[1]){
- locked=true;level=Math.min(3,level+1);el('hintText').textContent='¡Exacto, Trueno!';sfx.star();delay=setTimeout(()=>{if(++idx===full)complete();else next()},690);return
+ locked=true;level=Math.min(3,level+1);el('hintText').textContent='¡Exacto, Thiago!';sfx.star();delay=setTimeout(()=>{if(++idx===full)complete();else next()},690);return
  }
  mistakes++;level=Math.max(0,level-1);sfx.bump();el('hintText').textContent='Prueba con un número '+(Number(answer)<question[1]?'mayor.':'menor.');answer=''
  }else if(v==='⌫')answer=answer.slice(0,-1);else if(answer.length<8)answer+=v;
@@ -1939,7 +1925,7 @@ const launchCube=cubeWorld();
 
 const launchDragon=(()=>{
 const root=$('#tem'),sky=$('#sky'),c=sky.getContext('2d'),veil=$('#veilT'),txt=$('#txtT'),pads=$('#padsT'),hud=$('#tr'),face=new Image(),names=['El paso de las nubes','Las puertas del templo','El guardián de jade'],goals=[15,7,8],rules=['Pilota la nube con los botones o las flechas. Atrapa 15 soles dorados y esquiva las rocas. Las puertas rojas marcan el recorrido.','Resuelve cada operación y toca el resultado antes de cruzar la puerta. Puedes cambiar de elección. Abre siete puertas.','Sigue la esfera violeta. Colócate en su carril y pulsa ESCUDO (o espacio) cuando entre en el anillo dorado. Devuelve ocho esferas.'];
-face.src=FACES.trueno;
+face.src=FACES.thiago;
 let run=false,raf,last,t=0,w,h,s,mid,span,y0,y1,k=0,lane=0,x=0,p=0,life,win,qn=0,events=[],msg='',until=0,flash=0,shield=0,cd=0,stars=[],trace=[],medals=[];
 const rnd=n=>Math.floor(Math.random()*n),lanes=[-1,0,1],pi=Math.PI;
 TYO_L.dragon={state:()=>({k,win,life,run,lane,a:events[0]?events[0].a:null,z:events[0]?events[0].z:0,q:events[0]?events[0].q:null,ans:events[0]?events[0].ans:null})};
@@ -1949,12 +1935,12 @@ function line(a,b,u,v,col,z){c.beginPath();c.moveTo(a,b);c.lineTo(u,v);c.strokeS
 function label(m,a,b,size,col='#fff'){c.font='900 '+size+'px system-ui';c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.lineWidth=5;c.strokeStyle='#210d30';c.strokeText(m,a,b);c.fillStyle=col;c.fillText(m,a,b)}
 function end(){run=false;cancelAnimationFrame(raf);quiet()}
 function leave(){end();root.classList.add('hide');showLevels()}
-function menu(title,body,items){soundtrack.pause();end();veil.classList.remove('hide');txt.innerHTML='<small>TRUENO ✦ TEMPLO DEL DRAGÓN</small><h2>'+title+'</h2><p>'+body+'</p>'+items.map(([m],i)=>'<button class="'+(i?'':'hot')+'">'+m+'</button>').join('');txt.querySelectorAll('button').forEach((b,i)=>b.onclick=items[i][1])}
+function menu(title,body,items){soundtrack.pause();end();veil.classList.remove('hide');txt.innerHTML='<small>THIAGO ✦ TEMPLO DEL DRAGÓN</small><h2>'+title+'</h2><p>'+body+'</p>'+items.map(([m],i)=>'<button class="'+(i?'':'hot')+'">'+m+'</button>').join('');txt.querySelectorAll('button').forEach((b,i)=>b.onclick=items[i][1])}
 function home(){menu('El templo del dragón','Elige una prueba. Consigue el oro conservando tus cuatro corazones.',[...names.map((n,i)=>[(i+1)+' · '+n+(medals[i]?'  '+medals[i]:''),()=>intro(i)]),['‹ Mundos',leave]])}
 function intro(i){k=i;menu(names[i],rules[i], [['¡Vamos!',start],['Pruebas',home]])}
 function pause(){if(run)menu('Pausa',rules[k],[['Continuar',resume],['Reiniciar',start],['Pruebas',home]])}
 function resume(){soundtrack.play(2);veil.classList.add('hide');last=performance.now();run=true;raf=requestAnimationFrame(loop)}
-function start(){life=4;win=0;qn=0;t=p=x=lane=shield=cd=flash=until=0;events=[];stars=[];trace=[];pads.innerHTML=(k===2?['◀','ESCUDO','▶']:['◀','●','▶']).map((v,i)=>'<button>'+v+'</button>').join('');[...pads.children].forEach((b,i)=>b.onpointerdown=e=>{e.preventDefault();control(i-1)});spawn();resume();say('¡Vamos Trueno!')}
+function start(){life=4;win=0;qn=0;t=p=x=lane=shield=cd=flash=until=0;events=[];stars=[];trace=[];pads.innerHTML=(k===2?['◀','ESCUDO','▶']:['◀','●','▶']).map((v,i)=>'<button>'+v+'</button>').join('');[...pads.children].forEach((b,i)=>b.onpointerdown=e=>{e.preventDefault();control(i-1)});spawn();resume();say('¡Vamos Thiago!')}
 function control(i){if(!run)return;if(k===2&&i===0){if(cd<=0){shield=.46;cd=.85;tone(550,.2,'sine',.07,500)}return}
 lane=k===1?i:Math.max(-1,Math.min(1,i?lane+i:0));tone(300+lane*50,.07,'sine')}
 function spawn(){
@@ -1965,13 +1951,13 @@ let ans=lanes.map(i=>b+(i-a)*(win%2?10:1+rnd(8)));
 events=[{a,z:0,q:m+' × '+n+' + '+u,ans}];if(k===1)ans.forEach((v,i)=>pads.children[i].textContent=v)
 }
 function resolve(e,ok){
-if(ok){win++;tone(540+win*25,.18,'sine',.08,330);if(win===Math.ceil(goals[k]/2))say('¡Muy bien, Trueno!');for(let j=0;j<25;j++)stars.push([mid+span*lane,y1,Math.random()*500-250,-Math.random()*400,.7])}
+if(ok){win++;tone(540+win*25,.18,'sine',.08,330);if(win===Math.ceil(goals[k]/2))say('¡Muy bien, Thiago!');for(let j=0;j<25;j++)stars.push([mid+span*lane,y1,Math.random()*500-250,-Math.random()*400,.7])}
 else{life--;flash=.26;tone(165,.26,'triangle',.1,-110)}
 msg=ok?['+1 ☀','¡Correcto!','¡Devuelta!'][k]:k===1?'Era '+e.ans[e.a+1]:k===2?(lane!==e.a?'Cambia de carril':cd>0?'Demasiado pronto':'¡Activa el escudo!'):'¡Cuidado!';until=t+(k===1?1.5:.65);
 if(!life||win>=goals[k]){
-if(life){try{window.TYO.award('trueno',2,'prueba'+k)}catch(e){}if(medals[k]!=='🥇')medals[k]=life===4?'🥇':'🥈';try{localStorage.dragon20=JSON.stringify(medals)}catch{}}
+if(life){try{window.TYO.award('thiago',2,'prueba'+k)}catch(e){}if(medals[k]!=='🥇')medals[k]=life===4?'🥇':'🥈';try{localStorage.dragon20=JSON.stringify(medals)}catch{}}
 let all=medals.filter(Boolean).length===3;
-menu(life?(all?'¡Maestro del dragón!':'¡Prueba superada!'):'¡Otra vez, Trueno!',life?names[k]+' · '+win+'/'+goals[k]+' '+medals[k]:(k===1?e.q+' = '+e.ans[e.a+1]+'<br>':'')+win+' de '+goals[k]+' conseguidos.',[life&&k<2?['Siguiente',()=>intro(k+1)]:['Repetir',start],['Pruebas',home],['Mundos',leave]]);say(life?'¡Increíble, Trueno!':'¡Tú puedes, Trueno!');return}
+menu(life?(all?'¡Maestro del dragón!':'¡Prueba superada!'):'¡Otra vez, Thiago!',life?names[k]+' · '+win+'/'+goals[k]+' '+medals[k]:(k===1?e.q+' = '+e.ans[e.a+1]+'<br>':'')+win+' de '+goals[k]+' conseguidos.',[life&&k<2?['Siguiente',()=>intro(k+1)]:['Repetir',start],['Pruebas',home],['Mundos',leave]]);say(life?'¡Increíble, Thiago!':'¡Tú puedes, Thiago!');return}
 if(k!==0)events=[];else{events.shift();spawn()}
 }
 function step(dt){t+=dt;flash-=dt;shield-=dt;cd-=dt;x+=(lane-x)*(1-Math.exp(-19*dt));
@@ -2041,34 +2027,34 @@ return ()=>{state='menu';L=null;hideAll();for(let i of ['hud','ctlL','ctlR'])$('
     return false}};
   TYO_L.cup={start(s){startLevel(0,s)},state:()=>cup&&({state,mode:cup.mode,keeper:cup.keeper,goal:cup.goal,flight:cup.flight,delay:cup.delay})}}}
 function showLevels(){worldVoiceLocked=false;quiet();soundtrack.play(-1);cup=null;mini=null;L=null;
- document.getElementById("guide").textContent=kid==='ola'?'Elige una aventura':'Elige tu desafío';
+ document.getElementById("guide").textContent=kid==='olivia'?'Elige una aventura':'Elige tu desafío';
  state='menu';hideAll();['hud','ctlL','ctlR'].forEach(i=>$('#'+i).classList.add('hide'));
  $('#lvTitle').textContent=`¿A dónde vamos, ${NAME[kid]}?`;
  $('#lvList').innerHTML=THEMES.map((t,i)=>`<button class="lv" data-i="${i}"><canvas width="480" height="240"></canvas><b>${i+1}. ${t.name}</b><span>${t.hint}</span></button>`).join('');
  $('#lvList').querySelectorAll('.lv').forEach(b=>{const i=+b.dataset.i,t=THEMES[i],c=b.querySelector('canvas').getContext('2d');
   const paint=()=>c.drawImage(art[t.id],0,0,480,240);
   if(art[t.id].naturalWidth)paint();else art[t.id].addEventListener('load',paint,{once:true});
-  b.onclick=()=>{sfx.star();chooseWorld(()=>{if(kid==='trueno'&&i===0)launchStadium();else if(kid==='trueno'&&i===1)launchCube();else startLevel(i)},legacyIntro(i))}});
+  b.onclick=()=>{sfx.star();chooseWorld(()=>{if(kid==='thiago'&&i===0)launchStadium();else if(kid==='thiago'&&i===1)launchCube();else startLevel(i)},legacyIntro(i))}});
  window.TYO.worlds.filter(w=>w.kid===kid).forEach((w,j)=>{const b=document.createElement('button');b.className='lv';b.dataset.w=w.id;
   b.innerHTML='<canvas width="480" height="240"></canvas><b></b><span></span>';b.querySelector('b').textContent=(THEMES.length+j+1)+'. '+w.name;b.querySelector('span').textContent=w.hint;
   const c=b.querySelector('canvas').getContext('2d');
   try{if(w.image){const im=new Image();im.onload=()=>c.drawImage(im,0,0,480,240);im.onerror=()=>w.paint(c,480,240);im.src=w.image}else w.paint(c,480,240)}catch(e){}
   b.onclick=()=>{sfx.star();chooseWorld(()=>{window.TYO.enter();w.launch()},moduleIntros[w.id]||`${NAME[kid]}, ${w.name}. ${w.hint}`)};$('#lvList').appendChild(b)});
  const slot=$('#resumeCup'),record=cupRead();slot.innerHTML='';
- if(kid==='ola'){
+ if(kid==='olivia'){
  const modeBtn=document.createElement('button');
  const updateLabel=()=>{modeBtn.textContent=depthMode?'Vista 3D · Cambiar a 2D':'Vista 2D · Cambiar a 3D'};
- updateLabel();modeBtn.onclick=()=>{depthMode=!depthMode;try{localStorage.setItem('olaDepth',depthMode?'3d':'2d')}catch{}updateLabel()};slot.appendChild(modeBtn)
+ updateLabel();modeBtn.onclick=()=>{depthMode=!depthMode;try{localStorage.setItem('oliviaDepth',depthMode?'3d':'2d')}catch{}updateLabel()};slot.appendChild(modeBtn)
  }
- if(kid==='trueno'){
+ if(kid==='thiago'){
  const add=(name,cb)=>{const a=document.createElement('button');a.textContent=name;a.onclick=cb;slot.appendChild(a)};
- add('Copa clásica',()=>chooseWorld(()=>startLevel(0),'Trueno, '+tips[0]));
- let progress={};try{progress=JSON.parse(localStorage.getItem('trueno3d')||'{}')||{}}catch{}
+ add('Copa clásica',()=>chooseWorld(()=>startLevel(0),'Thiago, '+tips[0]));
+ let progress={};try{progress=JSON.parse(localStorage.getItem('thiago3d')||'{}')||{}}catch{}
  for(let j=1;j<=Math.min(2,progress.unlocked||0);j++)add(['','3D · Precisión','3D · Final'][j],()=>chooseWorld(()=>launchStadium(j),legacyIntro(0)))
  }
- if(kid==='trueno'&&record?.step){
+ if(kid==='thiago'&&record?.step){
   for(let i=1;i<=Math.min(2,record.step);i++){
-   const btn=document.createElement('button');btn.className='btn';btn.style.cssText='font-size:17px;margin:14px 5px 0;padding:10px 16px';btn.textContent='⚽ '+cupNames[i];btn.onclick=()=>{sfx.star();chooseWorld(()=>startLevel(0,i),'Trueno, '+tips[i])};slot.appendChild(btn)
+   const btn=document.createElement('button');btn.className='btn';btn.style.cssText='font-size:17px;margin:14px 5px 0;padding:10px 16px';btn.textContent='⚽ '+cupNames[i];btn.onclick=()=>{sfx.star();chooseWorld(()=>startLevel(0,i),'Thiago, '+tips[i])};slot.appendChild(btn)
   }
  }
  $('#scrLevels').classList.remove('hide');

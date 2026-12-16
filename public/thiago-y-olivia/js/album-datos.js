@@ -8,8 +8,8 @@ export const STORE_KEY = 'tyoAlbum';
 const s = (key, name, motif, bg, shape = 'circle') => ({ key, name, motif, bg, shape });
 
 export const CATALOG = {
-  trueno: [
-    { id: '0', name: 'Copa Trueno 3D', stickers: [
+  thiago: [
+    { id: '0', name: 'Copa Thiago 3D', stickers: [
       s('copa0', 'Regate de oro', 'ball', ['#3ddc84', '#0f8a4a'], 'circle'),
       s('copa1', 'Cañonero', 'boot', ['#ffd23f', '#e08a00'], 'star'),
       s('copa2', 'Campeón de penaltis', 'trophy', ['#ff6b6b', '#b0173a'], 'shield'),
@@ -57,7 +57,7 @@ export const CATALOG = {
       s('libre', 'Cubo libre', 'stopwatch', ['#ff6b6b', '#8a1030'], 'star'),
     ] },
   ],
-  ola: [
+  olivia: [
     { id: '3', name: 'Palacio arcoíris', stickers: [
       s('nivel0', 'Jardín de las coronas', 'flower', ['#ff9cc6', '#d1307a'], 'heart'),
       s('nivel1', 'Puentes de algodón', 'rainbow', ['#c9e8ff', '#5b8fe0'], 'cloud'),
@@ -73,25 +73,25 @@ export const CATALOG = {
       s('nivel1', 'Gatitos a salvo', 'cat', ['#c9e8ff', '#4a8fd6'], 'heart'),
       s('nivel2', 'Familia reunida', 'paw', ['#ff9cc6', '#d1307a'], 'star'),
     ] },
-    { id: 'escuela', name: 'La escuela de Ola', stickers: [
+    { id: 'escuela', name: 'La escuela de Olivia', stickers: [
       s('colores', 'Globos de colores', 'balloon', ['#ff8ab8', '#d1307a'], 'cloud'),
       s('contar', 'Contar gatitos', 'cat', ['#9ff7dc', '#139e78'], 'circle'),
       s('vocales', 'Las vocales', 'blocks', ['#a8d8ff', '#2f7bd6'], 'star'),
-      s('letras', 'O de Ola', 'letterO', ['#ffe27a', '#d19a00'], 'heart'),
+      s('letras', 'O de Olivia', 'letterO', ['#ffe27a', '#d19a00'], 'heart'),
     ] },
   ],
 };
 
 // Pegatinas sorpresa (una al día por jugar): distintas para cada niño.
 const SURPRISE = {
-  trueno: [['Cohete', 'rocket'], ['Planeta', 'planet'], ['Rayo', 'bolt'], ['Dinosaurio', 'dino'], ['Robot', 'robot'], ['Pez payaso', 'fish'],
+  thiago: [['Cohete', 'rocket'], ['Planeta', 'planet'], ['Rayo', 'bolt'], ['Dinosaurio', 'dino'], ['Robot', 'robot'], ['Pez payaso', 'fish'],
     ['Helado', 'icecream'], ['Luna', 'moon'], ['Arcoíris', 'rainbow'], ['Cometa', 'kite'], ['Tiburón', 'shark'], ['Volcán', 'volcano']],
-  ola: [['Mariposa', 'butterfly'], ['Unicornio', 'unicorn'], ['Corazón', 'heart'], ['Helado', 'icecream'], ['Arcoíris', 'rainbow'], ['Flor', 'flower'],
+  olivia: [['Mariposa', 'butterfly'], ['Unicornio', 'unicorn'], ['Corazón', 'heart'], ['Helado', 'icecream'], ['Arcoíris', 'rainbow'], ['Flor', 'flower'],
     ['Luna', 'moon'], ['Pez', 'fish'], ['Fresa', 'strawberry'], ['Concha', 'shell'], ['Estrella de mar', 'starfish'], ['Pollito', 'chick']],
 };
 const SHAPES = ['circle', 'star', 'heart', 'hex', 'cloud'];
 const PALETTES = [['#ff9cc6', '#d1307a'], ['#a8d8ff', '#2f7bd6'], ['#ffe27a', '#d19a00'], ['#9ff7dc', '#139e78'], ['#d2b8ff', '#7a46e0'], ['#ffb27a', '#e05a00']];
-for (const kid of ['trueno', 'ola'])
+for (const kid of ['thiago', 'olivia'])
   CATALOG[kid].push({ id: 'sorpresa', name: 'Sorpresas del día', stickers: SURPRISE[kid].map(([name, motif], i) => s('s' + i, name, motif, PALETTES[i % PALETTES.length], SHAPES[i % SHAPES.length])) });
 
 export const fullKey = (page, key) => `${page}:${key}`;
@@ -103,20 +103,19 @@ export function find(kid, page, key) {
 export const allStickers = kid => CATALOG[kid].flatMap(p => p.stickers.map(st => ({ ...st, page: p.id, pageName: p.name, id: fullKey(p.id, st.key) })));
 export const total = kid => allStickers(kid).length;
 
-const ANTERIORES = { trueno: '\x74\x68\x69\x61\x67\x6f', ola: '\x6f\x6c\x69\x76\x69\x61' };
-export const empty = () => ({ v: VERSION, kids: { trueno: { have: {}, daily: '' }, ola: { have: {}, daily: '' } } });
+export const empty = () => ({ v: VERSION, kids: { thiago: { have: {}, daily: '' }, olivia: { have: {}, daily: '' } } });
 
 /** Convierte cualquier versión guardada a la actual. Lo desconocido se descarta sin romper. */
 export function migrate(raw) {
   const d = empty();
   if (!raw || typeof raw !== 'object') return d;
-  if (!raw.v) { // v0 (borrador): {trueno:['0:copa0', ...], ola:[...]}
-    for (const kid of ['trueno', 'ola']) if (Array.isArray(raw[kid] ?? raw[ANTERIORES[kid]])) for (const id of (raw[kid] ?? raw[ANTERIORES[kid]])) d.kids[kid].have[id] = 1;
+  if (!raw.v) { // v0 (borrador): {thiago:['0:copa0', ...], olivia:[...]}
+    for (const kid of ['thiago', 'olivia']) if (Array.isArray(raw[kid])) for (const id of raw[kid]) d.kids[kid].have[id] = 1;
     return d;
   }
   if (raw.v === 1) {
-    for (const kid of ['trueno', 'ola']) {
-      const k = (raw.kids?.[kid] ?? raw.kids?.[ANTERIORES[kid]]);
+    for (const kid of ['thiago', 'olivia']) {
+      const k = raw.kids?.[kid];
       if (k && typeof k.have === 'object') d.kids[kid].have = { ...k.have };
       if (k && typeof k.daily === 'string') d.kids[kid].daily = k.daily;
     }

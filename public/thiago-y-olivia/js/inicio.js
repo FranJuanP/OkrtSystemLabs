@@ -2,6 +2,6 @@
 // fallara, el resto del juego (y los mundos de siempre) siguen funcionando.
 import './nucleo.js';
 
-const MODULES = ['./album.js', './ajedrez.js', './piano.js', './rubik.js', './escuela.js', './legado-puente.js', './aviso-ios.js'];
+const MODULES = ['./album.js', './ajedrez.js', './piano.js', './rubik.js', './escuela.js', './thiago-puente.js', './aviso-ios.js'];
 
 for (const m of MODULES) import(m).catch(e => console.warn('No se pudo cargar ' + m, e));

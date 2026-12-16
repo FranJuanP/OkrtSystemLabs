@@ -1,14 +1,14 @@
 // Cambia VERSION cada vez que subas una versión nueva del juego.
-const VERSION = 'v46';
-const CACHE = 'trueno-ola-' + VERSION;
+const VERSION = 'v45';
+const CACHE = 'thiago-olivia-' + VERSION;
 const FILES = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './aventura-192.png',
-  './aventura-512.png',
-  './aventura-maskable-512.png',
-  './aventura-apple-touch.png',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-maskable-512.png',
+  './apple-touch-icon.png',
   './js/ajedrez-datos.js',
   './js/ajedrez-motor.js',
   './js/ajedrez-piezas.js',
@@ -29,7 +29,7 @@ const FILES = [
   './js/rubik-capas.js',
   './js/rubik-modelo.js',
   './js/rubik.js',
-  './js/legado-puente.js',
+  './js/thiago-puente.js',
   './audio/ajedrez.mp3',
   './audio/escuela.mp3',
   './audio/legado-0.mp3',
@@ -41,9 +41,9 @@ const FILES = [
   './audio/legado-6.mp3',
   './audio/piano.mp3',
   './audio/rubik.mp3',
-  './img/guia-azul.png',
-  './img/ola-pop.webp',
-  './img/ola-escena.webp',
+  './img/juanfran.png',
+  './img/kpop.webp',
+  './img/lila.webp',
   './img/logo.jpg',
   './img/monstruos.webp',
   './img/mundo-0.webp',
@@ -52,9 +52,9 @@ const FILES = [
   './img/mundo-3.webp',
   './img/mundo-4.webp',
   './img/mundo-5.webp',
-  './img/ola.png',
-  './img/guia-verde.png',
-  './img/trueno.png'
+  './img/olivia.png',
+  './img/rosa.png',
+  './img/thiago.png'
 ];
 
 self.addEventListener('install', e => {
@@ -64,7 +64,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => (k.startsWith('trueno-ola-') || k.startsWith('\x74\x68\x69\x61\x67\x6f\x2d\x6f\x6c\x69\x76\x69\x61\x2d')) && k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k.startsWith('thiago-olivia-') && k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

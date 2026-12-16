@@ -1,4 +1,4 @@
-// Mundo "Entrenador del cubo" (Trueno): método por capas a partir de las dos
+// Mundo "Entrenador del cubo" (Thiago): método por capas a partir de las dos
 // primeras caras, con flechas sobre el cubo 3D, giros con botones o arrastrando,
 // comprobación del resultado y modo libre con mezcla y pista.
 import { T, testing, now as gnow, after, cancel, frame, cancelFrame, registerWorld, screen, load, save, celebrate, reduced, sky, sparkles, star } from './nucleo.js';
@@ -177,7 +177,7 @@ function home() {
   T().soundtrack.play('rubik');
   S.title('Entrenador del cubo'); S.extra(null);
   const n = Object.keys(data.steps).length;
-  S.main.innerHTML = `<div class="sheet"><small>Trueno · ${n} de ${C.STEPS.length} pasos · ${data.libre} cubos resueltos</small>
+  S.main.innerHTML = `<div class="sheet"><small>Thiago · ${n} de ${C.STEPS.length} pasos · ${data.libre} cubos resueltos</small>
    <h2>El entrenador del cubo</h2><p>Ya sabes hacer las dos primeras caras. ¡Vamos a terminar el cubo por capas! Sigue las flechas amarillas.</p>
    <div class="steps">${C.STEPS.map((s, i) => `<button data-s="${i}" style="--tone:${['#18b54a', '#18b54a', '#ffd500', '#ffd500', '#ff7a00', '#1f6fe0'][i]}" class="${data.steps[s.id] ? 'ok' : ''}"><strong>${i + 1}. ${s.name}</strong><em>${data.steps[s.id] ? '★ Conseguido' : s.alg}</em></button>`).join('')}
    <button data-free style="--tone:#e8202e"><strong>Modo libre</strong><em>Mezcla el cubo y resuélvelo, con pista</em></button></div></div>`;
@@ -242,9 +242,9 @@ function finishStep(s) {
   read();
   const first = !data.steps[s.step.id];
   data.steps[s.step.id] = true; write();
-  T().award('trueno', 'rubik', s.step.id);
+  T().award('thiago', 'rubik', s.step.id);
   const done = s.i === C.STEPS.length - 1;
-  const t = done ? '¡Cubo resuelto, Trueno! Ya sabes todo el método por capas.' : `¡Conseguido! Ya está ${STAGE_NAMES[C.nextStage(cube.state) - 1] || 'el paso'}. Lo siguiente es ${STAGE_NAMES[C.nextStage(cube.state)]}.`;
+  const t = done ? '¡Cubo resuelto, Thiago! Ya sabes todo el método por capas.' : `¡Conseguido! Ya está ${STAGE_NAMES[C.nextStage(cube.state) - 1] || 'el paso'}. Lo siguiente es ${STAGE_NAMES[C.nextStage(cube.state)]}.`;
   celebrate(done ? '¡Cubo resuelto!' : '¡Paso conseguido!');
   say(t + (first ? ' ¡Y una pegatina nueva!' : ''));
   side.querySelector('[data-msg]').textContent = t;
@@ -291,9 +291,9 @@ function free(n) {
     if (s.plan && s.plan.moves[s.plan.i] === m) s.plan.i++; else s.plan = null;
     if (C.isSolved(cube.state)) {
       read(); data.libre++; write();
-      T().award('trueno', 'rubik', 'libre');
+      T().award('thiago', 'rubik', 'libre');
       celebrate('¡Cubo resuelto!');
-      const t = `¡Increíble, Trueno! Cubo resuelto en ${s.moves} giros${s.hints ? ' con ' + s.hints + ' pistas' : ' y sin pistas'}.`;
+      const t = `¡Increíble, Thiago! Cubo resuelto en ${s.moves} giros${s.hints ? ' con ' + s.hints + ' pistas' : ' y sin pistas'}.`;
       msg(t); say(t);
       session = null;
     }
@@ -325,10 +325,10 @@ function launch() {
     S = screen({ id: 'rubik', title: 'Entrenador del cubo', accent: '#ffd500', bg: 'radial-gradient(circle at 30% 0,#0d5a6e,#061a2e 70%)', onExit: () => { session = null; }, pause: {} });
   }
   S.show(); home();
-  say('¡Hola, Trueno! Ya sabes hacer las dos primeras caras. Vamos a aprender a terminar el cubo.');
+  say('¡Hola, Thiago! Ya sabes hacer las dos primeras caras. Vamos a aprender a terminar el cubo.');
 }
 
-registerWorld({ id: 'rubik', order: 3, kid: 'trueno', name: 'Entrenador del cubo', hint: 'Método por capas · Modo libre', paint: paintCard, launch });
+registerWorld({ id: 'rubik', order: 3, kid: 'thiago', name: 'Entrenador del cubo', hint: 'Método por capas · Modo libre', paint: paintCard, launch });
 
 if (testing()) {
   window.TYO.test = window.TYO.test || {};

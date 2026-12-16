@@ -1,5 +1,5 @@
 /**
- * Prueba de navegador del juego de Trueno y Ola (Playwright).
+ * Prueba de navegador del juego de Thiago y Olivia (Playwright).
  *
  *   node tests/thiago-y-olivia/e2e.mjs [--shots DIR] [--base URL] [--solo legado]
  *
@@ -65,17 +65,17 @@ async function card(page, n) {
 }
 
 async function legacy(page) {
-  await pickKid(page, 'trueno');
-  ok((await page.locator('#lvList .lv').count()) >= 3, 'Trueno ve al menos 3 mundos');
-  await card(page, 0); ok(await visible(page, '#arena'), 'Copa Trueno 3D abre');
+  await pickKid(page, 'thiago');
+  ok((await page.locator('#lvList .lv').count()) >= 3, 'Thiago ve al menos 3 mundos');
+  await card(page, 0); ok(await visible(page, '#arena'), 'Copa Thiago 3D abre');
   await jsClick(page, '#mBack'); await page.waitForSelector('#scrLevels:not(.hide)');
   await card(page, 1); ok(await visible(page, '#isles'), 'Universo del cubo abre');
   await jsClick(page, '#isleExit'); await page.waitForSelector('#scrLevels:not(.hide)');
   await card(page, 2); ok(await visible(page, '#tem'), 'Templo del dragón abre');
   await jsClick(page, '#leaveT'); await page.waitForSelector('#scrLevels:not(.hide)');
-  await pickKid(page, 'ola');
+  await pickKid(page, 'olivia');
   for (let i = 0; i < 3; i++) {
-    await card(page, i); ok(await visible(page, '#hud'), `Mundo ${i + 1} de Ola abre`);
+    await card(page, i); ok(await visible(page, '#hud'), `Mundo ${i + 1} de Olivia abre`);
     await jsClick(page, '#pause'); await jsClick(page, '#pMenu'); await page.waitForSelector('#scrLevels:not(.hide)');
   }
 }
@@ -123,11 +123,11 @@ for (const [name, w, h] of SIZES) {
   page.on('pageerror', e => errors.push(String(e)));
   await page.goto(BASE, { waitUntil: 'load' });
   await page.evaluate(async () => { await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; });
-  await page.waitForFunction(async () => (await caches.keys()).some(k => k.startsWith('trueno-ola-')), null, { timeout: 30000 });
+  await page.waitForFunction(async () => (await caches.keys()).some(k => k.startsWith('thiago-olivia-')), null, { timeout: 30000 });
   const missing = await page.evaluate(async () => {
     const src = await (await fetch('sw.js')).text();
     const files = [...src.match(/const FILES = \[([\s\S]*?)\]/)[1].matchAll(/'([^']+)'/g)].map(m => m[1]);
-    const c = await caches.open((await caches.keys()).find(k => k.startsWith('trueno-ola-')));
+    const c = await caches.open((await caches.keys()).find(k => k.startsWith('thiago-olivia-')));
     const out = [];
     for (const f of files) if (!(await c.match(f, { ignoreSearch: true }))) out.push(f);
     return out;
@@ -137,10 +137,10 @@ for (const [name, w, h] of SIZES) {
   await page.reload({ waitUntil: 'load' });
   await page.waitForFunction(() => document.getElementById('okrtTap')?.style.opacity === '1', null, { timeout: 15000 });
   await page.click('#okrtSplash');
-  await page.click('.kid[data-kid="trueno"]');
+  await page.click('.kid[data-kid="thiago"]');
   await page.waitForSelector('#scrLevels:not(.hide)');
   const n = await page.locator('#lvList .lv').count();
-  ok(n === 3 + NEW_WORLDS.filter(x => x.kid === 'trueno').length, `sin conexión: ${n} mundos de Trueno`);
+  ok(n === 3 + NEW_WORLDS.filter(x => x.kid === 'thiago').length, `sin conexión: ${n} mundos de Thiago`);
   ok(errors.length === 0, 'sin conexión: sin errores de página');
   await ctx.close();
 }

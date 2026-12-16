@@ -1,4 +1,4 @@
-// Operaciones de cálculo de los mundos de Trueno (lógica pura, sin DOM).
+// Operaciones de cálculo de los mundos de Thiago (lógica pura, sin DOM).
 //  - Universo del cubo, "Cálculo extremo": 4 niveles adaptativos y rondas de 8
 //    que mezclan sumas, restas, productos y divisiones o raíces.
 //  - Templo del dragón, prueba 2: a × b + c con tres respuestas verosímiles.

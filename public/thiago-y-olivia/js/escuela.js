@@ -1,4 +1,4 @@
-// Mundo "Escuela de Ola": colores, contar del 1 al 10 y primeras
+// Mundo "Escuela de Olivia" (4 años): colores, contar del 1 al 10 y primeras
 // letras. Todo guiado por voz, botones enormes, repetición a los 8 s sin tocar
 // y premio con animación. Ningún texto es imprescindible para jugar.
 import { T, testing, now as gnow, after, cancel, frame, cancelFrame, registerWorld, screen, load, save, celebrate, reduced, idle, sky, sparkles, star, rr, shadowText } from './nucleo.js';
@@ -85,11 +85,11 @@ function picture(g, pic, x, y, s) {
     g.strokeStyle = '#3a2a3a'; g.fillStyle = '#9b59ff';
     for (const [a, b] of [[-20, -16], [0, -16], [20, -16], [-10, 2], [10, 2], [0, 20], [-20, 20], [20, 20], [-10, 38], [10, 38]].slice(0, 9)) { g.beginPath(); g.arc(a, b, 11, 0, 7); g.fill(); g.stroke(); }
     g.fillStyle = '#3fbf5a'; g.beginPath(); g.ellipse(14, -36, 14, 7, -.5, 0, 7); g.fill(); g.stroke();
-  } else if (pic === 'ola' || pic === 'trueno') {
+  } else if (pic === 'olivia' || pic === 'thiago') {
     const im = faceImg(pic);
-    g.beginPath(); g.arc(0, 0, 48, 0, 7); g.fillStyle = pic === 'ola' ? '#ffd1e6' : '#ffe0e0'; g.fill();
+    g.beginPath(); g.arc(0, 0, 48, 0, 7); g.fillStyle = pic === 'olivia' ? '#ffd1e6' : '#ffe0e0'; g.fill();
     if (im.complete && im.naturalWidth) { g.save(); g.beginPath(); g.arc(0, 0, 46, 0, 7); g.clip(); g.drawImage(im, -46, -46, 92, 92); g.restore(); }
-    g.lineWidth = 5; g.strokeStyle = pic === 'ola' ? '#ff5c9a' : '#e11d2e'; g.beginPath(); g.arc(0, 0, 48, 0, 7); g.stroke();
+    g.lineWidth = 5; g.strokeStyle = pic === 'olivia' ? '#ff5c9a' : '#e11d2e'; g.beginPath(); g.arc(0, 0, 48, 0, 7); g.stroke();
   }
   g.restore();
 }
@@ -101,7 +101,7 @@ const LETTER_COLORS = ['#ff4d5e', '#2f7bff', '#2fc45a', '#ff8a1f', '#9b59ff', '#
 function home() {
   stopAct(); read();
   T().soundtrack.play('escuela');
-  S.title('La escuela de Ola'); S.extra(null);
+  S.title('La escuela de Olivia'); S.extra(null);
   S.main.innerHTML = `<div class="stage"><div class="acts">${L.ACTIVITIES.map((a, i) => `<button data-a="${i}" class="${data.done[a.id] ? 'ok' : ''}" aria-label="${a.name}"><canvas width="300" height="300"></canvas><span>${a.name}</span></button>`).join('')}</div></div>`;
   S.main.querySelectorAll('[data-a]').forEach(b => {
     const i = +b.dataset.a, g = b.querySelector('canvas').getContext('2d');
@@ -110,7 +110,7 @@ function home() {
     if (i === 2) { [['A', 70, 120, 0], ['E', 160, 90, 1], ['O', 230, 170, 4]].forEach(([l, x, y, c]) => { g.fillStyle = LETTER_COLORS[c]; rr(g, x - 48, y - 48, 96, 96, 20); g.fill(); shadowText(g, l, x, y + 4, 70); }); }
     b.onclick = () => { T().sfx.star(); start(i); };
   });
-  say('¡Hola, Ola! Elige un juego: los globos de colores, contar gatitos o las letras.');
+  say('¡Hola, Olivia! Elige un juego: los globos de colores, contar gatitos o las letras.');
   homeIdle?.stop(); homeIdle = idle(() => say('Toca los globos, los gatitos o las letras.'), 8000);
 }
 let homeIdle = null;
@@ -212,7 +212,7 @@ async function tap(o) {
   if (a.id === 'contar') { await countCats(a, c.n, 650, true); if (act !== a) return; }
   if (a.id === 'letras') { burst(a, o.x, o.y, o.col); say(L.PRAISE[a.round % L.PRAISE.length] + ' La ' + c.letter + '.'); }
   a.round++;
-  if (a.id === 'letras' && a.round === L.VOWELS_DONE) T().award('ola', 'escuela', 'vocales');
+  if (a.id === 'letras' && a.round === L.VOWELS_DONE) T().award('olivia', 'escuela', 'vocales');
   const total = a.id === 'colores' ? L.COLOR_ROUNDS : a.id === 'contar' ? L.COUNT_RANGES.length : L.LETTER_ROUNDS.length;
   a.timer = after(() => (a.round >= total ? reward() : nextRound()), 1700);
 }
@@ -240,10 +240,10 @@ function reward() {
   read();
   const first = !data.done[a.id];
   data.done[a.id] = true; write();
-  T().award('ola', 'escuela', a.id === 'letras' ? 'letras' : a.id);
+  T().award('olivia', 'escuela', a.id === 'letras' ? 'letras' : a.id);
   a.locked = true; a.objs = []; a.rewardT = gnow();
-  celebrate('¡Bravo, Ola!', 2600);
-  say('¡Bravo, Ola! ¡Lo has hecho genial!' + (first ? ' Tienes una pegatina nueva en tu álbum.' : ''));
+  celebrate('¡Bravo, Olivia!', 2600);
+  say('¡Bravo, Olivia! ¡Lo has hecho genial!' + (first ? ' Tienes una pegatina nueva en tu álbum.' : ''));
   a.cur = null;
   a.idle.stop();
   a.timer = after(() => {
@@ -320,7 +320,7 @@ function loop(now) {
   if (a.rewardT) {
     const k = Math.max(0.01, Math.min(1, (now - a.rewardT) / 700));
     star(g, W / 2, H * .34, Math.min(W, H) * .22 * (still ? 1 : k), '#ffd23f', '#c47f00');
-    const im = faceImg('ola');
+    const im = faceImg('olivia');
     if (im.complete && im.naturalWidth) { const s = Math.min(W, H) * .16 * (still ? 1 : k); g.save(); g.beginPath(); g.arc(W / 2, H * .34, s, 0, 7); g.clip(); g.drawImage(im, W / 2 - s, H * .34 - s, s * 2, s * 2); g.restore(); }
   }
   a.fx = a.fx.filter(p => (p.life -= dt) > 0);
@@ -344,7 +344,7 @@ function paintCard(g, w, h) {
 function launch() {
   if (!S) {
     const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
-    S = screen({ id: 'school', title: 'La escuela de Ola', accent: '#ff5c9a', bg: 'linear-gradient(#ffd6ec,#c9ecff)', onExit: () => stopAct(), pause: {
+    S = screen({ id: 'school', title: 'La escuela de Olivia', accent: '#ff5c9a', bg: 'linear-gradient(#ffd6ec,#c9ecff)', onExit: () => stopAct(), pause: {
       onResume() { if (act && act.cur && !act.locked) { say(act.cur.say); act.idle.poke(); } },
     } });
     S.root.style.color = '#1d2340';
@@ -352,7 +352,7 @@ function launch() {
   S.show(); home();
 }
 
-registerWorld({ id: 'escuela', order: 4, kid: 'ola', name: 'La escuela de Ola', hint: 'Colores · Contar · Letras', paint: paintCard, launch });
+registerWorld({ id: 'escuela', order: 4, kid: 'olivia', name: 'La escuela de Olivia', hint: 'Colores · Contar · Letras', paint: paintCard, launch });
 
 if (testing()) {
   window.TYO.test = window.TYO.test || {};

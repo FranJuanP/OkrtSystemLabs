@@ -43,7 +43,7 @@ export function start(host, { onHint, onDone } = {}) {
   const secs = () => (performance.now() - s.t0) / 1000;
   const tick = setInterval(() => { if (!s.done && host.isConnected) $('[data-clock]').textContent = K.clockText(secs()); }, 250);
   info();
-  say(`Examen final, Trueno. El cubo está mezclado con ${depth} giros. Si lo resuelves sin pistas, ganas el oro.`);
+  say(`Examen final, Thiago. El cubo está mezclado con ${depth} giros. Si lo resuelves sin pistas, ganas el oro.`);
 
   async function onMove(m) {
     if (s.done || cube.busy) return;

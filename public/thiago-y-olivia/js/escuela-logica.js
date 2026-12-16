@@ -1,9 +1,9 @@
-// Lógica pura de la Escuela de Ola: rondas de colores, contar y
+// Lógica pura de la Escuela de Olivia (4 años): rondas de colores, contar y
 // letras. Todo se dice por voz; los textos de aquí son lo que se pronuncia.
 
 export const COLORS = [
   { id: 'rojo', hex: '#ff3b4e' }, { id: 'azul', hex: '#2f7bff' }, { id: 'amarillo', hex: '#ffd21f' },
-  { id: 'verde', hex: '#2fc45a' }, { id: 'naranja', hex: '#ff8a1f' }, { id: 'morado', hex: '#9b59ff' }, { id: 'guiaVerde', hex: '#ff6fb5' },
+  { id: 'verde', hex: '#2fc45a' }, { id: 'naranja', hex: '#ff8a1f' }, { id: 'morado', hex: '#9b59ff' }, { id: 'rosa', hex: '#ff6fb5' },
 ];
 
 export function rng(seed = Date.now()) {
@@ -44,28 +44,28 @@ export function countAloud(n) {
   return `${list}. ¡${NUMBERS[n][0].toUpperCase() + NUMBERS[n].slice(1)} gatitos!`;
 }
 
-/* ---------- letras: primero las vocales, luego la O de Ola y la T de Trueno ---------- */
+/* ---------- letras: primero las vocales, luego la O de Olivia y la T de Thiago ---------- */
 export const LETTER_ROUNDS = [
   { letter: 'A', word: 'árbol', pic: 'arbol', from: 'AEIOU' },
   { letter: 'E', word: 'estrella', pic: 'estrella', from: 'AEIOU' },
   { letter: 'I', word: 'iglú', pic: 'iglu', from: 'AEIOU' },
   { letter: 'O', word: 'oso', pic: 'oso', from: 'AEIOU' },
   { letter: 'U', word: 'uvas', pic: 'uvas', from: 'AEIOU' },
-  { letter: 'O', word: 'Ola', pic: 'ola', from: 'OTAE' },
-  { letter: 'T', word: 'Trueno', pic: 'trueno', from: 'TOIU' },
+  { letter: 'O', word: 'Olivia', pic: 'olivia', from: 'OTAE' },
+  { letter: 'T', word: 'Thiago', pic: 'thiago', from: 'TOIU' },
 ];
 export const VOWELS_DONE = 5; // tras la quinta ronda se gana la pegatina de las vocales
 export function letterRound(r, rnd) {
   const L = LETTER_ROUNDS[r];
   const others = shuffle([...L.from].filter(x => x !== L.letter), rnd).slice(0, 2);
-  const say = L.pic === 'ola' ? 'Ola empieza por O. ¿Dónde está la O?'
-    : L.pic === 'trueno' ? 'Trueno empieza por T. ¿Dónde está la T?'
+  const say = L.pic === 'olivia' ? 'Olivia empieza por O. ¿Dónde está la O?'
+    : L.pic === 'thiago' ? 'Thiago empieza por T. ¿Dónde está la T?'
       : `${L.letter} de ${L.word}. ¿Dónde está la ${L.letter}?`;
   return { ...L, options: shuffle([L.letter, ...others], rnd), say };
 }
 
 /* ---------- frases (siempre en positivo) ---------- */
-export const PRAISE = ['¡Muy bien, Ola!', '¡Bravo!', '¡Lo has encontrado!', '¡Qué lista eres!', '¡Genial, Ola!'];
+export const PRAISE = ['¡Muy bien, Olivia!', '¡Bravo!', '¡Lo has encontrado!', '¡Qué lista eres!', '¡Genial, Olivia!'];
 export const retryColor = (picked, target) => `Ese es el ${picked}. ¡Busca el ${target}!`;
 export const retryLetter = (picked, target) => `Esa es la ${picked}. ¡Busca la ${target}!`;
 export const ACTIVITIES = [
