@@ -48,6 +48,8 @@ jobs:
   navegador:
     name: Navegador
     runs-on: ubuntu-latest
+    # Hoy tarda unos 15 min; con 40 un cuelgue no se come las 6 h por defecto.
+    timeout-minutes: 40
     # Si las unitarias fallan, no se gasta un navegador en averiguarlo.
     needs: unitarias
     steps:
@@ -57,8 +59,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+        timeout-minutes: 5
 
       - name: Instalar Chromium y WebKit
+        timeout-minutes: 8
         # Chromium para todas las pruebas y WebKit para tests/navegacion.mjs,
         # que comprueba el comportamiento de Safari en iPhone. Firefox no se
         # usa. Antes solo se instalaba Chromium y navegacion.mjs fallaba al
@@ -66,9 +70,11 @@ jobs:
         run: npx playwright install --with-deps chromium webkit
 
       - name: Construir
+        timeout-minutes: 5
         run: npm run build
 
       - name: Servir el build
+        timeout-minutes: 2
         # Se sirve el BUILD, no el servidor de desarrollo: es lo que se
         # publica, con su minificación, sus nombres con hash y su service
         # worker. Probar otra cosa sería probar otra cosa.
@@ -86,18 +92,30 @@ jobs:
           echo "el servidor no ha arrancado"; cat preview.log; exit 1
 
       - name: Prueba de humo
-        run: npm run smoke
+        timeout-minutes: 8
+        run: |
+          set -o pipefail
+          mkdir -p tests/registro
+          npm run smoke 2>&1 | tee tests/registro/humo.log
 
       - name: Resto de pruebas
-        run: npm test
+        timeout-minutes: 30
+        run: |
+          set -o pipefail
+          mkdir -p tests/registro
+          npm test 2>&1 | tee tests/registro/pruebas.log
 
       - name: Guardar las capturas y el registro si algo falla
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: capturas-y-registro
+          # Las suites son scripts propios con Playwright (no @playwright/test):
+          # no hay informe HTML de Playwright; van su salida completa y las
+          # capturas que guardan al fallar (tests/shots/).
           path: |
             tests/shots/
+            tests/registro/
             preview.log
           retention-days: 7
           if-no-files-found: ignore

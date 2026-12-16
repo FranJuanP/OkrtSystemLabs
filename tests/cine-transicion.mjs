@@ -18,6 +18,7 @@
 import { chromium } from 'playwright';
 import { createRequire } from 'node:module';
 import { relojCine } from './reloj-cine.mjs';
+import { capturaSiFalla } from './captura-fallo.mjs';
 
 const sharp = createRequire(import.meta.url)('sharp');
 const BASE = (process.argv.includes('--base') ? process.argv[process.argv.indexOf('--base') + 1] : 'http://localhost:8080/OkrtSystemLabs').replace(/\/$/, '');
@@ -110,6 +111,7 @@ try {
       info(`vuelo ${nombre}: media del fotograma −${Math.max(0, pct(minCuadroLargo, v.antes.cuadro))} % en el pico (entra espacio negro en el encuadre al subir)`);
     }
   } finally {
+    await capturaSiFalla(p, 'cine-transicion', 0, fallos);
     await ctx.close();
   }
 
@@ -126,6 +128,7 @@ try {
     if (e && e.asentado && !e.volando && t === 'Sin movimiento B') ok('prefers-reduced-motion: salto directo al plano, sin vuelo, y el rótulo cambia');
     else mal('prefers-reduced-motion: ' + JSON.stringify({ e, t }));
   } finally {
+    await capturaSiFalla(r.p, 'cine-transicion-sin-movimiento', 0, fallos);
     await r.ctx.close();
   }
 } catch (err) {

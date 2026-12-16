@@ -24,3 +24,4 @@ data/ioda-historico.json
 # Cachés de los descargadores (GDELT incremental, histórico de IODA). En
 # Actions las conserva actions/cache entre ejecuciones.
 .cache/
+tests/registro/

@@ -1,32 +1,40 @@
 /**
- * Reloj de las e2e de CINE. CINE solo enseña sucesos recientes
- * (cine-actualidad.js); con los datos fijos de las pruebas, la reserva se
- * vaciaría con los días. Se fija el «ahora» de CINE a una hora después de
- * la descarga del events.json servido, y la fixture de USGS se desplaza
- * para que su sismo más nuevo sea de dos horas antes.
+ * Reloj y datos fijos de las e2e de CINE.
+ *
+ * CINE solo enseña sucesos recientes (cine-actualidad.js). Con datos
+ * reales, la reserva depende del día en que se corra; en CI, además, no hay
+ * data/events.json ni data/ioda.json (no se versionan). Así que las e2e de
+ * CINE sirven siempre los mismos datos (tests/fixtures/events-cine.json e
+ * ioda-cine.json, copias de los publicados el 14 dic 2026), fijan el
+ * «ahora» de CINE a una hora después de su descarga, sirven la fixture de
+ * USGS con sus horas desplazadas a ese reloj y cortan el resto de la red.
  */
 import { readFileSync } from 'node:fs';
 
-const raiz = new URL('../', import.meta.url);
-export const AHORA_CINE = (() => {
-  try {
-    const d = JSON.parse(readFileSync(new URL('dist/data/events.json', raiz), 'utf8'));
-    const t = Date.parse(d.descargado);
-    if (Number.isFinite(t)) return t + 3600e3;
-  } catch (_e) { /* sin build */ }
-  return Date.now();
-})();
+const fixture = (f) => readFileSync(new URL('./fixtures/' + f, import.meta.url), 'utf8');
+const EVENTOS = fixture('events-cine.json');
+const IODA = fixture('ioda-cine.json');
+export const AHORA_CINE = Date.parse(JSON.parse(EVENTOS).descargado) + 3600e3;
 
-/** Fija el reloj de CINE en el contexto (antes de cargar la página). */
-export async function relojCine(ctx, masMs = 0) {
-  await ctx.addInitScript((t) => { window.__AETHER_AHORA_CINE__ = t; }, AHORA_CINE + masMs);
-}
-
-/** La fixture de USGS con sus horas desplazadas al reloj de CINE. */
+/** La fixture de USGS con sus horas desplazadas al reloj de CINE (el sismo más nuevo, 2 h antes). */
 export function usgsAlDia() {
-  const g = JSON.parse(readFileSync(new URL('tests/fixtures/usgs.json', raiz), 'utf8'));
+  const g = JSON.parse(fixture('usgs.json'));
   const ts = g.features.map((f) => Number(f.properties && f.properties.time)).filter(Number.isFinite);
   const delta = AHORA_CINE - 2 * 3600e3 - Math.max(...ts);
   for (const f of g.features) if (f.properties && Number.isFinite(Number(f.properties.time))) f.properties.time = Number(f.properties.time) + delta;
   return JSON.stringify(g);
+}
+
+const json = (body) => ({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body });
+
+/**
+ * Fija el reloj de CINE y los datos en el contexto (antes de cargar la
+ * página). `masMs` adelanta el reloj (p. ej. para probar la ampliación).
+ */
+export async function relojCine(ctx, masMs = 0) {
+  await ctx.addInitScript((t) => { window.__AETHER_AHORA_CINE__ = t; }, AHORA_CINE + masMs);
+  const usgs = usgsAlDia();
+  await ctx.route(/^https?:\/\/(?!localhost)/i, (r) => (/earthquake\.usgs\.gov/i.test(r.request().url()) ? r.fulfill(json(usgs)) : r.abort('connectionrefused')));
+  await ctx.route(/\/data\/events\.json/, (r) => r.fulfill(json(EVENTOS)));
+  await ctx.route(/\/data\/ioda\.json/, (r) => r.fulfill(json(IODA)));
 }

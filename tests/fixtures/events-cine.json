@@ -1,0 +1,4496 @@
+{
+ "esquema": 1,
+ "descargado": "2026-12-14T23:37:15.193Z",
+ "fuentes": {
+  "usgs": {
+   "estado": "ok",
+   "eventos": 30,
+   "etiqueta": "USGS"
+  },
+  "nasa": {
+   "estado": "ok",
+   "eventos": 24,
+   "etiqueta": "NASA EONET"
+  },
+  "who": {
+   "estado": "ok",
+   "eventos": 20,
+   "etiqueta": "OMS · Disease Outbreak News"
+  },
+  "relief": {
+   "estado": "pendiente",
+   "eventos": 0,
+   "etiqueta": "ReliefWeb OCHA",
+   "motivo": "ReliefWeb retiró la API v1 (410 Gone) y la v2 exige un «appname» aprobado por ellos.",
+   "como_arreglarlo": "Solicitar un appname en https://apidoc.reliefweb.int/, añadir URLS.reliefweb y volver a enchufarla en el motor y en tools/fetch-events.mjs."
+  },
+  "gdacs": {
+   "estado": "ok",
+   "eventos": 4,
+   "etiqueta": "GDACS",
+   "duplicados_fuera": 5,
+   "atribucion": {
+    "nombre": "GDACS",
+    "largo": "Global Disaster Alert and Coordination System",
+    "quien": "Naciones Unidas (OCHA, UNOSAT) y Comisión Europea (JRC, ECHO)",
+    "url": "https://www.gdacs.org/",
+    "terminos": "https://www.gdacs.org/About/termofuse.aspx",
+    "aviso": "Alertas automáticas calculadas por algoritmos, sin revisión humana previa."
+   }
+  },
+  "gdelt": {
+   "estado": "ok",
+   "eventos": 8,
+   "etiqueta": "GDELT"
+  },
+  "swpc": {
+   "estado": "ok",
+   "eventos": 0,
+   "etiqueta": "NOAA SWPC · clima espacial"
+  },
+  "gdeltgeo": {
+   "estado": "ok",
+   "eventos": 25,
+   "etiqueta": "GDELT · eventos geolocalizados"
+  },
+  "mercados": {
+   "estado": "ok",
+   "eventos": 0,
+   "etiqueta": "Polymarket · Manifold",
+   "mercados": 1164,
+   "fallos": 0
+  }
+ },
+ "eventos": [
+  {
+   "id": "gdeltgeo_1338030605",
+   "source": "GDELT · eventos",
+   "fuente": "gdeltgeo",
+   "cat": "conflict",
+   "familia": "sinatribuir",
+   "lat": 42.2506,
+   "lng": -75.833,
+   "ubicacionAproximada": false,
+   "title": "Uso de fuerza convencional · Broome County, Nueva York, Estados Unidos",
+   "location": "Broome County, Nueva York, Estados Unidos",
+   "time": "2026-12-14T22:45:00.000Z",
+   "severity": "HIGH",
+   "url": "https://fox17.com/news/nation-world/middle-school-band-teacher-facing-child-sex-crime-charges-found-dead-at-broome-county-jail",
+   "paises": [
+    "USA"
+   ],
+   "detail": "Violencia sin atribuir: suceso codificado por GDELT (CAMEO 190) a partir de 30 artículos de 3 fuentes. Es cobertura mediática: no es un recuento de víctimas.",
+   "impacts": {
+    "TIPO": "Uso de fuerza convencional (CAMEO 190)",
+    "FUENTES": "3",
+    "ARTÍCULOS": "30",
+    "Escala Goldstein (teórica)": "-10,0"
+   },
+   "ayuda": {
+    "Escala Goldstein (teórica)": "Valor que la escala de Goldstein asigna al TIPO de evento CAMEO, de −10 (más conflictivo) a +10 (más cooperativo). Es el mismo para todos los sucesos de ese tipo: no mide la intensidad de este suceso concreto."
+   }
+  },
+  {
+   "id": "usgs_us7000u66z",
+   "source": "USGS",
+   "cat": "seismic",
+   "lat": -28.7387,
+   "lng": 74.1516,
+   "familia": "sismo",
+   "title": "M4.8 · Mid-Indian Ridge",
+   "location": "Mid-Indian Ridge",
+   "lugarOriginal": "Mid-Indian Ridge",
+   "time": "2026-12-14T21:03:25.044Z",
+   "severity": "LOW",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u66z",
+   "detail": "Terremoto de magnitud 4.8 registrado en Mid-Indian Ridge. Profundidad: 10.0 km. Estado USGS: revisado.",
+   "impacts": {
+    "MAGNITUD": "4.8",
+    "PROFUNDIDAD": "10 km",
+    "PAGER": "Sin dato",
+    "TSUNAMI": "NO"
+   },
+   "isNew": false,
+   "fuente": "usgs",
+   "paises": []
+  },
+  {
+   "id": "usgs_us7000u66t",
+   "source": "USGS",
+   "cat": "seismic",
+   "lat": 44.1877,
+   "lng": 152.7548,
+   "familia": "sismo",
+   "title": "M4.5 · east of the Kuril Islands",
+   "location": "east of the Kuril Islands",
+   "lugarOriginal": "east of the Kuril Islands",
+   "time": "2026-12-14T20:42:22.966Z",
+   "severity": "LOW",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u66t",
+   "detail": "Terremoto de magnitud 4.5 registrado en east of the Kuril Islands. Profundidad: 10.0 km. Estado USGS: revisado.",
+   "impacts": {
+    "MAGNITUD": "4.5",
+    "PROFUNDIDAD": "10 km",
+    "PAGER": "Sin dato",
+    "TSUNAMI": "NO"
+   },
+   "isNew": false,
+   "fuente": "usgs",
+   "paises": []
+  },
+  {
+   "id": "gdeltgeo_1338009713",
+   "source": "GDELT · eventos",
+   "fuente": "gdeltgeo",
+   "cat": "conflict",
+   "familia": "sinatribuir",
+   "lat": 43.6667,
+   "lng": -79.4167,
+   "ubicacionAproximada": false,
+   "title": "Uso de fuerza convencional · Toronto, Canadá",
+   "location": "Toronto, Canadá",
+   "time": "2026-12-14T20:00:00.000Z",
+   "severity": "HIGH",
+   "url": "https://nationalpost.com/press-releases/pr-newswire/icd-board-of-directors-appoints-matthew-fortier-as-president-and-chief-executive-officer/",
+   "paises": [
+    "CAN"
+   ],
+   "detail": "Violencia sin atribuir: suceso codificado por GDELT (CAMEO 190) a partir de 50 artículos de 5 fuentes. Es cobertura mediática: no es un recuento de víctimas.",
+   "impacts": {
+    "TIPO": "Uso de fuerza convencional (CAMEO 190)",
+    "FUENTES": "5",
+    "ARTÍCULOS": "50",
+    "Escala Goldstein (teórica)": "-10,0"
+   },
+   "ayuda": {
+    "Escala Goldstein (teórica)": "Valor que la escala de Goldstein asigna al TIPO de evento CAMEO, de −10 (más conflictivo) a +10 (más cooperativo). Es el mismo para todos los sucesos de ese tipo: no mide la intensidad de este suceso concreto."
+   }
+  },
+  {
+   "id": "gdeltgeo_1338005501",
+   "source": "GDELT · eventos",
+   "fuente": "gdeltgeo",
+   "cat": "conflict",
+   "familia": "conflicto",
+   "lat": 31.4167,
+   "lng": 34.3333,
+   "ubicacionAproximada": false,
+   "title": "Uso de fuerza convencional · Gaza, Israel",
+   "location": "Gaza, Israel",
+   "time": "2026-12-14T19:30:00.000Z",
+   "severity": "MEDIUM",
+   "url": "https://www.thepeterboroughexaminer.com/news/world/middle-east/what-to-know-about-israel-s-newly-launched-commission-of-inquiry-into-the-oct-7-attack/article_4924f00c-155b-5e4c-b930-97369b453135.html",
+   "paises": [
+    "ISR"
+   ],
+   "detail": "Conflicto: suceso codificado por GDELT (CAMEO 190) a partir de 2 artículos de 2 fuentes. Es cobertura mediática: no es un recuento de víctimas.",
+   "impacts": {
+    "TIPO": "Uso de fuerza convencional (CAMEO 190)",
+    "FUENTES": "2",
+    "ARTÍCULOS": "2",
+    "Escala Goldstein (teórica)": "-10,0"
+   },
+   "ayuda": {
+    "Escala Goldstein (teórica)": "Valor que la escala de Goldstein asigna al TIPO de evento CAMEO, de −10 (más conflictivo) a +10 (más cooperativo). Es el mismo para todos los sucesos de ese tipo: no mide la intensidad de este suceso concreto."
+   }
+  },
+  {
+   "id": "gdelt_0_0",
+   "source": "GDELT",
+   "cat": "conflict",
+   "title": "G20 Zirvesinde açıkladı ! Putinden Ukrayna ile barış için iki şart",
+   "location": "Turkey",
+   "time": "2026-12-14T17:45:00.000Z",
+   "severity": "HIGH",
+   "url": "https://www.haberler.com/haberler/g20-zirvesinde-acikladi-putinden-ukrayna-ile-20525405-haberi/",
+   "detail": "Evento detectado por sistema GDELT en tiempo real. Fuente: haberler.com. Tono analítico: —. Cobertura: Turkey.",
+   "impacts": {
+    "TONO": "—",
+    "FUENTE": "haberler.com",
+    "PAÍS": "Turkey",
+    "GDELT": "ACTIVO"
+   },
+   "isNew": true,
+   "fuente": "gdelt",
+   "paises": []
+  },
+  {
+   "id": "gdelt_0_1",
+   "source": "GDELT",
+   "cat": "conflict",
+   "title": "Pide México a Rusia y Ucrania frenar reclutamiento de connacionales para la guerra",
+   "location": "Mexico",
+   "time": "2026-12-14T17:45:00.000Z",
+   "severity": "MEDIUM",
+   "url": "https://www.nvinoticias.com/nacional/pide-mexico-rusia-y-ucrania-frenar-reclutamiento-de-connacionales-para-la-guerra/197499",
+   "detail": "Evento detectado por sistema GDELT en tiempo real. Fuente: nvinoticias.com. Tono analítico: —. Cobertura: Mexico.",
+   "impacts": {
+    "TONO": "—",
+    "FUENTE": "nvinoticias.",
+    "PAÍS": "Mexico",
+    "GDELT": "ACTIVO"
+   },
+   "isNew": true,
+   "fuente": "gdelt",
+   "paises": []
+  },
+  {
+   "id": "gdelt_0_2",
+   "source": "GDELT",
+   "cat": "conflict",
+   "title": "Британская разведка прогнозирует увеличение российских операций против НАТО",
+   "location": "Israel",
+   "time": "2026-12-14T17:45:00.000Z",
+   "severity": "MEDIUM",
+   "url": "https://news.israelinfo.co.il/150948",
+   "detail": "Evento detectado por sistema GDELT en tiempo real. Fuente: news.israelinfo.co.il. Tono analítico: —. Cobertura: Israel.",
+   "impacts": {
+    "TONO": "—",
+    "FUENTE": "news.israeli",
+    "PAÍS": "Israel",
+    "GDELT": "ACTIVO"
+   },
+   "isNew": true,
+   "fuente": "gdelt",
+   "paises": []
+  },
+  {
+   "id": "gdelt_0_3",
+   "source": "GDELT",
+   "cat": "conflict",
+   "title": "Two Indians missing , three injured after attack on ship off Oman coast",
+   "location": "India",
+   "time": "2026-12-14T17:45:00.000Z",
+   "severity": "MEDIUM",
+   "url": "https://scroll.in/latest/1097745/two-indians-missing-three-injured-after-attack-on-ship-off-oman-coast",
+   "detail": "Evento detectado por sistema GDELT en tiempo real. Fuente: scroll.in. Tono analítico: —. Cobertura: India.",
+   "impacts": {
+    "TONO": "—",
+    "FUENTE": "scroll.in",
+    "PAÍS": "India",
+    "GDELT": "ACTIVO"
+   },
+   "isNew": true,
+   "fuente": "gdelt",
+   "paises": []
+  },
+  {
+   "id": "gdelt_0_4",
+   "source": "GDELT",
+   "cat": "conflict",
+   "title": "  Not an invasion : Putin defends Ukraine conflict , blasts western sanctions at G20 summit",
+   "location": "India",
+   "time": "2026-12-14T17:45:00.000Z",
+   "severity": "MEDIUM",
+   "url": "https://timesofindia.indiatimes.com/world/us/not-an-invasion-putin-defends-ukraine-conflict-blasts-western-sanctions-at-g20-summit/articleshow/136735677.cms",
+   "detail": "Evento detectado por sistema GDELT en tiempo real. Fuente: timesofindia.indiatimes.com. Tono analítico: —. Cobertura: India.",
+   "impacts": {
+    "TONO": "—",
+    "FUENTE": "timesofindia",
+    "PAÍS": "India",
+    "GDELT": "ACTIVO"
+   },
+   "isNew": true,
+   "fuente": "gdelt",
+   "paises": []
+  },
+  {
+   "id": "gdelt_0_5",
+   "source": "GDELT",
+   "cat": "conflict",
+   "title": "ইউক্রেনের সঙ্গে তিন দফা যুদ্ধবিরতির ঘোষণা রাশিয়ার",
+   "location": "Bangladesh",
+   "time": "2026-12-14T17:45:00.000Z",
+   "severity": "MEDIUM",
+   "url": "https://www.ntvbd.com/world/news-1852381",
+   "detail": "Evento detectado por sistema GDELT en tiempo real. Fuente: ntvbd.com. Tono analítico: —. Cobertura: Bangladesh.",
+   "impacts": {
+    "TONO": "—",
+    "FUENTE": "ntvbd.com",
+    "PAÍS": "Bangladesh",
+    "GDELT": "ACTIVO"
+   },
+   "isNew": true,
+   "fuente": "gdelt",
+   "paises": []
+  },
+  {
+   "id": "gdelt_0_6",
+   "source": "GDELT",
+   "cat": "conflict",
+   "title": "Rusia anunció una tregua en Ucrania por Navidad y Año Nuevo : cuál fue la respuesta de Zelensky - Moscú fijó tres pausas militares entre diciembre y enero que abarcan Navidad , Año Nuevo y la Navidad ortodoxa . El presidente ucraniano apoyó la medida...",
+   "location": "Argentina",
+   "time": "2026-12-14T17:45:00.000Z",
+   "severity": "MEDIUM",
+   "url": "https://www.elliberal.com.ar/nota/101063/2026/12/rusia-anuncio-una-tregua-en-ucrania-por-navidad-y-ano-nuevo--cual-fue-la-respuesta-de-zelensky",
+   "detail": "Evento detectado por sistema GDELT en tiempo real. Fuente: elliberal.com.ar. Tono analítico: —. Cobertura: Argentina.",
+   "impacts": {
+    "TONO": "—",
+    "FUENTE": "elliberal.co",
+    "PAÍS": "Argentina",
+    "GDELT": "ACTIVO"
+   },
+   "isNew": true,
+   "fuente": "gdelt",
+   "paises": []
+  },
+  {
+   "id": "gdelt_0_7",
+   "source": "GDELT",
+   "cat": "conflict",
+   "title": "Russia  almost certainly  does not want war with NATO",
+   "location": "United Kingdom",
+   "time": "2026-12-14T17:45:00.000Z",
+   "severity": "MEDIUM",
+   "url": "http://www.theuknews.com/news/279503243/russia-almost-certainly-does-not-want-war-with-nato-uk-intelligence",
+   "detail": "Evento detectado por sistema GDELT en tiempo real. Fuente: theuknews.com. Tono analítico: —. Cobertura: United Kingdom.",
+   "impacts": {
+    "TONO": "—",
+    "FUENTE": "theuknews.co",
+    "PAÍS": "United Kin",
+    "GDELT": "ACTIVO"
+   },
+   "isNew": true,
+   "fuente": "gdelt",
+   "paises": []
+  },
+  {
+   "id": "gdeltgeo_1337988095",
+   "source": "GDELT · eventos",
+   "fuente": "gdeltgeo",
+   "cat": "conflict",
+   "familia": "sinatribuir",
+   "lat": 40.9937,
+   "lng": -76.7891,
+   "ubicacionAproximada": false,
+   "title": "Enfrentamiento con armas ligeras · Pottsgrove, Pensilvania, Estados Unidos",
+   "location": "Pottsgrove, Pensilvania, Estados Unidos",
+   "time": "2026-12-14T17:30:00.000Z",
+   "severity": "HIGH",
+   "url": "https://13wham.com/news/nation-world/philadelphia-firefighter-shot-and-killed-after-mistakenly-going-to-neighbors-home-family-says-richard-thomas",
+   "paises": [
+    "USA"
+   ],
+   "detail": "Violencia sin atribuir: suceso codificado por GDELT (CAMEO 193) a partir de 40 artículos de 4 fuentes. Es cobertura mediática: no es un recuento de víctimas.",
+   "impacts": {
+    "TIPO": "Enfrentamiento con armas ligeras (CAMEO 193)",
+    "FUENTES": "4",
+    "ARTÍCULOS": "40",
+    "Escala Goldstein (teórica)": "-10,0"
+   },
+   "ayuda": {
+    "Escala Goldstein (teórica)": "Valor que la escala de Goldstein asigna al TIPO de evento CAMEO, de −10 (más conflictivo) a +10 (más cooperativo). Es el mismo para todos los sucesos de ese tipo: no mide la intensidad de este suceso concreto."
+   }
+  },
+  {
+   "id": "gdeltgeo_1337988939",
+   "source": "GDELT · eventos",
+   "fuente": "gdeltgeo",
+   "cat": "conflict",
+   "familia": "sinatribuir",
+   "lat": 39.9523,
+   "lng": -75.1638,
+   "ubicacionAproximada": false,
+   "title": "Uso de fuerza convencional · Filadelfia, Pensilvania, Estados Unidos",
+   "location": "Filadelfia, Pensilvania, Estados Unidos",
+   "time": "2026-12-14T17:30:00.000Z",
+   "severity": "HIGH",
+   "url": "https://13wham.com/news/nation-world/philadelphia-firefighter-shot-and-killed-after-mistakenly-going-to-neighbors-home-family-says-richard-thomas",
+   "paises": [
+    "USA"
+   ],
+   "detail": "Violencia sin atribuir: suceso codificado por GDELT (CAMEO 190) a partir de 40 artículos de 4 fuentes. Es cobertura mediática: no es un recuento de víctimas.",
+   "impacts": {
+    "TIPO": "Uso de fuerza convencional (CAMEO 190)",
+    "FUENTES": "4",
+    "ARTÍCULOS": "40",
+    "Escala Goldstein (teórica)": "-10,0"
+   },
+   "ayuda": {
+    "Escala Goldstein (teórica)": "Valor que la escala de Goldstein asigna al TIPO de evento CAMEO, de −10 (más conflictivo) a +10 (más cooperativo). Es el mismo para todos los sucesos de ese tipo: no mide la intensidad de este suceso concreto."
+   }
+  },
+  {
+   "id": "usgs_us7000u64m",
+   "source": "USGS",
+   "cat": "seismic",
+   "lat": 19.6776,
+   "lng": 146.1037,
+   "familia": "sismo",
+   "title": "M4.6 · Mariana Islands region",
+   "location": "Mariana Islands region",
+   "lugarOriginal": "Mariana Islands region",
+   "time": "2026-12-14T16:20:51.525Z",
+   "severity": "LOW",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u64m",
+   "detail": "Terremoto de magnitud 4.6 registrado en Mariana Islands region. Profundidad: 62.4 km. Estado USGS: revisado.",
+   "impacts": {
+    "MAGNITUD": "4.6",
+    "PROFUNDIDAD": "62 km",
+    "PAGER": "Sin dato",
+    "TSUNAMI": "NO"
+   },
+   "isNew": false,
+   "fuente": "usgs",
+   "paises": []
+  },
+  {
+   "id": "gdeltgeo_1337977247",
+   "source": "GDELT · eventos",
+   "fuente": "gdeltgeo",
+   "cat": "conflict",
+   "familia": "seguridad",
+   "lat": 28.9764,
+   "lng": 62.4345,
+   "ubicacionAproximada": false,
+   "title": "Uso de fuerza convencional · Reko Diq, Pakistán",
+   "location": "Reko Diq, Pakistán",
+   "time": "2026-12-14T16:15:00.000Z",
+   "severity": "MEDIUM",
+   "url": "https://thefrontierpost.com/pakistan-court-stikes-down-expulsion-order-for-afghan-medical-students/",
+   "paises": [
+    "PAK"
+   ],
+   "detail": "Seguridad: suceso codificado por GDELT (CAMEO 190) a partir de 18 artículos de 2 fuentes. Es cobertura mediática: no es un recuento de víctimas.",
+   "impacts": {
+    "TIPO": "Uso de fuerza convencional (CAMEO 190)",
+    "FUENTES": "2",
+    "ARTÍCULOS": "18",
+    "Escala Goldstein (teórica)": "-10,0"
+   },
+   "ayuda": {
+    "Escala Goldstein (teórica)": "Valor que la escala de Goldstein asigna al TIPO de evento CAMEO, de −10 (más conflictivo) a +10 (más cooperativo). Es el mismo para todos los sucesos de ese tipo: no mide la intensidad de este suceso concreto."
+   }
+  },
+  {
+   "id": "gdeltgeo_1337977246",
+   "source": "GDELT · eventos",
+   "fuente": "gdeltgeo",
+   "cat": "conflict",
+   "familia": "seguridad",
+   "lat": 33.7,
+   "lng": 73.1667,
+   "ubicacionAproximada": false,
+   "title": "Uso de fuerza convencional · Islamabad, Pakistán",
+   "location": "Islamabad, Pakistán",
+   "time": "2026-12-14T16:15:00.000Z",
+   "severity": "MEDIUM",
+   "url": "https://thefrontierpost.com/pakistan-court-stikes-down-expulsion-order-for-afghan-medical-students/",
+   "paises": [
+    "PAK"
+   ],
+   "detail": "Seguridad: suceso codificado por GDELT (CAMEO 190) a partir de 2 artículos de 2 fuentes. Es cobertura mediática: no es un recuento de víctimas.",
+   "impacts": {
+    "TIPO": "Uso de fuerza convencional (CAMEO 190)",
+    "FUENTES": "2",
+    "ARTÍCULOS": "2",
+    "Escala Goldstein (teórica)": "-10,0"
+   },
+   "ayuda": {
+    "Escala Goldstein (teórica)": "Valor que la escala de Goldstein asigna al TIPO de evento CAMEO, de −10 (más conflictivo) a +10 (más cooperativo). Es el mismo para todos los sucesos de ese tipo: no mide la intensidad de este suceso concreto."
+   }
+  },
+  {
+   "id": "gdeltgeo_1337970322",
+   "source": "GDELT · eventos",
+   "fuente": "gdeltgeo",
+   "cat": "conflict",
+   "familia": "conflicto",
+   "lat": 8,
+   "lng": 38,
+   "ubicacionAproximada": true,
+   "title": "Uso de fuerza convencional · Etiopía",
+   "location": "Etiopía",
+   "time": "2026-12-14T15:30:00.000Z",
+   "severity": "MEDIUM",
+   "url": "https://www.advocate-news.com/2026/12/14/iran-drone-attack-kuwait-air-base-mideast-news/",
+   "paises": [
+    "ETH"
+   ],
+   "detail": "Conflicto: suceso codificado por GDELT (CAMEO 190) a partir de 16 artículos de 2 fuentes. Ubicación aproximada: GDELT solo da el país. Es cobertura mediática: no es un recuento de víctimas.",
+   "impacts": {
+    "TIPO": "Uso de fuerza convencional (CAMEO 190)",
+    "FUENTES": "2",
+    "ARTÍCULOS": "16",
+    "Escala Goldstein (teórica)": "-10,0"
+   },
+   "ayuda": {
+    "Escala Goldstein (teórica)": "Valor que la escala de Goldstein asigna al TIPO de evento CAMEO, de −10 (más conflictivo) a +10 (más cooperativo). Es el mismo para todos los sucesos de ese tipo: no mide la intensidad de este suceso concreto."
+   }
+  },
+  {
+   "id": "gdeltgeo_1337970321",
+   "source": "GDELT · eventos",
+   "fuente": "gdeltgeo",
+   "cat": "conflict",
+   "familia": "conflicto",
+   "lat": 15.5881,
+   "lng": 32.5342,
+   "ubicacionAproximada": false,
+   "title": "Uso de fuerza convencional · Jartum, Sudán",
+   "location": "Jartum, Sudán",
+   "time": "2026-12-14T15:30:00.000Z",
+   "severity": "MEDIUM",
+   "url": "https://www.advocate-news.com/2026/12/14/iran-drone-attack-kuwait-air-base-mideast-news/",
+   "paises": [
+    "SDN"
+   ],
+   "detail": "Conflicto: suceso codificado por GDELT (CAMEO 190) a partir de 4 artículos de 2 fuentes. Es cobertura mediática: no es un recuento de víctimas.",
+   "impacts": {
+    "TIPO": "Uso de fuerza convencional (CAMEO 190)",
+    "FUENTES": "2",
+    "ARTÍCULOS": "4",
+    "Escala Goldstein (teórica)": "-10,0"
+   },
+   "ayuda": {
+    "Escala Goldstein (teórica)": "Valor que la escala de Goldstein asigna al TIPO de evento CAMEO, de −10 (más conflictivo) a +10 (más cooperativo). Es el mismo para todos los sucesos de ese tipo: no mide la intensidad de este suceso concreto."
+   }
+  },
+  {
+   "id": "gdeltgeo_1337967517",
+   "source": "GDELT · eventos",
+   "fuente": "gdeltgeo",
+   "cat": "conflict",
+   "familia": "conflicto",
+   "lat": 35,
+   "lng": 105,
+   "ubicacionAproximada": true,
+   "title": "Uso de fuerza convencional · China",
+   "location": "China",
+   "time": "2026-12-14T15:15:00.000Z",
+   "severity": "CRITICAL",
+   "url": "https://weartv.com/question/vote-do-you-think-there-needs-to-be-more-government-regulation-of-ai-artificial-intelligence-question-of-the-day-g20-summit-miami-florida-president-donald-trump-mar-a-lago-china-xi-russia-putin-cyber-concerns",
+   "paises": [
+    "CHN"
+   ],
+   "detail": "Conflicto: suceso codificado por GDELT (CAMEO 190) a partir de 6 artículos de 3 fuentes. Ubicación aproximada: GDELT solo da el país. Es cobertura mediática: no es un recuento de víctimas.",
+   "impacts": {
+    "TIPO": "Uso de fuerza convencional (CAMEO 190)",
+    "FUENTES": "3",
+    "ARTÍCULOS": "6",
+    "Escala Goldstein (teórica)": "-10,0"
+   },
+   "ayuda": {
+    "Escala Goldstein (teórica)": "Valor que la escala de Goldstein asigna al TIPO de evento CAMEO, de −10 (más conflictivo) a +10 (más cooperativo). Es el mismo para todos los sucesos de ese tipo: no mide la intensidad de este suceso concreto."
+   }
+  },
+  {
+   "id": "usgs_us7000u64g",
+   "source": "USGS",
+   "cat": "seismic",
+   "lat": 52.29,
+   "lng": 159.5108,
+   "familia": "sismo",
+   "title": "M5.2 · 103 km al SE de Vilyuchinsk, Rusia",
+   "location": "103 km al SE de Vilyuchinsk, Rusia",
+   "lugarOriginal": "103 km SE of Vilyuchinsk, Russia",
+   "time": "2026-12-14T14:53:24.640Z",
+   "severity": "MEDIUM",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u64g",
+   "detail": "Terremoto de magnitud 5.2 registrado a 103 km al SE de Vilyuchinsk, Rusia. Profundidad: 47.5 km. Estado USGS: revisado.",
+   "impacts": {
+    "MAGNITUD": "5.2",
+    "PROFUNDIDAD": "48 km",
+    "PAGER": "Sin dato",
+    "TSUNAMI": "NO"
+   },
+   "isNew": false,
+   "fuente": "usgs",
+   "paises": [
+    "RUS"
+   ]
+  },
+  {
+   "id": "gdeltgeo_1337963453",
+   "source": "GDELT · eventos",
+   "fuente": "gdeltgeo",
+   "cat": "conflict",
+   "familia": "seguridad",
+   "lat": 51.8007,
+   "lng": 4.6982,
+   "ubicacionAproximada": false,
+   "title": "Uso de fuerza convencional · Dordrecht, Países Bajos",
+   "location": "Dordrecht, Países Bajos",
+   "time": "2026-12-14T14:45:00.000Z",
+   "severity": "HIGH",
+   "url": "http://www.bignewsnetwork.com/news/279503094/1st-ld-writethrutwo-suspects-arrested-after-fatal-stabbing-at-dutch-school",
+   "paises": [
+    "NLD"
+   ],
+   "detail": "Seguridad: suceso codificado por GDELT (CAMEO 190) a partir de 40 artículos de 2 fuentes. Es cobertura mediática: no es un recuento de víctimas.",
+   "impacts": {
+    "TIPO": "Uso de fuerza convencional (CAMEO 190)",
+    "FUENTES": "2",
+    "ARTÍCULOS": "40",
+    "Escala Goldstein (teórica)": "-10,0"
+   },
+   "ayuda": {
+    "Escala Goldstein (teórica)": "Valor que la escala de Goldstein asigna al TIPO de evento CAMEO, de −10 (más conflictivo) a +10 (más cooperativo). Es el mismo para todos los sucesos de ese tipo: no mide la intensidad de este suceso concreto."
+   }
+  },
+  {
+   "id": "gdeltgeo_1337958636",
+   "source": "GDELT · eventos",
+   "fuente": "gdeltgeo",
+   "cat": "conflict",
+   "familia": "seguridad",
+   "lat": 35.685,
+   "lng": 139.751,
+   "ubicacionAproximada": false,
+   "title": "Uso de fuerza convencional · Tokio, Japón",
+   "location": "Tokio, Japón",
+   "time": "2026-12-14T14:15:00.000Z",
+   "severity": "HIGH",
+   "url": "https://www.theguardian.com/world/2026/dec/14/japan-ringleader-of-tokuryu-gang-yuki-watanabe-sentenced-to-death",
+   "paises": [
+    "JPN"
+   ],
+   "detail": "Seguridad: suceso codificado por GDELT (CAMEO 190) a partir de 40 artículos de 2 fuentes. Es cobertura mediática: no es un recuento de víctimas.",
+   "impacts": {
+    "TIPO": "Uso de fuerza convencional (CAMEO 190)",
+    "FUENTES": "2",
+    "ARTÍCULOS": "40",
+    "Escala Goldstein (teórica)": "-10,0"
+   },
+   "ayuda": {
+    "Escala Goldstein (teórica)": "Valor que la escala de Goldstein asigna al TIPO de evento CAMEO, de −10 (más conflictivo) a +10 (más cooperativo). Es el mismo para todos los sucesos de ese tipo: no mide la intensidad de este suceso concreto."
+   }
+  },
+  {
+   "id": "gdeltgeo_1337958638",
+   "source": "GDELT · eventos",
+   "fuente": "gdeltgeo",
+   "cat": "conflict",
+   "familia": "conflicto",
+   "lat": 35.685,
+   "lng": 139.751,
+   "ubicacionAproximada": false,
+   "title": "Violencia no convencional · Tokio, Japón",
+   "location": "Tokio, Japón",
+   "time": "2026-12-14T14:15:00.000Z",
+   "severity": "MEDIUM",
+   "url": "https://www.theguardian.com/world/2026/dec/14/japan-ringleader-of-tokuryu-gang-yuki-watanabe-sentenced-to-death",
+   "paises": [
+    "JPN"
+   ],
+   "detail": "Conflicto: suceso codificado por GDELT (CAMEO 180) a partir de 14 artículos de 2 fuentes. Es cobertura mediática: no es un recuento de víctimas.",
+   "impacts": {
+    "TIPO": "Violencia no convencional (CAMEO 180)",
+    "FUENTES": "2",
+    "ARTÍCULOS": "14",
+    "Escala Goldstein (teórica)": "-9,0"
+   },
+   "ayuda": {
+    "Escala Goldstein (teórica)": "Valor que la escala de Goldstein asigna al TIPO de evento CAMEO, de −10 (más conflictivo) a +10 (más cooperativo). Es el mismo para todos los sucesos de ese tipo: no mide la intensidad de este suceso concreto."
+   }
+  },
+  {
+   "id": "gdeltgeo_1337938733",
+   "source": "GDELT · eventos",
+   "fuente": "gdeltgeo",
+   "cat": "conflict",
+   "familia": "conflicto",
+   "lat": 53.5,
+   "lng": -2.21667,
+   "ubicacionAproximada": false,
+   "title": "Uso de fuerza convencional · Mánchester, Reino Unido",
+   "location": "Mánchester, Reino Unido",
+   "time": "2026-12-14T12:00:00.000Z",
+   "severity": "MEDIUM",
+   "url": "https://www.canberratimes.com.au/story/9409098/uk-leader-blames-russia-for-energy-sector-cyberattack/",
+   "paises": [
+    "GBR"
+   ],
+   "detail": "Conflicto: suceso codificado por GDELT (CAMEO 190) a partir de 4 artículos de 2 fuentes. Es cobertura mediática: no es un recuento de víctimas.",
+   "impacts": {
+    "TIPO": "Uso de fuerza convencional (CAMEO 190)",
+    "FUENTES": "2",
+    "ARTÍCULOS": "4",
+    "Escala Goldstein (teórica)": "-10,0"
+   },
+   "ayuda": {
+    "Escala Goldstein (teórica)": "Valor que la escala de Goldstein asigna al TIPO de evento CAMEO, de −10 (más conflictivo) a +10 (más cooperativo). Es el mismo para todos los sucesos de ese tipo: no mide la intensidad de este suceso concreto."
+   }
+  },
+  {
+   "id": "gdeltgeo_1337936383",
+   "source": "GDELT · eventos",
+   "fuente": "gdeltgeo",
+   "cat": "conflict",
+   "familia": "seguridad",
+   "lat": 34.8333,
+   "lng": 71.9167,
+   "ubicacionAproximada": false,
+   "title": "Enfrentamiento con armas ligeras · Bajaur, Pakistán",
+   "location": "Bajaur, Pakistán",
+   "time": "2026-12-14T11:45:00.000Z",
+   "severity": "HIGH",
+   "url": "https://www.winnipegfreepress.com/arts-and-life/life/health/2026/12/14/gunmen-kill-2-pakistani-polio-workers-during-polio-vaccination-campaign",
+   "paises": [
+    "PAK"
+   ],
+   "detail": "Seguridad: suceso codificado por GDELT (CAMEO 193) a partir de 20 artículos de 2 fuentes. Es cobertura mediática: no es un recuento de víctimas.",
+   "impacts": {
+    "TIPO": "Enfrentamiento con armas ligeras (CAMEO 193)",
+    "FUENTES": "2",
+    "ARTÍCULOS": "20",
+    "Escala Goldstein (teórica)": "-10,0"
+   },
+   "ayuda": {
+    "Escala Goldstein (teórica)": "Valor que la escala de Goldstein asigna al TIPO de evento CAMEO, de −10 (más conflictivo) a +10 (más cooperativo). Es el mismo para todos los sucesos de ese tipo: no mide la intensidad de este suceso concreto."
+   }
+  },
+  {
+   "id": "usgs_us7000u642",
+   "source": "USGS",
+   "cat": "seismic",
+   "lat": -8.2103,
+   "lng": 118.5908,
+   "familia": "sismo",
+   "title": "M4.6 · 31 km al NNO de Bima, Indonesia",
+   "location": "31 km al NNO de Bima, Indonesia",
+   "lugarOriginal": "31 km NNW of Bima, Indonesia",
+   "time": "2026-12-14T11:06:45.530Z",
+   "severity": "LOW",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u642",
+   "detail": "Terremoto de magnitud 4.6 registrado a 31 km al NNO de Bima, Indonesia. Profundidad: 10.0 km. Estado USGS: revisado.",
+   "impacts": {
+    "MAGNITUD": "4.6",
+    "PROFUNDIDAD": "10 km",
+    "PAGER": "Sin dato",
+    "TSUNAMI": "NO"
+   },
+   "isNew": false,
+   "fuente": "usgs",
+   "paises": [
+    "IDN"
+   ]
+  },
+  {
+   "id": "usgs_us7000u63y",
+   "source": "USGS",
+   "cat": "seismic",
+   "lat": 59.4069,
+   "lng": 163.8266,
+   "familia": "sismo",
+   "title": "M5.7 · 46 km al ENE de Ossora, Rusia",
+   "location": "46 km al ENE de Ossora, Rusia",
+   "lugarOriginal": "46 km ENE of Ossora, Russia",
+   "time": "2026-12-14T10:08:23.499Z",
+   "severity": "MEDIUM",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u63y",
+   "detail": "Terremoto de magnitud 5.7 registrado a 46 km al ENE de Ossora, Rusia. Profundidad: 10.0 km. Estado USGS: revisado.",
+   "impacts": {
+    "MAGNITUD": "5.7",
+    "PROFUNDIDAD": "10 km",
+    "PAGER": "VERDE",
+    "TSUNAMI": "NO"
+   },
+   "isNew": false,
+   "fuente": "usgs",
+   "paises": [
+    "RUS"
+   ]
+  },
+  {
+   "id": "gdeltgeo_1337921234",
+   "source": "GDELT · eventos",
+   "fuente": "gdeltgeo",
+   "cat": "conflict",
+   "familia": "conflicto",
+   "lat": 54,
+   "lng": -4,
+   "ubicacionAproximada": true,
+   "title": "Violencia no convencional · Reino Unido",
+   "location": "Reino Unido",
+   "time": "2026-12-14T10:00:00.000Z",
+   "severity": "CRITICAL",
+   "url": "https://www.dumbartonreporter.co.uk/news/national/26814996.social-media-fuelling-sexist-attitudes---justice-secretary/",
+   "paises": [
+    "GBR"
+   ],
+   "detail": "Conflicto: suceso codificado por GDELT (CAMEO 180) a partir de 36 artículos de 9 fuentes. Ubicación aproximada: GDELT solo da el país. Es cobertura mediática: no es un recuento de víctimas.",
+   "impacts": {
+    "TIPO": "Violencia no convencional (CAMEO 180)",
+    "FUENTES": "9",
+    "ARTÍCULOS": "36",
+    "Escala Goldstein (teórica)": "-9,0"
+   },
+   "ayuda": {
+    "Escala Goldstein (teórica)": "Valor que la escala de Goldstein asigna al TIPO de evento CAMEO, de −10 (más conflictivo) a +10 (más cooperativo). Es el mismo para todos los sucesos de ese tipo: no mide la intensidad de este suceso concreto."
+   }
+  },
+  {
+   "id": "usgs_us7000u63t",
+   "source": "USGS",
+   "cat": "seismic",
+   "lat": 0.3862,
+   "lng": 67.2315,
+   "familia": "sismo",
+   "title": "M4.8 · Carlsberg Ridge",
+   "location": "Carlsberg Ridge",
+   "lugarOriginal": "Carlsberg Ridge",
+   "time": "2026-12-14T09:00:38.951Z",
+   "severity": "LOW",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u63t",
+   "detail": "Terremoto de magnitud 4.8 registrado en Carlsberg Ridge. Profundidad: 10.0 km. Estado USGS: revisado.",
+   "impacts": {
+    "MAGNITUD": "4.8",
+    "PROFUNDIDAD": "10 km",
+    "PAGER": "Sin dato",
+    "TSUNAMI": "NO"
+   },
+   "isNew": false,
+   "fuente": "usgs",
+   "paises": []
+  },
+  {
+   "id": "usgs_us7000u63r",
+   "source": "USGS",
+   "cat": "seismic",
+   "lat": 33.2576,
+   "lng": 140.8369,
+   "familia": "sismo",
+   "title": "M4.8 · 211 km al SSE de Tateyama, Japón",
+   "location": "211 km al SSE de Tateyama, Japón",
+   "lugarOriginal": "211 km SSE of Tateyama, Japan",
+   "time": "2026-12-14T08:56:37.070Z",
+   "severity": "LOW",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u63r",
+   "detail": "Terremoto de magnitud 4.8 registrado a 211 km al SSE de Tateyama, Japón. Profundidad: 52.9 km. Estado USGS: revisado.",
+   "impacts": {
+    "MAGNITUD": "4.8",
+    "PROFUNDIDAD": "53 km",
+    "PAGER": "Sin dato",
+    "TSUNAMI": "NO"
+   },
+   "isNew": false,
+   "fuente": "usgs",
+   "paises": [
+    "JPN"
+   ]
+  },
+  {
+   "id": "usgs_us7000u63p",
+   "source": "USGS",
+   "cat": "seismic",
+   "lat": -30.6321,
+   "lng": -67.9471,
+   "familia": "sismo",
+   "title": "M4.6 · 45 km al O de San Agustín de Valle Fértil, Argentina",
+   "location": "45 km al O de San Agustín de Valle Fértil, Argentina",
+   "lugarOriginal": "45 km W of San Agustín de Valle Fértil, Argentina",
+   "time": "2026-12-14T08:49:49.409Z",
+   "severity": "LOW",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u63p",
+   "detail": "Terremoto de magnitud 4.6 registrado a 45 km al O de San Agustín de Valle Fértil, Argentina. Profundidad: 10.0 km. Estado USGS: revisado.",
+   "impacts": {
+    "MAGNITUD": "4.6",
+    "PROFUNDIDAD": "10 km",
+    "PAGER": "Sin dato",
+    "TSUNAMI": "NO"
+   },
+   "isNew": false,
+   "fuente": "usgs",
+   "paises": [
+    "ARG"
+   ]
+  },
+  {
+   "id": "gdeltgeo_1337908844",
+   "source": "GDELT · eventos",
+   "fuente": "gdeltgeo",
+   "cat": "conflict",
+   "familia": "conflicto",
+   "lat": 35.75,
+   "lng": 51.5148,
+   "ubicacionAproximada": false,
+   "title": "Uso de fuerza convencional · Teherán, Irán",
+   "location": "Teherán, Irán",
+   "time": "2026-12-14T08:15:00.000Z",
+   "severity": "HIGH",
+   "url": "https://www.clickondetroit.com/news/2026/12/14/iran-claims-a-drone-attack-on-kuwaits-ali-al-salem-airbase-used-by-the-us-military/",
+   "paises": [
+    "IRN"
+   ],
+   "detail": "Conflicto: suceso codificado por GDELT (CAMEO 190) a partir de 20 artículos de 2 fuentes. Es cobertura mediática: no es un recuento de víctimas.",
+   "impacts": {
+    "TIPO": "Uso de fuerza convencional (CAMEO 190)",
+    "FUENTES": "2",
+    "ARTÍCULOS": "20",
+    "Escala Goldstein (teórica)": "-10,0"
+   },
+   "ayuda": {
+    "Escala Goldstein (teórica)": "Valor que la escala de Goldstein asigna al TIPO de evento CAMEO, de −10 (más conflictivo) a +10 (más cooperativo). Es el mismo para todos los sucesos de ese tipo: no mide la intensidad de este suceso concreto."
+   }
+  },
+  {
+   "id": "gdeltgeo_1337906776",
+   "source": "GDELT · eventos",
+   "fuente": "gdeltgeo",
+   "cat": "conflict",
+   "familia": "seguridad",
+   "lat": 18.0333,
+   "lng": 78.4333,
+   "ubicacionAproximada": false,
+   "title": "Uso de fuerza convencional · Narsingi, India",
+   "location": "Narsingi, India",
+   "time": "2026-12-14T08:00:00.000Z",
+   "severity": "HIGH",
+   "url": "https://www.siasat.com/hyderabad-cafe-hookah-parlour-busted-three-held-3600610/",
+   "paises": [
+    "IND"
+   ],
+   "detail": "Seguridad: suceso codificado por GDELT (CAMEO 190) a partir de 20 artículos de 2 fuentes. Es cobertura mediática: no es un recuento de víctimas.",
+   "impacts": {
+    "TIPO": "Uso de fuerza convencional (CAMEO 190)",
+    "FUENTES": "2",
+    "ARTÍCULOS": "20",
+    "Escala Goldstein (teórica)": "-10,0"
+   },
+   "ayuda": {
+    "Escala Goldstein (teórica)": "Valor que la escala de Goldstein asigna al TIPO de evento CAMEO, de −10 (más conflictivo) a +10 (más cooperativo). Es el mismo para todos los sucesos de ese tipo: no mide la intensidad de este suceso concreto."
+   }
+  },
+  {
+   "id": "gdeltgeo_1337905615",
+   "source": "GDELT · eventos",
+   "fuente": "gdeltgeo",
+   "cat": "conflict",
+   "familia": "seguridad",
+   "lat": -33.8833,
+   "lng": 151.217,
+   "ubicacionAproximada": false,
+   "title": "Violencia no convencional · Sydney, Australia",
+   "location": "Sydney, Australia",
+   "time": "2026-12-14T07:45:00.000Z",
+   "severity": "MEDIUM",
+   "url": "https://www.theleader.com.au/story/9408819/how-rivalry-allegedly-led-to-alan-jones-accusation/",
+   "paises": [
+    "AUS"
+   ],
+   "detail": "Seguridad: suceso codificado por GDELT (CAMEO 180) a partir de 10 artículos de 2 fuentes. Es cobertura mediática: no es un recuento de víctimas.",
+   "impacts": {
+    "TIPO": "Violencia no convencional (CAMEO 180)",
+    "FUENTES": "2",
+    "ARTÍCULOS": "10",
+    "Escala Goldstein (teórica)": "-9,0"
+   },
+   "ayuda": {
+    "Escala Goldstein (teórica)": "Valor que la escala de Goldstein asigna al TIPO de evento CAMEO, de −10 (más conflictivo) a +10 (más cooperativo). Es el mismo para todos los sucesos de ese tipo: no mide la intensidad de este suceso concreto."
+   }
+  },
+  {
+   "id": "gdeltgeo_1337903828",
+   "source": "GDELT · eventos",
+   "fuente": "gdeltgeo",
+   "cat": "conflict",
+   "familia": "conflicto",
+   "lat": 60,
+   "lng": 100,
+   "ubicacionAproximada": true,
+   "title": "Uso de fuerza convencional · Rusia",
+   "location": "Rusia",
+   "time": "2026-12-14T07:30:00.000Z",
+   "severity": "HIGH",
+   "url": "https://www.theguardian.com/technology/2026/dec/14/uk-accuses-russia-of-launching-major-cyber-attack-on-energy-sector",
+   "paises": [
+    "RUS"
+   ],
+   "detail": "Conflicto: suceso codificado por GDELT (CAMEO 190) a partir de 20 artículos de 2 fuentes. Ubicación aproximada: GDELT solo da el país. Es cobertura mediática: no es un recuento de víctimas.",
+   "impacts": {
+    "TIPO": "Uso de fuerza convencional (CAMEO 190)",
+    "FUENTES": "2",
+    "ARTÍCULOS": "20",
+    "Escala Goldstein (teórica)": "-10,0"
+   },
+   "ayuda": {
+    "Escala Goldstein (teórica)": "Valor que la escala de Goldstein asigna al TIPO de evento CAMEO, de −10 (más conflictivo) a +10 (más cooperativo). Es el mismo para todos los sucesos de ese tipo: no mide la intensidad de este suceso concreto."
+   }
+  },
+  {
+   "id": "gdeltgeo_1337902471",
+   "source": "GDELT · eventos",
+   "fuente": "gdeltgeo",
+   "cat": "conflict",
+   "familia": "conflicto",
+   "lat": 39.828175,
+   "lng": -98.5795,
+   "ubicacionAproximada": true,
+   "title": "Ataque aéreo · Estados Unidos",
+   "location": "Estados Unidos",
+   "time": "2026-12-14T07:15:00.000Z",
+   "severity": "MEDIUM",
+   "url": "http://www.goskagit.com/news/world/iran-claims-a-drone-attack-on-kuwait-s-ali-al-salem-airbase-used-by-the/article_17f7a935-2a02-5df3-98fb-f2b19310fae2.html",
+   "paises": [
+    "USA"
+   ],
+   "detail": "Conflicto: suceso codificado por GDELT (CAMEO 195) a partir de 4 artículos de 2 fuentes. Ubicación aproximada: GDELT solo da el país. Es cobertura mediática: no es un recuento de víctimas.",
+   "impacts": {
+    "TIPO": "Ataque aéreo (CAMEO 195)",
+    "FUENTES": "2",
+    "ARTÍCULOS": "4",
+    "Escala Goldstein (teórica)": "-10,0"
+   },
+   "ayuda": {
+    "Escala Goldstein (teórica)": "Valor que la escala de Goldstein asigna al TIPO de evento CAMEO, de −10 (más conflictivo) a +10 (más cooperativo). Es el mismo para todos los sucesos de ese tipo: no mide la intensidad de este suceso concreto."
+   }
+  },
+  {
+   "id": "usgs_us7000u63h",
+   "source": "USGS",
+   "cat": "seismic",
+   "lat": 28.3407,
+   "lng": 128.0916,
+   "familia": "sismo",
+   "title": "M4.5 · 98 km al NO de Amagi, Japón",
+   "location": "98 km al NO de Amagi, Japón",
+   "lugarOriginal": "98 km NW of Amagi, Japan",
+   "time": "2026-12-14T07:01:52.067Z",
+   "severity": "LOW",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u63h",
+   "detail": "Terremoto de magnitud 4.5 registrado a 98 km al NO de Amagi, Japón. Profundidad: 142.7 km. Estado USGS: revisado.",
+   "impacts": {
+    "MAGNITUD": "4.5",
+    "PROFUNDIDAD": "143 km",
+    "PAGER": "Sin dato",
+    "TSUNAMI": "NO"
+   },
+   "isNew": false,
+   "fuente": "usgs",
+   "paises": [
+    "JPN"
+   ]
+  },
+  {
+   "id": "usgs_us7000u63f",
+   "source": "USGS",
+   "cat": "seismic",
+   "lat": -23.9656,
+   "lng": 37.7045,
+   "familia": "sismo",
+   "title": "M4.9 · 236 km al E de Inhambane, Mozambique",
+   "location": "236 km al E de Inhambane, Mozambique",
+   "lugarOriginal": "236 km E of Inhambane, Mozambique",
+   "time": "2026-12-14T06:41:29.746Z",
+   "severity": "LOW",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u63f",
+   "detail": "Terremoto de magnitud 4.9 registrado a 236 km al E de Inhambane, Mozambique. Profundidad: 10.0 km. Estado USGS: revisado.",
+   "impacts": {
+    "MAGNITUD": "4.9",
+    "PROFUNDIDAD": "10 km",
+    "PAGER": "Sin dato",
+    "TSUNAMI": "NO"
+   },
+   "isNew": false,
+   "fuente": "usgs",
+   "paises": [
+    "MOZ"
+   ]
+  },
+  {
+   "id": "usgs_us7000u639",
+   "source": "USGS",
+   "cat": "seismic",
+   "lat": -7.5759,
+   "lng": 156.0153,
+   "familia": "sismo",
+   "title": "M5.1 · 108 km al ONO de Gizo, Islas Salomón",
+   "location": "108 km al ONO de Gizo, Islas Salomón",
+   "lugarOriginal": "108 km WNW of Gizo, Solomon Islands",
+   "time": "2026-12-14T04:55:58.474Z",
+   "severity": "MEDIUM",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u639",
+   "detail": "Terremoto de magnitud 5.1 registrado a 108 km al ONO de Gizo, Islas Salomón. Profundidad: 95.5 km. Estado USGS: revisado.",
+   "impacts": {
+    "MAGNITUD": "5.1",
+    "PROFUNDIDAD": "95 km",
+    "PAGER": "Sin dato",
+    "TSUNAMI": "NO"
+   },
+   "isNew": false,
+   "fuente": "usgs",
+   "paises": [
+    "SLB"
+   ]
+  },
+  {
+   "id": "gdeltgeo_1337887100",
+   "source": "GDELT · eventos",
+   "fuente": "gdeltgeo",
+   "cat": "conflict",
+   "familia": "conflicto",
+   "lat": 25.8847,
+   "lng": 59.5333,
+   "ubicacionAproximada": false,
+   "title": "Ataque aéreo · Hengam, Irán",
+   "location": "Hengam, Irán",
+   "time": "2026-12-14T04:30:00.000Z",
+   "severity": "HIGH",
+   "url": "https://www.jpost.com/middle-east/iran-news/article-918087",
+   "paises": [
+    "IRN"
+   ],
+   "detail": "Conflicto: suceso codificado por GDELT (CAMEO 195) a partir de 36 artículos de 2 fuentes. Es cobertura mediática: no es un recuento de víctimas.",
+   "impacts": {
+    "TIPO": "Ataque aéreo (CAMEO 195)",
+    "FUENTES": "2",
+    "ARTÍCULOS": "36",
+    "Escala Goldstein (teórica)": "-10,0"
+   },
+   "ayuda": {
+    "Escala Goldstein (teórica)": "Valor que la escala de Goldstein asigna al TIPO de evento CAMEO, de −10 (más conflictivo) a +10 (más cooperativo). Es el mismo para todos los sucesos de ese tipo: no mide la intensidad de este suceso concreto."
+   }
+  },
+  {
+   "id": "usgs_us7000u62v",
+   "source": "USGS",
+   "cat": "seismic",
+   "lat": -60.3389,
+   "lng": -25.0963,
+   "familia": "sismo",
+   "title": "M4.9 · South Sandwich Islands region",
+   "location": "South Sandwich Islands region",
+   "lugarOriginal": "South Sandwich Islands region",
+   "time": "2026-12-14T03:07:57.988Z",
+   "severity": "LOW",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u62v",
+   "detail": "Terremoto de magnitud 4.9 registrado en South Sandwich Islands region. Profundidad: 10.0 km. Estado USGS: revisado.",
+   "impacts": {
+    "MAGNITUD": "4.9",
+    "PROFUNDIDAD": "10 km",
+    "PAGER": "Sin dato",
+    "TSUNAMI": "NO"
+   },
+   "isNew": false,
+   "fuente": "usgs",
+   "paises": []
+  },
+  {
+   "id": "gdeltgeo_1337876848",
+   "source": "GDELT · eventos",
+   "fuente": "gdeltgeo",
+   "cat": "conflict",
+   "familia": "seguridad",
+   "lat": -27.4333,
+   "lng": 153.05,
+   "ubicacionAproximada": false,
+   "title": "Uso de fuerza convencional · Toorak, Australia",
+   "location": "Toorak, Australia",
+   "time": "2026-12-14T02:15:00.000Z",
+   "severity": "HIGH",
+   "url": "https://www.canberratimes.com.au/story/9408669/tesla-cash-seized-as-cops-smash-illegal-gambling-ring/",
+   "paises": [
+    "AUS"
+   ],
+   "detail": "Seguridad: suceso codificado por GDELT (CAMEO 190) a partir de 20 artículos de 2 fuentes. Es cobertura mediática: no es un recuento de víctimas.",
+   "impacts": {
+    "TIPO": "Uso de fuerza convencional (CAMEO 190)",
+    "FUENTES": "2",
+    "ARTÍCULOS": "20",
+    "Escala Goldstein (teórica)": "-10,0"
+   },
+   "ayuda": {
+    "Escala Goldstein (teórica)": "Valor que la escala de Goldstein asigna al TIPO de evento CAMEO, de −10 (más conflictivo) a +10 (más cooperativo). Es el mismo para todos los sucesos de ese tipo: no mide la intensidad de este suceso concreto."
+   }
+  },
+  {
+   "id": "usgs_us7000u62m",
+   "source": "USGS",
+   "cat": "seismic",
+   "lat": -15.6923,
+   "lng": -173.1255,
+   "familia": "sismo",
+   "title": "M5.2 · 77 km al ENE de Hihifo, Tonga",
+   "location": "77 km al ENE de Hihifo, Tonga",
+   "lugarOriginal": "77 km ENE of Hihifo, Tonga",
+   "time": "2026-12-14T02:09:23.581Z",
+   "severity": "MEDIUM",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u62m",
+   "detail": "Terremoto de magnitud 5.2 registrado a 77 km al ENE de Hihifo, Tonga. Profundidad: 10.0 km. Estado USGS: revisado.",
+   "impacts": {
+    "MAGNITUD": "5.2",
+    "PROFUNDIDAD": "10 km",
+    "PAGER": "Sin dato",
+    "TSUNAMI": "NO"
+   },
+   "isNew": false,
+   "fuente": "usgs",
+   "paises": [
+    "TON"
+   ]
+  },
+  {
+   "id": "gdeltgeo_1337874726",
+   "source": "GDELT · eventos",
+   "fuente": "gdeltgeo",
+   "cat": "conflict",
+   "familia": "sinatribuir",
+   "lat": -25,
+   "lng": 135,
+   "ubicacionAproximada": true,
+   "title": "Violencia no convencional · Australia",
+   "location": "Australia",
+   "time": "2026-12-14T01:45:00.000Z",
+   "severity": "HIGH",
+   "url": "https://www.manningrivertimes.com.au/story/9408617/mick-gattos-role-on-big-build-projects-under-scrutiny/",
+   "paises": [
+    "AUS"
+   ],
+   "detail": "Violencia sin atribuir: suceso codificado por GDELT (CAMEO 180) a partir de 10 artículos de 5 fuentes. Ubicación aproximada: GDELT solo da el país. Es cobertura mediática: no es un recuento de víctimas.",
+   "impacts": {
+    "TIPO": "Violencia no convencional (CAMEO 180)",
+    "FUENTES": "5",
+    "ARTÍCULOS": "10",
+    "Escala Goldstein (teórica)": "-9,0"
+   },
+   "ayuda": {
+    "Escala Goldstein (teórica)": "Valor que la escala de Goldstein asigna al TIPO de evento CAMEO, de −10 (más conflictivo) a +10 (más cooperativo). Es el mismo para todos los sucesos de ese tipo: no mide la intensidad de este suceso concreto."
+   }
+  },
+  {
+   "id": "usgs_us7000u61z",
+   "source": "USGS",
+   "cat": "seismic",
+   "lat": 16.2543,
+   "lng": -96.4709,
+   "familia": "sismo",
+   "title": "M5.2 · 5 km al ESE de Santa Catarina Roatina, México",
+   "location": "5 km al ESE de Santa Catarina Roatina, México",
+   "lugarOriginal": "5 km ESE of Santa Catarina Roatina, Mexico",
+   "time": "2026-12-13T22:09:50.202Z",
+   "severity": "MEDIUM",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u61z",
+   "detail": "Terremoto de magnitud 5.2 registrado a 5 km al ESE de Santa Catarina Roatina, México. Profundidad: 10.0 km. Estado USGS: revisado.",
+   "impacts": {
+    "MAGNITUD": "5.2",
+    "PROFUNDIDAD": "10 km",
+    "PAGER": "Sin dato",
+    "TSUNAMI": "NO"
+   },
+   "isNew": false,
+   "fuente": "usgs",
+   "paises": [
+    "MEX"
+   ]
+  },
+  {
+   "id": "usgs_us7000u61x",
+   "source": "USGS",
+   "cat": "seismic",
+   "lat": 13.0392,
+   "lng": 124.3263,
+   "familia": "sismo",
+   "title": "M4.6 · 21 km al ENE de Bagacay, Filipinas",
+   "location": "21 km al ENE de Bagacay, Filipinas",
+   "lugarOriginal": "21 km ENE of Bagacay, Philippines",
+   "time": "2026-12-13T22:03:37.115Z",
+   "severity": "LOW",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u61x",
+   "detail": "Terremoto de magnitud 4.6 registrado a 21 km al ENE de Bagacay, Filipinas. Profundidad: 85.8 km. Estado USGS: revisado.",
+   "impacts": {
+    "MAGNITUD": "4.6",
+    "PROFUNDIDAD": "86 km",
+    "PAGER": "Sin dato",
+    "TSUNAMI": "NO"
+   },
+   "isNew": false,
+   "fuente": "usgs",
+   "paises": [
+    "PHL"
+   ]
+  },
+  {
+   "id": "usgs_us7000u61t",
+   "source": "USGS",
+   "cat": "seismic",
+   "lat": 35.8443,
+   "lng": 105.3684,
+   "familia": "sismo",
+   "title": "M5.4 · 73 km al ENE de Dingxi, China",
+   "location": "73 km al ENE de Dingxi, China",
+   "lugarOriginal": "73 km ENE of Dingxi, China",
+   "time": "2026-12-13T21:13:20.947Z",
+   "severity": "MEDIUM",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u61t",
+   "detail": "Terremoto de magnitud 5.4 registrado a 73 km al ENE de Dingxi, China. Profundidad: 10.0 km. Estado USGS: revisado.",
+   "impacts": {
+    "MAGNITUD": "5.4",
+    "PROFUNDIDAD": "10 km",
+    "PAGER": "AMARILLA",
+    "TSUNAMI": "NO"
+   },
+   "isNew": false,
+   "fuente": "usgs",
+   "paises": [
+    "CHN"
+   ]
+  },
+  {
+   "id": "usgs_us7000u61d",
+   "source": "USGS",
+   "cat": "seismic",
+   "lat": 51.7446,
+   "lng": 176.6626,
+   "familia": "sismo",
+   "title": "M5.4 · 266 km al ESE de Attu Station, Alaska",
+   "location": "266 km al ESE de Attu Station, Alaska",
+   "lugarOriginal": "266 km ESE of Attu Station, Alaska",
+   "time": "2026-12-13T19:45:44.514Z",
+   "severity": "MEDIUM",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u61d",
+   "detail": "Terremoto de magnitud 5.4 registrado a 266 km al ESE de Attu Station, Alaska. Profundidad: 10.0 km. Estado USGS: revisado.",
+   "impacts": {
+    "MAGNITUD": "5.4",
+    "PROFUNDIDAD": "10 km",
+    "PAGER": "VERDE",
+    "TSUNAMI": "NO"
+   },
+   "isNew": false,
+   "fuente": "usgs",
+   "paises": [
+    "USA"
+   ]
+  },
+  {
+   "id": "usgs_us7000u616",
+   "source": "USGS",
+   "cat": "seismic",
+   "lat": -6.1878,
+   "lng": 151.2795,
+   "familia": "sismo",
+   "title": "M5.1 · 144 km al ESE de Kimbe, Papúa Nueva Guinea",
+   "location": "144 km al ESE de Kimbe, Papúa Nueva Guinea",
+   "lugarOriginal": "144 km ESE of Kimbe, Papua New Guinea",
+   "time": "2026-12-13T18:15:12.991Z",
+   "severity": "MEDIUM",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u616",
+   "detail": "Terremoto de magnitud 5.1 registrado a 144 km al ESE de Kimbe, Papúa Nueva Guinea. Profundidad: 10.0 km. Estado USGS: revisado.",
+   "impacts": {
+    "MAGNITUD": "5.1",
+    "PROFUNDIDAD": "10 km",
+    "PAGER": "Sin dato",
+    "TSUNAMI": "NO"
+   },
+   "isNew": false,
+   "fuente": "usgs",
+   "paises": [
+    "PNG"
+   ]
+  },
+  {
+   "id": "usgs_us7000u612",
+   "source": "USGS",
+   "cat": "seismic",
+   "lat": -21.2741,
+   "lng": -176.7433,
+   "familia": "sismo",
+   "title": "M4.8 · 150 km al O de Houma, Tonga",
+   "location": "150 km al O de Houma, Tonga",
+   "lugarOriginal": "150 km W of Houma, Tonga",
+   "time": "2026-12-13T17:13:02.362Z",
+   "severity": "LOW",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u612",
+   "detail": "Terremoto de magnitud 4.8 registrado a 150 km al O de Houma, Tonga. Profundidad: 232.8 km. Estado USGS: revisado.",
+   "impacts": {
+    "MAGNITUD": "4.8",
+    "PROFUNDIDAD": "233 km",
+    "PAGER": "Sin dato",
+    "TSUNAMI": "NO"
+   },
+   "isNew": false,
+   "fuente": "usgs",
+   "paises": [
+    "TON"
+   ]
+  },
+  {
+   "id": "usgs_us7000u611",
+   "source": "USGS",
+   "cat": "seismic",
+   "lat": 39.4607,
+   "lng": 141.7133,
+   "familia": "sismo",
+   "title": "M4.7 · 19 km al ONO de Ōtsuchi, Japón",
+   "location": "19 km al ONO de Ōtsuchi, Japón",
+   "lugarOriginal": "19 km WNW of Ōtsuchi, Japan",
+   "time": "2026-12-13T16:53:55.190Z",
+   "severity": "LOW",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u611",
+   "detail": "Terremoto de magnitud 4.7 registrado a 19 km al ONO de Ōtsuchi, Japón. Profundidad: 66.1 km. Estado USGS: revisado.",
+   "impacts": {
+    "MAGNITUD": "4.7",
+    "PROFUNDIDAD": "66 km",
+    "PAGER": "Sin dato",
+    "TSUNAMI": "NO"
+   },
+   "isNew": false,
+   "fuente": "usgs",
+   "paises": [
+    "JPN"
+   ]
+  },
+  {
+   "id": "usgs_us7000u60k",
+   "source": "USGS",
+   "cat": "seismic",
+   "lat": 38.9154,
+   "lng": 14.5833,
+   "familia": "sismo",
+   "title": "M4.7 · 43 km al NNO de Malfa, Italia",
+   "location": "43 km al NNO de Malfa, Italia",
+   "lugarOriginal": "43 km NNW of Malfa, Italy",
+   "time": "2026-12-13T13:27:12.235Z",
+   "severity": "LOW",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u60k",
+   "detail": "Terremoto de magnitud 4.7 registrado a 43 km al NNO de Malfa, Italia. Profundidad: 299.1 km. Estado USGS: revisado.",
+   "impacts": {
+    "MAGNITUD": "4.7",
+    "PROFUNDIDAD": "299 km",
+    "PAGER": "Sin dato",
+    "TSUNAMI": "NO"
+   },
+   "isNew": false,
+   "fuente": "usgs",
+   "paises": [
+    "ITA"
+   ]
+  },
+  {
+   "id": "usgs_us7000u60h",
+   "source": "USGS",
+   "cat": "seismic",
+   "lat": -6.5506,
+   "lng": 128.169,
+   "familia": "sismo",
+   "title": "M4.5 · 253 km al NNE de Lospalos, Timor-Leste",
+   "location": "253 km al NNE de Lospalos, Timor-Leste",
+   "lugarOriginal": "253 km NNE of Lospalos, Timor Leste",
+   "time": "2026-12-13T13:06:26.617Z",
+   "severity": "LOW",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u60h",
+   "detail": "Terremoto de magnitud 4.5 registrado a 253 km al NNE de Lospalos, Timor-Leste. Profundidad: 304.5 km. Estado USGS: revisado.",
+   "impacts": {
+    "MAGNITUD": "4.5",
+    "PROFUNDIDAD": "305 km",
+    "PAGER": "Sin dato",
+    "TSUNAMI": "NO"
+   },
+   "isNew": false,
+   "fuente": "usgs",
+   "paises": [
+    "TLS"
+   ]
+  },
+  {
+   "id": "usgs_us7000u609",
+   "source": "USGS",
+   "cat": "seismic",
+   "lat": -30.6675,
+   "lng": -71.4399,
+   "familia": "sismo",
+   "title": "M4.6 · 24 km al OSO de Ovalle, Chile",
+   "location": "24 km al OSO de Ovalle, Chile",
+   "lugarOriginal": "24 km WSW of Ovalle, Chile",
+   "time": "2026-12-13T12:41:11.745Z",
+   "severity": "LOW",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u609",
+   "detail": "Terremoto de magnitud 4.6 registrado a 24 km al OSO de Ovalle, Chile. Profundidad: 58.1 km. Estado USGS: revisado.",
+   "impacts": {
+    "MAGNITUD": "4.6",
+    "PROFUNDIDAD": "58 km",
+    "PAGER": "Sin dato",
+    "TSUNAMI": "NO"
+   },
+   "isNew": false,
+   "fuente": "usgs",
+   "paises": [
+    "CHL"
+   ]
+  },
+  {
+   "id": "usgs_us7000u5zs",
+   "source": "USGS",
+   "cat": "seismic",
+   "lat": 13.8559,
+   "lng": -92.98,
+   "familia": "sismo",
+   "title": "M4.5 · 110 km al SO de Brisas Barra de Suchiate, México",
+   "location": "110 km al SO de Brisas Barra de Suchiate, México",
+   "lugarOriginal": "110 km SW of Brisas Barra de Suchiate, Mexico",
+   "time": "2026-12-13T10:34:46.535Z",
+   "severity": "LOW",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u5zs",
+   "detail": "Terremoto de magnitud 4.5 registrado a 110 km al SO de Brisas Barra de Suchiate, México. Profundidad: 10.0 km. Estado USGS: revisado.",
+   "impacts": {
+    "MAGNITUD": "4.5",
+    "PROFUNDIDAD": "10 km",
+    "PAGER": "Sin dato",
+    "TSUNAMI": "NO"
+   },
+   "isNew": false,
+   "fuente": "usgs",
+   "paises": [
+    "MEX"
+   ]
+  },
+  {
+   "id": "usgs_us7000u5zg",
+   "source": "USGS",
+   "cat": "seismic",
+   "lat": 13.0897,
+   "lng": 146.7936,
+   "familia": "sismo",
+   "title": "M5.0 · 212 km al ESE de Yigo Village, Guam",
+   "location": "212 km al ESE de Yigo Village, Guam",
+   "lugarOriginal": "212 km ESE of Yigo Village, Guam",
+   "time": "2026-12-13T08:55:31.659Z",
+   "severity": "MEDIUM",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u5zg",
+   "detail": "Terremoto de magnitud 5.0 registrado a 212 km al ESE de Yigo Village, Guam. Profundidad: 10.0 km. Estado USGS: revisado.",
+   "impacts": {
+    "MAGNITUD": "5.0",
+    "PROFUNDIDAD": "10 km",
+    "PAGER": "Sin dato",
+    "TSUNAMI": "NO"
+   },
+   "isNew": false,
+   "fuente": "usgs",
+   "paises": [
+    "GUM"
+   ]
+  },
+  {
+   "id": "usgs_us7000u5za",
+   "source": "USGS",
+   "cat": "seismic",
+   "lat": -10.8235,
+   "lng": 165.6932,
+   "familia": "sismo",
+   "title": "M5.1 · 15 km al SO de Lata, Islas Salomón",
+   "location": "15 km al SO de Lata, Islas Salomón",
+   "lugarOriginal": "15 km SW of Lata, Solomon Islands",
+   "time": "2026-12-13T08:39:06.191Z",
+   "severity": "MEDIUM",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u5za",
+   "detail": "Terremoto de magnitud 5.1 registrado a 15 km al SO de Lata, Islas Salomón. Profundidad: 10.0 km. Estado USGS: revisado.",
+   "impacts": {
+    "MAGNITUD": "5.1",
+    "PROFUNDIDAD": "10 km",
+    "PAGER": "Sin dato",
+    "TSUNAMI": "NO"
+   },
+   "isNew": false,
+   "fuente": "usgs",
+   "paises": [
+    "SLB"
+   ]
+  },
+  {
+   "id": "usgs_us7000u5z8",
+   "source": "USGS",
+   "cat": "seismic",
+   "lat": 12.8571,
+   "lng": 144.2507,
+   "familia": "sismo",
+   "title": "M4.6 · 64 km al SO de Merizo Village, Guam",
+   "location": "64 km al SO de Merizo Village, Guam",
+   "lugarOriginal": "64 km SW of Merizo Village, Guam",
+   "time": "2026-12-13T07:52:48.654Z",
+   "severity": "LOW",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u5z8",
+   "detail": "Terremoto de magnitud 4.6 registrado a 64 km al SO de Merizo Village, Guam. Profundidad: 7.0 km. Estado USGS: revisado.",
+   "impacts": {
+    "MAGNITUD": "4.6",
+    "PROFUNDIDAD": "7 km",
+    "PAGER": "Sin dato",
+    "TSUNAMI": "NO"
+   },
+   "isNew": false,
+   "fuente": "usgs",
+   "paises": [
+    "GUM"
+   ]
+  },
+  {
+   "id": "usgs_us7000u5yi",
+   "source": "USGS",
+   "cat": "seismic",
+   "lat": -4.0636,
+   "lng": 129.1467,
+   "familia": "sismo",
+   "title": "M4.5 · 83 km al SSE de Amahai, Indonesia",
+   "location": "83 km al SSE de Amahai, Indonesia",
+   "lugarOriginal": "83 km SSE of Amahai, Indonesia",
+   "time": "2026-12-13T06:06:38.071Z",
+   "severity": "LOW",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u5yi",
+   "detail": "Terremoto de magnitud 4.5 registrado a 83 km al SSE de Amahai, Indonesia. Profundidad: 115.3 km. Estado USGS: revisado.",
+   "impacts": {
+    "MAGNITUD": "4.5",
+    "PROFUNDIDAD": "115 km",
+    "PAGER": "Sin dato",
+    "TSUNAMI": "NO"
+   },
+   "isNew": false,
+   "fuente": "usgs",
+   "paises": [
+    "IDN"
+   ]
+  },
+  {
+   "id": "usgs_us7000u5y4",
+   "source": "USGS",
+   "cat": "seismic",
+   "lat": 8.372,
+   "lng": 127.2791,
+   "familia": "sismo",
+   "title": "M4.6 · 96 km al ENE de Barcelona, Filipinas",
+   "location": "96 km al ENE de Barcelona, Filipinas",
+   "lugarOriginal": "96 km ENE of Barcelona, Philippines",
+   "time": "2026-12-13T04:16:00.929Z",
+   "severity": "LOW",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u5y4",
+   "detail": "Terremoto de magnitud 4.6 registrado a 96 km al ENE de Barcelona, Filipinas. Profundidad: 10.0 km. Estado USGS: revisado.",
+   "impacts": {
+    "MAGNITUD": "4.6",
+    "PROFUNDIDAD": "10 km",
+    "PAGER": "Sin dato",
+    "TSUNAMI": "NO"
+   },
+   "isNew": false,
+   "fuente": "usgs",
+   "paises": [
+    "PHL"
+   ]
+  },
+  {
+   "id": "nasa_EONET_27088",
+   "source": "NASA EONET",
+   "cat": "climate",
+   "lat": -7.7,
+   "lng": -171.5,
+   "familia": "tormenta",
+   "title": "Tropical Cyclone Yani",
+   "location": "Severe Storms",
+   "time": "2026-12-11T18:00:00.000Z",
+   "severity": "MEDIUM",
+   "url": "https://www.metoc.navy.mil/jtwc/products/sh0727.tcw",
+   "detail": "Evento natural clasificado como \"Severe Storms\" activo. Monitoreo continuo activo por NASA Earth Observatory. Duración estimada: 3 días en seguimiento.",
+   "impacts": {
+    "DURACIÓN": "3d",
+    "ESTADO": "ACTIVO",
+    "FUENTE": "NASA",
+    "TIPO": "Severe Storms"
+   },
+   "isNew": false,
+   "fuente": "nasa",
+   "paises": []
+  },
+  {
+   "id": "nasa_EONET_27140",
+   "source": "NASA EONET",
+   "cat": "climate",
+   "lat": 32.871133,
+   "lng": -114.455283,
+   "familia": "incendio",
+   "title": "Wildfire Marsh 2, Yuma, Arizona",
+   "location": "Wildfires",
+   "time": "2026-12-11T07:03:00.000Z",
+   "severity": "MEDIUM",
+   "url": "https://irwin.doi.gov/observer/incidents/2026-AZCRD-001093",
+   "detail": "Evento natural clasificado como \"Wildfires\" activo. 17 Miles N from Yuma, AZ Duración estimada: 4 días en seguimiento.",
+   "impacts": {
+    "DURACIÓN": "4d",
+    "ESTADO": "ACTIVO",
+    "FUENTE": "NASA",
+    "TIPO": "Wildfires"
+   },
+   "isNew": false,
+   "fuente": "nasa",
+   "paises": [
+    "USA"
+   ]
+  },
+  {
+   "id": "nasa_EONET_27141",
+   "source": "NASA EONET",
+   "cat": "climate",
+   "lat": 48.41652,
+   "lng": -117.206955,
+   "familia": "incendio",
+   "title": "Prescribed Fire NP RX - KINGS LAKE TS, Pend Oreille, Washington",
+   "location": "Wildfires",
+   "time": "2026-12-10T11:47:00.000Z",
+   "severity": "MEDIUM",
+   "url": "https://irwin.doi.gov/observer/incidents/2026-WACOF-001073",
+   "detail": "Evento natural clasificado como \"Wildfires\" activo. Monitoreo continuo activo por NASA Earth Observatory. Duración estimada: 4 días en seguimiento.",
+   "impacts": {
+    "DURACIÓN": "4d",
+    "ESTADO": "ACTIVO",
+    "FUENTE": "NASA",
+    "TIPO": "Wildfires"
+   },
+   "isNew": false,
+   "fuente": "nasa",
+   "paises": [
+    "USA"
+   ]
+  },
+  {
+   "id": "nasa_EONET_27005",
+   "source": "NASA EONET",
+   "cat": "climate",
+   "lat": 48.808126,
+   "lng": -117.531232,
+   "familia": "incendio",
+   "title": "Prescribed Fire SL RX - CEDAR SMACKOUT, Pend Oreille, Washington",
+   "location": "Wildfires",
+   "time": "2026-12-08T12:38:00.000Z",
+   "severity": "MEDIUM",
+   "url": "https://irwin.doi.gov/observer/incidents/2026-WACOF-001077",
+   "detail": "Evento natural clasificado como \"Wildfires\" activo. Monitoreo continuo activo por NASA Earth Observatory. Duración estimada: 6 días en seguimiento.",
+   "impacts": {
+    "DURACIÓN": "6d",
+    "ESTADO": "ACTIVO",
+    "FUENTE": "NASA",
+    "TIPO": "Wildfires"
+   },
+   "isNew": false,
+   "fuente": "nasa",
+   "paises": [
+    "USA"
+   ]
+  },
+  {
+   "id": "nasa_EONET_27142",
+   "source": "NASA EONET",
+   "cat": "climate",
+   "lat": 37.509806,
+   "lng": -106.603477,
+   "familia": "incendio",
+   "title": "Prescribed Fire RX - Race Piles, Rio Grande, Colorado",
+   "location": "Wildfires",
+   "time": "2026-12-08T11:07:00.000Z",
+   "severity": "MEDIUM",
+   "url": "https://irwin.doi.gov/observer/incidents/2026-CORGF-001966",
+   "detail": "Evento natural clasificado como \"Wildfires\" activo. Monitoreo continuo activo por NASA Earth Observatory. Duración estimada: 7 días en seguimiento.",
+   "impacts": {
+    "DURACIÓN": "7d",
+    "ESTADO": "ACTIVO",
+    "FUENTE": "NASA",
+    "TIPO": "Wildfires"
+   },
+   "isNew": false,
+   "fuente": "nasa",
+   "paises": [
+    "USA"
+   ]
+  },
+  {
+   "id": "nasa_EONET_26968",
+   "source": "NASA EONET",
+   "cat": "climate",
+   "lat": 3.6,
+   "lng": 80.8,
+   "familia": "tormenta",
+   "title": "Tropical Cyclone Kaani",
+   "location": "Severe Storms",
+   "time": "2026-12-08T06:00:00.000Z",
+   "severity": "MEDIUM",
+   "url": "https://www.metoc.navy.mil/jtwc/products/io0626.tcw",
+   "detail": "Evento natural clasificado como \"Severe Storms\" activo. Monitoreo continuo activo por NASA Earth Observatory. Duración estimada: 7 días en seguimiento.",
+   "impacts": {
+    "DURACIÓN": "7d",
+    "ESTADO": "ACTIVO",
+    "FUENTE": "NASA",
+    "TIPO": "Severe Storms"
+   },
+   "isNew": false,
+   "fuente": "nasa",
+   "paises": []
+  },
+  {
+   "id": "nasa_EONET_27010",
+   "source": "NASA EONET",
+   "cat": "seismic",
+   "lat": 2.781,
+   "lng": 125.407,
+   "familia": "volcan",
+   "title": "Karangtang Volcano, Indonesia",
+   "location": "Volcanoes",
+   "time": "2026-12-08T00:00:00.000Z",
+   "severity": "MEDIUM",
+   "url": "https://volcano.si.edu/volcano.cfm?vn=267020",
+   "detail": "Evento natural clasificado como \"Volcanoes\" activo. Monitoreo continuo activo por NASA Earth Observatory. Duración estimada: 7 días en seguimiento.",
+   "impacts": {
+    "DURACIÓN": "7d",
+    "ESTADO": "ACTIVO",
+    "FUENTE": "NASA",
+    "TIPO": "Volcanoes"
+   },
+   "isNew": false,
+   "fuente": "nasa",
+   "paises": [
+    "IDN"
+   ]
+  },
+  {
+   "id": "nasa_EONET_27006",
+   "source": "NASA EONET",
+   "cat": "climate",
+   "lat": 29.15425,
+   "lng": -95.2637,
+   "familia": "incendio",
+   "title": "Prescribed Fire BRR FY 27 Butterfly RX, Brazoria, Texas",
+   "location": "Wildfires",
+   "time": "2026-12-07T09:39:00.000Z",
+   "severity": "MEDIUM",
+   "url": "https://irwin.doi.gov/observer/incidents/2026-TXBRR-000444",
+   "detail": "Evento natural clasificado como \"Wildfires\" activo. Monitoreo continuo activo por NASA Earth Observatory. Duración estimada: 8 días en seguimiento.",
+   "impacts": {
+    "DURACIÓN": "8d",
+    "ESTADO": "ACTIVO",
+    "FUENTE": "NASA",
+    "TIPO": "Wildfires"
+   },
+   "isNew": false,
+   "fuente": "nasa",
+   "paises": [
+    "USA"
+   ]
+  },
+  {
+   "id": "who_36c729d3-fe29-4773-9037-af5904075332",
+   "source": "OMS · Disease Outbreak News",
+   "cat": "health",
+   "title": "Ebola disease caused by Bundibugyo virus- Democratic Republic of the Congo",
+   "location": "Global",
+   "time": "2026-12-04T20:00:00.000Z",
+   "severity": "MEDIUM",
+   "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON632",
+   "detail": "Since the publication of the previous Disease Outbreak News on 20 November 2026, additional confirmed cases and deaths of Ebola caused by Bundibugyo virus (BVD) continue to be reported in the Democratic Republic of the Congo and transmission remains high and sustained, as insecurity continues to rise in areas experiencing the outbreak. As of 2 December 2026, 12 550 confirmed cases, including 6209 confirmed deaths (crude case fatality ratio: 49.5%) and 3512 recoveries, had been reported across 69 health zones and 249 health areas in eight provinces. There is currently active transmission in 44 of the 69 affected health zones. Ituri and Nord Kivu still account for over 90% of the new cases reported during the last 21 days, with a higher cumulative case fatality ratio than the national average. Weekly contact follow-up rates have been ranging between 79 and 84% in the last eight weeks, below the 95% operational target, with the lowest performance in Nord Kivu. Insecurity, resource constraints, insufficient transport for supervision, challenges with mobile network connectivity, mobility, and community fear and displacement continue to constrain surveillance and response operations. On 18 November 2026, the WHO Director-General determined that the event continued to constitute a public health emergency of international concern and updated Temporary Recommendations were issued on 25 November.",
+   "impacts": {
+    "PUBLICADO": "2026-12-04",
+    "ANTIGÜEDAD": "10d",
+    "FUENTE": "OMS",
+    "TIPO": "BROTE"
+   },
+   "isNew": false,
+   "fuente": "who",
+   "paises": [
+    "COD"
+   ]
+  },
+  {
+   "id": "who_d41f190a-76aa-42d0-8f2e-36db9106ebe3",
+   "source": "OMS · Disease Outbreak News",
+   "cat": "health",
+   "title": "Arboviral diseases (chikungunya, dengue, Zika) - Global",
+   "location": "Global",
+   "time": "2026-12-03T16:03:26.000Z",
+   "severity": "MEDIUM",
+   "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON631",
+   "detail": "Arboviral diseases, particularly dengue, chikungunya and Zika virus disease, pose a growing and evolving public health threat worldwide. While the epidemiology and burden of these diseases vary by location, recent increases in their transmission have been reported in several WHO Regions, including in previously unaffected areas. The expanded distribution of competent Aedes mosquito vectors is also creating conditions favourable for the spread of these diseases across a wider geographic area. In addition to the environmental, climatic, ecological and social factors that contribute to arboviral transmission and geographic spread, the current El Niño phenomenon may alter rainfall patterns and increase temperatures in affected areas, enhancing mosquito breeding, survival and vector-human contact, thereby increasing the risk of arboviral outbreaks. WHO assesses the global public health risk associated with dengue, chikungunya, and Zika viruses as moderate. This assessment reflects the continued occurrence of outbreaks and transmission in multiple regions and the widespread distribution of competent Aedes vectors, among other factors. Strengthened surveillance and response activities are critical to mitigate the public health impact of these diseases and reduce the risk of further international spread.",
+   "impacts": {
+    "PUBLICADO": "2026-12-03",
+    "ANTIGÜEDAD": "11d",
+    "FUENTE": "OMS",
+    "TIPO": "BROTE"
+   },
+   "isNew": false,
+   "fuente": "who",
+   "paises": []
+  },
+  {
+   "id": "nasa_EONET_27008",
+   "source": "NASA EONET",
+   "cat": "climate",
+   "lat": 48.44989,
+   "lng": -117.212877,
+   "familia": "incendio",
+   "title": "Prescribed Fire NP RX - KALISPEL MOON TS, Pend Oreille, Washington",
+   "location": "Wildfires",
+   "time": "2026-12-03T12:56:00.000Z",
+   "severity": "MEDIUM",
+   "url": "https://irwin.doi.gov/observer/incidents/2026-WACOF-001072",
+   "detail": "Evento natural clasificado como \"Wildfires\" activo. Monitoreo continuo activo por NASA Earth Observatory. Duración estimada: 11 días en seguimiento.",
+   "impacts": {
+    "DURACIÓN": "11d",
+    "ESTADO": "ACTIVO",
+    "FUENTE": "NASA",
+    "TIPO": "Wildfires"
+   },
+   "isNew": false,
+   "fuente": "nasa",
+   "paises": [
+    "USA"
+   ]
+  },
+  {
+   "id": "nasa_EONET_26869",
+   "source": "NASA EONET",
+   "cat": "climate",
+   "lat": -5.9,
+   "lng": 91.1,
+   "familia": "tormenta",
+   "title": "Tropical Cyclone Bertrand",
+   "location": "Severe Storms",
+   "time": "2026-12-03T06:00:00.000Z",
+   "severity": "MEDIUM",
+   "url": "https://www.metoc.navy.mil/jtwc/products/sh0527.tcw",
+   "detail": "Evento natural clasificado como \"Severe Storms\" activo. Monitoreo continuo activo por NASA Earth Observatory. Duración estimada: 12 días en seguimiento.",
+   "impacts": {
+    "DURACIÓN": "12d",
+    "ESTADO": "ACTIVO",
+    "FUENTE": "NASA",
+    "TIPO": "Severe Storms"
+   },
+   "isNew": false,
+   "fuente": "nasa",
+   "paises": []
+  },
+  {
+   "id": "nasa_EONET_27009",
+   "source": "NASA EONET",
+   "cat": "climate",
+   "lat": 37.0913,
+   "lng": -83.505467,
+   "familia": "incendio",
+   "title": "Prescribed Fire RED - Left Fork RX, Leslie, Kentucky",
+   "location": "Wildfires",
+   "time": "2026-12-02T16:21:00.000Z",
+   "severity": "MEDIUM",
+   "url": "https://irwin.doi.gov/observer/incidents/2026-KYDBF-260340",
+   "detail": "Evento natural clasificado como \"Wildfires\" activo. Monitoreo continuo activo por NASA Earth Observatory. Duración estimada: 12 días en seguimiento.",
+   "impacts": {
+    "DURACIÓN": "12d",
+    "ESTADO": "ACTIVO",
+    "FUENTE": "NASA",
+    "TIPO": "Wildfires"
+   },
+   "isNew": false,
+   "fuente": "nasa",
+   "paises": [
+    "USA"
+   ]
+  },
+  {
+   "id": "nasa_EONET_26866",
+   "source": "NASA EONET",
+   "cat": "climate",
+   "lat": 31.0263,
+   "lng": -86.753737,
+   "familia": "incendio",
+   "title": "Prescribed Fire CON Rock Creek 01 RX, Escambia, Alabama",
+   "location": "Wildfires",
+   "time": "2026-12-02T08:15:00.000Z",
+   "severity": "MEDIUM",
+   "url": "https://irwin.doi.gov/observer/incidents/2026-ALALF-000541",
+   "detail": "Evento natural clasificado como \"Wildfires\" activo. Monitoreo continuo activo por NASA Earth Observatory. Duración estimada: 13 días en seguimiento.",
+   "impacts": {
+    "DURACIÓN": "13d",
+    "ESTADO": "ACTIVO",
+    "FUENTE": "NASA",
+    "TIPO": "Wildfires"
+   },
+   "isNew": false,
+   "fuente": "nasa",
+   "paises": [
+    "USA"
+   ]
+  },
+  {
+   "id": "nasa_EONET_26865",
+   "source": "NASA EONET",
+   "cat": "climate",
+   "lat": 42.936235,
+   "lng": -118.710841,
+   "familia": "incendio",
+   "title": "Prescribed Fire Ruby Springs RX, Harney, Oregon",
+   "location": "Wildfires",
+   "time": "2026-12-01T10:16:00.000Z",
+   "severity": "MEDIUM",
+   "url": "https://irwin.doi.gov/observer/incidents/2026-ORBUD-002761",
+   "detail": "Evento natural clasificado como \"Wildfires\" activo. Monitoreo continuo activo por NASA Earth Observatory. Duración estimada: 14 días en seguimiento.",
+   "impacts": {
+    "DURACIÓN": "14d",
+    "ESTADO": "ACTIVO",
+    "FUENTE": "NASA",
+    "TIPO": "Wildfires"
+   },
+   "isNew": false,
+   "fuente": "nasa",
+   "paises": [
+    "USA"
+   ]
+  },
+  {
+   "id": "nasa_EONET_26867",
+   "source": "NASA EONET",
+   "cat": "climate",
+   "lat": 29.156017,
+   "lng": -95.249783,
+   "familia": "incendio",
+   "title": "Prescribed Fire BRR FY27 Bermuda Triangle RX, Brazoria, Texas",
+   "location": "Wildfires",
+   "time": "2026-12-01T08:58:00.000Z",
+   "severity": "MEDIUM",
+   "url": "https://irwin.doi.gov/observer/incidents/2026-TXBRR-000438",
+   "detail": "Evento natural clasificado como \"Wildfires\" activo. Monitoreo continuo activo por NASA Earth Observatory. Duración estimada: 14 días en seguimiento.",
+   "impacts": {
+    "DURACIÓN": "14d",
+    "ESTADO": "ACTIVO",
+    "FUENTE": "NASA",
+    "TIPO": "Wildfires"
+   },
+   "isNew": false,
+   "fuente": "nasa",
+   "paises": [
+    "BMU",
+    "USA"
+   ]
+  },
+  {
+   "id": "who_a7f77226-d760-4fb3-b32d-45c0bbc72c54",
+   "source": "OMS · Disease Outbreak News",
+   "cat": "health",
+   "title": "Influenza A(H5N1) - United States of America",
+   "location": "United States of America",
+   "time": "2026-11-24T19:00:00.000Z",
+   "severity": "MEDIUM",
+   "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON629",
+   "detail": "Between 16 October and 4 November 2026, the United States of America, through its International Health Regulations (IHR) National Focal Point, notified WHO of three laboratory-confirmed human infections with influenza A(H5) virus in Washington State. These included one fatal case, the first reported death following exposure to infected dairy cattle or a related contaminated environment. All three cases were adults who worked on dairy cattle farms in Yakima County, Washington State, where the highly pathogenic (in animals) avian influenza (HPAI) A(H5N1) virus had recently been detected in dairy cattle. Investigations and monitoring of exposed people and close contacts are ongoing. Based on information available to date, there is no evidence of human-to-human transmission. In accordance with the IHR (2005), any human infection caused by a new influenza A virus subtype is considered a potentially significant public health event and is subject to mandatory notification to WHO. Based on the information currently available on this and previous cases, WHO assesses the risk to the general population posed by A(H5N1) viruses as low. For individuals with occupational exposure to these viruses, the risk of infection is considered low to moderate. The situation may change as more information becomes available. WHO continues to closely monitor these viruses and the global epidemiological situation.",
+   "impacts": {
+    "PUBLICADO": "2026-11-24",
+    "ANTIGÜEDAD": "20d",
+    "FUENTE": "OMS",
+    "TIPO": "BROTE"
+   },
+   "isNew": false,
+   "fuente": "who",
+   "paises": [
+    "USA"
+   ]
+  },
+  {
+   "id": "who_2393a7eb-0b82-4096-bcc0-be1db2f3828a",
+   "source": "OMS · Disease Outbreak News",
+   "cat": "health",
+   "title": "Circulating vaccine-derived poliovirus type 1 – Syrian Arab Republic",
+   "location": "Global",
+   "time": "2026-11-23T19:00:00.000Z",
+   "severity": "MEDIUM",
+   "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON628",
+   "detail": "In October 2026, a cluster of four cases of acute flaccid paralysis (AFP) was identified in Al-Mayadin District, Deir Ez Zor Governorate, Syrian Arab Republic. As of 13 November 2026, three confirmed cases of circulating vaccine-derived poliovirus type 1 (cVDPV1) have been reported. Vaccine-derived poliovirus type 1 (VDPV1) was also detected in three contacts who did not present with AFP and are therefore not included in the reported paralytic poliomyelitis case count. Between 9 and 20 November 2026, twelve additional AFP cases were reported from several locations in Deir Ez Zor Governorate. Epidemiological and laboratory investigations are ongoing. Genetic analysis confirmed that the cVDPV1 isolates detected are genetically linked, providing evidence of person-to-person transmission. The event represents a new emergence of cVDPV1. The current emergence is not genetically linked to the VDPV1 previously detected through environmental surveillance at the Al-Mayadin site in February 2026. Following activation of the Emergency Operations Centre, national health authorities, with support from WHO and partners, are coordinating the outbreak response. Response measures include rapid-response vaccinations, active case finding, strengthened AFP surveillance and reinforcement of routine immunization services, risk communication, and efforts to restore access to essential health services in affected communities.",
+   "impacts": {
+    "PUBLICADO": "2026-11-23",
+    "ANTIGÜEDAD": "21d",
+    "FUENTE": "OMS",
+    "TIPO": "BROTE"
+   },
+   "isNew": false,
+   "fuente": "who",
+   "paises": [
+    "SYR"
+   ]
+  },
+  {
+   "id": "who_efe970a7-b2ce-4904-89bc-d792a4624ae4",
+   "source": "OMS · Disease Outbreak News",
+   "cat": "health",
+   "title": "Chikungunya virus disease - Switzerland",
+   "location": "Switzerland",
+   "time": "2026-11-17T19:00:00.000Z",
+   "severity": "MEDIUM",
+   "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON627",
+   "detail": "On 4 November 2026, health authorities in the canton of Ticino, Switzerland, in coordination with federal authorities, reported four locally acquired cases of chikungunya virus disease. These are the first reported locally acquired chikungunya cases in Switzerland. The earliest reported symptom onset was 10 August 2026, although this infection was identified retrospectively and the source of infection could not be identified. All cases were identified in October 2026. None of the affected individuals reported recent travel to areas with known chikungunya virus transmission, and all four resided in the same geographically defined area. All cases had a favourable clinical course, although joint symptoms persisted in some individuals. The Asian tiger mosquito (Aedes albopictus), a competent vector for chikungunya virus, is established in several Swiss cantons, including Ticino. Public health authorities have implemented active case finding, enhanced health care-provider awareness, entomological investigations, targeted vector-control interventions and risk communication. No additional suspected cases were identified through enhanced surveillance and active case finding among health care providers and the two emergency departments serving the affected area. Based on the currently available information and the seasonal decline in mosquito activity, the risk of further local transmission is considered low. However, the event demonstrates that local chikungunya transmission is possible in Switzerland following introduction of the virus into areas where competent Aedes mosquito populations are established.",
+   "impacts": {
+    "PUBLICADO": "2026-11-17",
+    "ANTIGÜEDAD": "27d",
+    "FUENTE": "OMS",
+    "TIPO": "BROTE"
+   },
+   "isNew": false,
+   "fuente": "who",
+   "paises": [
+    "CHE"
+   ]
+  },
+  {
+   "id": "who_ee6cef15-98b8-4e07-b49a-f9c64c82a380",
+   "source": "OMS · Disease Outbreak News",
+   "cat": "health",
+   "title": "Middle East respiratory syndrome (MERS) – Qatar",
+   "location": "Global",
+   "time": "2026-11-13T19:00:00.000Z",
+   "severity": "LOW",
+   "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON626",
+   "detail": "On 29 October 2026, the National International Health Regulations (IHR) Focal Point of the State of Qatar notified the World Health Organization (WHO) of two laboratory-confirmed cases of Middle East respiratory syndrome (MERS). The cases were confirmed on 5 and 25 August 2026 and are the first MERS cases reported from Qatar since 2022. MERS is a viral zoonotic infection, principally transmitted to humans through direct or indirect contact with infected dromedary camels. Both patients were men aged over 50 years with underlying medical conditions and occupational exposure to dromedary camels. Both were hospitalized and subsequently discharged in a stable condition. A total of 99 contacts from both cases were identified, tested, and monitored for 14 days following their last exposure. All contacts tested negative for MERS-CoV, and no secondary cases were identified. The two cases reported exposure to dromedary camels at geographically separate farms, with no epidemiological link identified between them. The cases appear to represent sporadic infections associated with zoonotic transmission from dromedary camels rather than human-to-human transmission.",
+   "impacts": {
+    "PUBLICADO": "2026-11-13",
+    "ANTIGÜEDAD": "31d",
+    "FUENTE": "OMS",
+    "TIPO": "BROTE"
+   },
+   "isNew": false,
+   "fuente": "who",
+   "paises": [
+    "QAT"
+   ]
+  },
+  {
+   "id": "who_ed87efed-9b8e-492e-ad7d-1e1e22e9f77b",
+   "source": "OMS · Disease Outbreak News",
+   "cat": "health",
+   "title": "Yellow fever - WHO African Region",
+   "location": "WHO African Region",
+   "time": "2026-11-06T19:00:00.000Z",
+   "severity": "LOW",
+   "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON624",
+   "detail": "Yellow fever transmission continues in the WHO African Region, with recent outbreak activity concentrated in parts of West Africa. Between 1 January and 12 October 2026, 67 confirmed cases, including 18 deaths, were recorded in nine countries in the Region: Burkina Faso, Cameroon, the Central African Republic, Côte d’Ivoire, Ghana, Guinea, Liberia, Nigeria and Togo. The most recent outbreak activity has been concentrated in Burkina Faso, Côte d’Ivoire, Ghana and Liberia, including in areas close to international borders. Occupational and environmental exposures, including work in or near forested areas, mining activities, and other outdoor occupations, are important risk factors for yellow fever infection. Frequent cross-border population movement, the presence of competent mosquito vectors, and uneven vaccination coverage increase the risk of further transmission and geographic spread. Countries in the Region, supported by WHO and partners, are implementing response activities including enhanced surveillance and case investigation, laboratory testing, active case finding, risk communication and community engagement, and vaccination activities in affected and at-risk areas. On 27 October 2026, WHO assessed the overall public health risk associated with the current yellow fever situation as moderate at the regional level. The global risk remains low.",
+   "impacts": {
+    "PUBLICADO": "2026-11-06",
+    "ANTIGÜEDAD": "38d",
+    "FUENTE": "OMS",
+    "TIPO": "BROTE"
+   },
+   "isNew": false,
+   "fuente": "who",
+   "paises": []
+  },
+  {
+   "id": "who_69b96fe8-8b6d-48f4-b59b-204c444d66c5",
+   "source": "OMS · Disease Outbreak News",
+   "cat": "health",
+   "title": "Shamonda virus in human - France",
+   "location": "France",
+   "time": "2026-11-02T19:00:00.000Z",
+   "severity": "LOW",
+   "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON623",
+   "detail": "On 20 October 2026, the National IHR Focal Point (NFP) of France notified WHO regarding the first documented human infection with Shamonda virus (SHAV). The case was an immunocompromised older man from eastern France with no travel history during the preceding year. He developed severe neurological illness on 23 September 2026 and was diagnosed with severe encephalitis (brain inflammation). The patient died on 8 October 2026. SHAV is recognized primarily as an animal-associated virus, like the closely related Schmallenberg virus circulating in Europe, with no previously documented human infections. SHAV was confirmed by metagenomic sequencing and reverse transcription polymerase chain reaction (RT-PCR), with high viral loads detected in tissue samples collected after death and other causes of encephalitis excluded. There is currently widespread SHAV circulation in animals in Europe, including outbreaks across much of France. The source and route of human infection remain unknown. While vector-borne transmission is most likely, food-borne transmission is under investigation. As this is the first documented laboratory confirmed human infection, WHO considers that the public health risk cannot yet be reliably assessed and recommends continued One Health surveillance and investigation.",
+   "impacts": {
+    "PUBLICADO": "2026-11-02",
+    "ANTIGÜEDAD": "42d",
+    "FUENTE": "OMS",
+    "TIPO": "BROTE"
+   },
+   "isNew": false,
+   "fuente": "who",
+   "paises": [
+    "FRA"
+   ]
+  },
+  {
+   "id": "who_eafb07ec-9187-4b39-b310-94b99a89571a",
+   "source": "OMS · Disease Outbreak News",
+   "cat": "health",
+   "title": "Middle East respiratory syndrome coronavirus - Kingdom of Saudi Arabia",
+   "location": "Kingdom of Saudi Arabia",
+   "time": "2026-10-15T16:00:00.000Z",
+   "severity": "LOW",
+   "url": "https://www.who.int/emergencies/disease-outbreak-news/item/middle-east-respiratory-syndrome-coronavirus---kingdom-of-saudi-arabia",
+   "detail": "Between 1 January and 5 October 2026, the Kingdom of Saudi Arabia reported eight laboratory-confirmed cases of Middle East Respiratory Syndrome Coronavirus (MERS-CoV) infection, including one death. Cases were detected across six locations: Al Jouf (1), Arar (1), Hafr Al-Batin (1), Riyadh (2), Tabuk (1) and Taif (2). No epidemiological links were identified between any of the cases. All eight cases were symptomatic, most commonly presenting with fever (6/8), dyspnea (5/8), and cough (4/8). None were health and care workers. Infection was confirmed by RT-PCR testing. MERS is a zoonotic viral respiratory disease for which dromedary camels serve as the primary animal reservoir and two cases reported direct contact with camels while six reported no known camel exposure. Seven of eight cases had underlying comorbidities, recognized risk factors for severe MERS-CoV disease. The cases appear to represent sporadic infections related to zoonotic spillover rather than a single outbreak cluster.",
+   "impacts": {
+    "PUBLICADO": "2026-10-15",
+    "ANTIGÜEDAD": "60d",
+    "FUENTE": "OMS",
+    "TIPO": "BROTE"
+   },
+   "isNew": false,
+   "fuente": "who",
+   "paises": [
+    "SAU"
+   ]
+  },
+  {
+   "id": "who_9cca163d-6ef3-4d3e-b149-2cd7acf408f6",
+   "source": "OMS · Disease Outbreak News",
+   "cat": "health",
+   "title": "Pneumonia of undetermined etiology - the Russian Federation",
+   "location": "the Russian Federation",
+   "time": "2026-10-10T15:00:00.000Z",
+   "severity": "LOW",
+   "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON620",
+   "detail": "On 2 October 2026, WHO became aware through media reports of the death of an employee of the Irkutsk Antiplague Research Institute (APRI) of Siberia and the Far East, the Russian Federation. According to these reports, the individual died on 2 October following hospitalization for severe pneumonia on 29 September, and pneumonic plague was suspected as the cause of death, following occupational exposure in laboratory settings. Following requests for verification from WHO, the National Focal Point for the International Health Regulations (2005) (NFP) of the Russian Federation confirmed the death and informed WHO that no case of plague had been registered recently in Irkutsk Oblast, that preventive and control measures had been implemented in accordance with national sanitary legislation, and that the laboratory testing of contacts detected no high-threat pathogens. The authorities also reported that no biosecurity incidents had occurred in the laboratory, contrary to reports in the media, and that there were no further case of severe pneumonia linked to this case. The NFP informed WHO that the case and all contacts had been tested for a range of microorganisms, including high-threat pathogens. Test results were negative for the tested high-threat pathogens. All contacts had been medically followed up in healthcare facilities or at home, and all remained asymptomatic throughout. Quarantine measures were instituted in the hospital where the patient was being treated. Based on the information provided by NFP, WHO has not identified evidence of ongoing transmission associated with this event. A key uncertainty remains the absence of a confirmed diagnosis in the deceased laboratory worker. WHO will continue to monitor the situation and assess any potential public health implications as further information becomes available.",
+   "impacts": {
+    "PUBLICADO": "2026-10-10",
+    "ANTIGÜEDAD": "65d",
+    "FUENTE": "OMS",
+    "TIPO": "BROTE"
+   },
+   "isNew": false,
+   "fuente": "who",
+   "paises": [
+    "RUS"
+   ]
+  },
+  {
+   "id": "nasa_EONET_25268",
+   "source": "NASA EONET",
+   "cat": "climate",
+   "lat": -74.4,
+   "lng": -130.24,
+   "familia": "otro",
+   "title": "Iceberg B52",
+   "location": "Sea and Lake Ice",
+   "time": "2026-10-09T00:00:00.000Z",
+   "severity": "MEDIUM",
+   "url": "https://usicecenter.gov/pub/Iceberg_Tabular.csv",
+   "detail": "Evento natural clasificado como \"Sea and Lake Ice\" activo. Monitoreo continuo activo por NASA Earth Observatory. Duración estimada: 67 días en seguimiento.",
+   "impacts": {
+    "DURACIÓN": "67d",
+    "ESTADO": "ACTIVO",
+    "FUENTE": "NASA",
+    "TIPO": "Sea and Lake Ice"
+   },
+   "isNew": false,
+   "fuente": "nasa",
+   "paises": []
+  },
+  {
+   "id": "gdacs_DR_1027450_15",
+   "source": "GDACS",
+   "cat": "humanitarian",
+   "title": "Sequía East Africa, Central Sahel-2026 — Burundi y 15 más",
+   "location": "Burundi, Democratic Republic of Congo, Central African Republic, Cameroon, Djibouti, Eritrea, Ethiopia, Kenya, Nigeria, Rwanda, Sudan, Somalia, South Sudan, Chad, Tanzania, Uganda",
+   "time": "2026-05-21T00:00:00.000Z",
+   "severity": "HIGH",
+   "url": "https://www.gdacs.org/report.aspx?eventid=1027450&episodeid=15&eventtype=DR",
+   "lat": 8.791,
+   "lng": 30.392,
+   "familia": "sequia",
+   "alerta": "Orange",
+   "detail": "Orange Drought in Burundi, Democratic Republic of Congo, Central African Republic, Cameroon, Djibouti, Eritrea, Ethiopia, Kenya, Nigeria, Rwanda, Sudan, Somalia, South Sudan, Chad, Tanzania, Uganda from: 21 May 2026  to: 12 Dec 2026 . Alerta NARANJA de GDACS. Medium impact for agricultural drought in 1394167 km2. Alerta automática, sin revisión humana previa.",
+   "impacts": {
+    "ALERTA": "NARANJA",
+    "TIPO": "SEQUÍA",
+    "PAÍS": "Burundi y 15 más",
+    "FUENTE": "GDACS"
+   },
+   "isNew": false,
+   "fuente": "gdacs",
+   "paises": [
+    "BDI",
+    "COD",
+    "CAF",
+    "CMR",
+    "DJI",
+    "ERI",
+    "ETH",
+    "KEN",
+    "NGA",
+    "RWA",
+    "SDN",
+    "SOM",
+    "SSD",
+    "TCD",
+    "TZA",
+    "UGA"
+   ]
+  },
+  {
+   "id": "gdacs_DR_1027449_16",
+   "source": "GDACS",
+   "cat": "humanitarian",
+   "title": "Sequía Central America-2026 — Belize y 9 más",
+   "location": "Belize, Costa Rica, Cuba, Dominican Republic, Guatemala, Honduras, Mexico, Nicaragua, El Salvador, United States",
+   "time": "2026-04-21T00:00:00.000Z",
+   "severity": "HIGH",
+   "url": "https://www.gdacs.org/report.aspx?eventid=1027449&episodeid=16&eventtype=DR",
+   "lat": 17.822,
+   "lng": -95.014,
+   "familia": "sequia",
+   "alerta": "Orange",
+   "detail": "Orange Drought in Belize, Costa Rica, Cuba, Dominican Republic, Guatemala, Honduras, Mexico, Nicaragua, El Salvador, United States from: 21 Apr 2026  to: 12 Dec 2026 . Alerta NARANJA de GDACS. Medium impact for agricultural drought in 667282 km2. Alerta automática, sin revisión humana previa.",
+   "impacts": {
+    "ALERTA": "NARANJA",
+    "TIPO": "SEQUÍA",
+    "PAÍS": "Belize y 9 más",
+    "FUENTE": "GDACS"
+   },
+   "isNew": false,
+   "fuente": "gdacs",
+   "paises": [
+    "BLZ",
+    "CRI",
+    "CUB",
+    "DOM",
+    "GTM",
+    "HND",
+    "MEX",
+    "NIC",
+    "SLV",
+    "USA"
+   ]
+  },
+  {
+   "id": "gdacs_DR_1018332_29",
+   "source": "GDACS",
+   "cat": "humanitarian",
+   "title": "Sequía Europe-2026 — Albania y 27 más",
+   "location": "Albania, Austria, Bosnia & Herzegovina, Belgium, Bulgaria, Belarus, Switzerland, Czech Republic, Germany, Denmark, Spain, France, Croatia, Hungary, Ireland, Italy, Liechtenstein, Luxembourg, Montenegro, Poland, Portugal, Romania, Serbia, Sweden, Slovenia, Slovakia, San Marino, Ukraine",
+   "time": "2025-12-21T00:00:00.000Z",
+   "severity": "HIGH",
+   "url": "https://www.gdacs.org/report.aspx?eventid=1018332&episodeid=29&eventtype=DR",
+   "lat": 47.451,
+   "lng": 14.388,
+   "familia": "sequia",
+   "alerta": "Orange",
+   "detail": "Orange Drought in Albania, Austria, Bosnia  and  Herzegovina, Belgium, Bulgaria, Belarus, Switzerland, Czech Republic, Germany, Denmark, Spain, France, Croatia, Hungary, Ireland, Italy, Liechtenstein, Luxembourg, Montenegro, Poland, Portugal, Romania, Serbia, Sweden, Slovenia, Slovakia, San Marino, Ukraine, from: 21 Dec 2025  to: 12 Dec 2026 . Alerta NARANJA de GDACS. Medium impact for agricultural drought in 1253858 km2. Alerta automática, sin revisión humana previa.",
+   "impacts": {
+    "ALERTA": "NARANJA",
+    "TIPO": "SEQUÍA",
+    "PAÍS": "Albania y 27 más",
+    "FUENTE": "GDACS"
+   },
+   "isNew": false,
+   "fuente": "gdacs",
+   "paises": [
+    "ALB",
+    "AUT",
+    "BIH",
+    "BEL",
+    "BGR",
+    "BLR",
+    "CHE",
+    "CZE",
+    "DEU",
+    "DNK",
+    "ESP",
+    "FRA",
+    "HRV",
+    "HUN",
+    "IRL",
+    "ITA",
+    "LIE",
+    "LUX",
+    "MNE",
+    "POL",
+    "PRT",
+    "ROU",
+    "SRB",
+    "SWE",
+    "SVN",
+    "SVK",
+    "SMR",
+    "UKR"
+   ]
+  },
+  {
+   "id": "nasa_EONET_12716",
+   "source": "NASA EONET",
+   "cat": "climate",
+   "lat": -77.51,
+   "lng": -48.54,
+   "familia": "otro",
+   "title": "Iceberg A85",
+   "location": "Sea and Lake Ice",
+   "time": "2025-02-21T00:00:00.000Z",
+   "severity": "MEDIUM",
+   "url": "https://usicecenter.gov/pub/Iceberg_Tabular.csv",
+   "detail": "Evento natural clasificado como \"Sea and Lake Ice\" activo. Monitoreo continuo activo por NASA Earth Observatory. Duración estimada: 662 días en seguimiento.",
+   "impacts": {
+    "DURACIÓN": "662d",
+    "ESTADO": "ACTIVO",
+    "FUENTE": "NASA",
+    "TIPO": "Sea and Lake Ice"
+   },
+   "isNew": false,
+   "fuente": "nasa",
+   "paises": []
+  },
+  {
+   "id": "nasa_EONET_12618",
+   "source": "NASA EONET",
+   "cat": "climate",
+   "lat": -72.69,
+   "lng": -75.8,
+   "familia": "otro",
+   "title": "Iceberg A84",
+   "location": "Sea and Lake Ice",
+   "time": "2025-01-31T00:00:00.000Z",
+   "severity": "MEDIUM",
+   "url": "https://usicecenter.gov/pub/Iceberg_Tabular.csv",
+   "detail": "Evento natural clasificado como \"Sea and Lake Ice\" activo. Monitoreo continuo activo por NASA Earth Observatory. Duración estimada: 683 días en seguimiento.",
+   "impacts": {
+    "DURACIÓN": "683d",
+    "ESTADO": "ACTIVO",
+    "FUENTE": "NASA",
+    "TIPO": "Sea and Lake Ice"
+   },
+   "isNew": false,
+   "fuente": "nasa",
+   "paises": []
+  },
+  {
+   "id": "nasa_EONET_10212",
+   "source": "NASA EONET",
+   "cat": "climate",
+   "lat": -72.61,
+   "lng": -127.41,
+   "familia": "otro",
+   "title": "Iceberg B22F",
+   "location": "Sea and Lake Ice",
+   "time": "2024-08-15T00:00:00.000Z",
+   "severity": "MEDIUM",
+   "url": "https://usicecenter.gov/pub/Iceberg_Tabular.csv",
+   "detail": "Evento natural clasificado como \"Sea and Lake Ice\" activo. Monitoreo continuo activo por NASA Earth Observatory. Duración estimada: 852 días en seguimiento.",
+   "impacts": {
+    "DURACIÓN": "852d",
+    "ESTADO": "ACTIVO",
+    "FUENTE": "NASA",
+    "TIPO": "Sea and Lake Ice"
+   },
+   "isNew": false,
+   "fuente": "nasa",
+   "paises": []
+  },
+  {
+   "id": "nasa_EONET_6523",
+   "source": "NASA EONET",
+   "cat": "climate",
+   "lat": -75.37,
+   "lng": -25.55,
+   "familia": "otro",
+   "title": "Iceberg A83",
+   "location": "Sea and Lake Ice",
+   "time": "2024-05-24T00:00:00.000Z",
+   "severity": "MEDIUM",
+   "url": "https://earthobservatory.nasa.gov/images/152848/antarctic-ice-shelf-spawns-iceberg-a-83",
+   "detail": "Evento natural clasificado como \"Sea and Lake Ice\" activo. Monitoreo continuo activo por NASA Earth Observatory. Duración estimada: 935 días en seguimiento.",
+   "impacts": {
+    "DURACIÓN": "935d",
+    "ESTADO": "ACTIVO",
+    "FUENTE": "NASA",
+    "TIPO": "Sea and Lake Ice"
+   },
+   "isNew": false,
+   "fuente": "nasa",
+   "paises": []
+  },
+  {
+   "id": "nasa_EONET_6423",
+   "source": "NASA EONET",
+   "cat": "climate",
+   "lat": -69.38,
+   "lng": 17.14,
+   "familia": "otro",
+   "title": "Iceberg D33A",
+   "location": "Sea and Lake Ice",
+   "time": "2023-09-08T00:00:00.000Z",
+   "severity": "MEDIUM",
+   "url": "https://usicecenter.gov/pub/Iceberg_Tabular.csv",
+   "detail": "Evento natural clasificado como \"Sea and Lake Ice\" activo. Monitoreo continuo activo por NASA Earth Observatory. Duración estimada: 1194 días en seguimiento.",
+   "impacts": {
+    "DURACIÓN": "1194d",
+    "ESTADO": "ACTIVO",
+    "FUENTE": "NASA",
+    "TIPO": "Sea and Lake Ice"
+   },
+   "isNew": false,
+   "fuente": "nasa",
+   "paises": []
+  },
+  {
+   "id": "nasa_EONET_6424",
+   "source": "NASA EONET",
+   "cat": "climate",
+   "lat": -69.64,
+   "lng": 18.3,
+   "familia": "otro",
+   "title": "Iceberg D33B",
+   "location": "Sea and Lake Ice",
+   "time": "2023-09-08T00:00:00.000Z",
+   "severity": "MEDIUM",
+   "url": "https://usicecenter.gov/pub/Iceberg_Tabular.csv",
+   "detail": "Evento natural clasificado como \"Sea and Lake Ice\" activo. Monitoreo continuo activo por NASA Earth Observatory. Duración estimada: 1194 días en seguimiento.",
+   "impacts": {
+    "DURACIÓN": "1194d",
+    "ESTADO": "ACTIVO",
+    "FUENTE": "NASA",
+    "TIPO": "Sea and Lake Ice"
+   },
+   "isNew": false,
+   "fuente": "nasa",
+   "paises": []
+  },
+  {
+   "id": "nasa_EONET_6320",
+   "source": "NASA EONET",
+   "cat": "climate",
+   "lat": -75.66,
+   "lng": -27.16,
+   "familia": "otro",
+   "title": "Iceberg A81",
+   "location": "Sea and Lake Ice",
+   "time": "2023-01-27T00:00:00.000Z",
+   "severity": "MEDIUM",
+   "url": "https://usicecenter.gov/pub/Iceberg_Tabular.csv",
+   "detail": "Evento natural clasificado como \"Sea and Lake Ice\" activo. Monitoreo continuo activo por NASA Earth Observatory. Duración estimada: 1418 días en seguimiento.",
+   "impacts": {
+    "DURACIÓN": "1418d",
+    "ESTADO": "ACTIVO",
+    "FUENTE": "NASA",
+    "TIPO": "Sea and Lake Ice"
+   },
+   "isNew": false,
+   "fuente": "nasa",
+   "paises": []
+  },
+  {
+   "id": "nasa_EONET_6288",
+   "source": "NASA EONET",
+   "cat": "climate",
+   "lat": -68.36,
+   "lng": 70.68,
+   "familia": "otro",
+   "title": "Iceberg D32",
+   "location": "Sea and Lake Ice",
+   "time": "2022-10-21T00:00:00.000Z",
+   "severity": "MEDIUM",
+   "url": "https://usicecenter.gov/pub/Iceberg_Tabular.csv",
+   "detail": "Evento natural clasificado como \"Sea and Lake Ice\" activo. Monitoreo continuo activo por NASA Earth Observatory. Duración estimada: 1516 días en seguimiento.",
+   "impacts": {
+    "DURACIÓN": "1516d",
+    "ESTADO": "ACTIVO",
+    "FUENTE": "NASA",
+    "TIPO": "Sea and Lake Ice"
+   },
+   "isNew": false,
+   "fuente": "nasa",
+   "paises": []
+  },
+  {
+   "id": "gdacs_DR_1023877_16",
+   "source": "GDACS",
+   "cat": "humanitarian",
+   "title": "Sequía Northern South America, Panama Isthmus-2026 — Aruba y 7 más",
+   "location": "Aruba, Brazil, Colombia, French Guiana, Guyana, Panama, Suriname, Venezuela",
+   "time": "2022-09-21T00:00:00.000Z",
+   "severity": "HIGH",
+   "url": "https://www.gdacs.org/report.aspx?eventid=1023877&episodeid=16&eventtype=DR",
+   "lat": 8.619,
+   "lng": -69.279,
+   "familia": "sequia",
+   "alerta": "Orange",
+   "detail": "Orange Drought in Aruba, Brazil, Colombia, , French Guiana, Guyana, Panama, Suriname, Venezuela from: 21 Sep 2022  to: 12 Dec 2026 . Alerta NARANJA de GDACS. Medium impact for agricultural drought in 1733804 km2. Alerta automática, sin revisión humana previa.",
+   "impacts": {
+    "ALERTA": "NARANJA",
+    "TIPO": "SEQUÍA",
+    "PAÍS": "Aruba y 7 más",
+    "FUENTE": "GDACS"
+   },
+   "isNew": false,
+   "fuente": "gdacs",
+   "paises": [
+    "ABW",
+    "BRA",
+    "COL",
+    "GUY",
+    "PAN",
+    "SUR",
+    "VEN"
+   ]
+  },
+  {
+   "id": "nasa_EONET_5359",
+   "source": "NASA EONET",
+   "cat": "climate",
+   "lat": -75.57,
+   "lng": -57.04,
+   "familia": "otro",
+   "title": "Iceberg A76C",
+   "location": "Sea and Lake Ice",
+   "time": "2021-05-28T00:00:00.000Z",
+   "severity": "MEDIUM",
+   "url": "https://usicecenter.gov/Products/AntarcIcebergs",
+   "detail": "Evento natural clasificado como \"Sea and Lake Ice\" activo. Monitoreo continuo activo por NASA Earth Observatory. Duración estimada: 2027 días en seguimiento.",
+   "impacts": {
+    "DURACIÓN": "2027d",
+    "ESTADO": "ACTIVO",
+    "FUENTE": "NASA",
+    "TIPO": "Sea and Lake Ice"
+   },
+   "isNew": false,
+   "fuente": "nasa",
+   "paises": []
+  }
+ ],
+ "conflicto": {
+  "horas": 24,
+  "exportaciones": 96,
+  "desde": "http://data.gdeltproject.org/gdeltv2/20261214000000.export.CSV.zip",
+  "hasta": "http://data.gdeltproject.org/gdeltv2/20261214234500.export.CSV.zip",
+  "aviso": "Eventos codificados por GDELT a partir de prensa: miden cobertura mediática, no víctimas.",
+  "calidad": {
+   "filas": 98801,
+   "pasan": 1047,
+   "regla": "IsRootEvent = 1 y NumSources ≥ 2"
+  },
+  "paises": {
+   "GHA": {
+    "conflicto_material": 0,
+    "conflicto_verbal": 1,
+    "cooperacion": 10,
+    "total": 11,
+    "articulos_conflicto": 10,
+    "goldstein_medio": 2.84
+   },
+   "USA": {
+    "conflicto_material": 42,
+    "conflicto_verbal": 43,
+    "cooperacion": 270,
+    "total": 355,
+    "articulos_conflicto": 1000,
+    "goldstein_medio": 0.97
+   },
+   "UKR": {
+    "conflicto_material": 0,
+    "conflicto_verbal": 6,
+    "cooperacion": 7,
+    "total": 13,
+    "articulos_conflicto": 98,
+    "goldstein_medio": -0.05
+   },
+   "IND": {
+    "conflicto_material": 7,
+    "conflicto_verbal": 1,
+    "cooperacion": 34,
+    "total": 42,
+    "articulos_conflicto": 97,
+    "goldstein_medio": 1.22
+   },
+   "ISR": {
+    "conflicto_material": 3,
+    "conflicto_verbal": 9,
+    "cooperacion": 49,
+    "total": 61,
+    "articulos_conflicto": 96,
+    "goldstein_medio": 1.02
+   },
+   "DEU": {
+    "conflicto_material": 1,
+    "conflicto_verbal": 0,
+    "cooperacion": 11,
+    "total": 12,
+    "articulos_conflicto": 30,
+    "goldstein_medio": 3.59
+   },
+   "CHN": {
+    "conflicto_material": 5,
+    "conflicto_verbal": 4,
+    "cooperacion": 35,
+    "total": 44,
+    "articulos_conflicto": 184,
+    "goldstein_medio": 1.03
+   },
+   "AUS": {
+    "conflicto_material": 10,
+    "conflicto_verbal": 4,
+    "cooperacion": 59,
+    "total": 73,
+    "articulos_conflicto": 188,
+    "goldstein_medio": 0.69
+   },
+   "CAN": {
+    "conflicto_material": 3,
+    "conflicto_verbal": 2,
+    "cooperacion": 36,
+    "total": 41,
+    "articulos_conflicto": 100,
+    "goldstein_medio": 1.82
+   },
+   "IRN": {
+    "conflicto_material": 9,
+    "conflicto_verbal": 3,
+    "cooperacion": 17,
+    "total": 29,
+    "articulos_conflicto": 122,
+    "goldstein_medio": -1.38
+   },
+   "GEO": {
+    "conflicto_material": 0,
+    "conflicto_verbal": 0,
+    "cooperacion": 2,
+    "total": 2,
+    "articulos_conflicto": 0,
+    "goldstein_medio": 4
+   },
+   "RUS": {
+    "conflicto_material": 2,
+    "conflicto_verbal": 19,
+    "cooperacion": 15,
+    "total": 36,
+    "articulos_conflicto": 488,
+    "goldstein_medio": -1.36
+   },
+   "BRA": {
+    "conflicto_material": 0,
+    "conflicto_verbal": 1,
+    "cooperacion": 5,
+    "total": 6,
+    "articulos_conflicto": 18,
+    "goldstein_medio": 4.8
+   },
+   "NZL": {
+    "conflicto_material": 0,
+    "conflicto_verbal": 0,
+    "cooperacion": 11,
+    "total": 11,
+    "articulos_conflicto": 0,
+    "goldstein_medio": 2.91
+   },
+   "TUR": {
+    "conflicto_material": 0,
+    "conflicto_verbal": 2,
+    "cooperacion": 15,
+    "total": 17,
+    "articulos_conflicto": 32,
+    "goldstein_medio": 1.51
+   },
+   "POL": {
+    "conflicto_material": 0,
+    "conflicto_verbal": 1,
+    "cooperacion": 1,
+    "total": 2,
+    "articulos_conflicto": 60,
+    "goldstein_medio": 2.5
+   },
+   "IRQ": {
+    "conflicto_material": 0,
+    "conflicto_verbal": 0,
+    "cooperacion": 1,
+    "total": 1,
+    "articulos_conflicto": 0,
+    "goldstein_medio": 5
+   },
+   "GBR": {
+    "conflicto_material": 14,
+    "conflicto_verbal": 27,
+    "cooperacion": 105,
+    "total": 146,
+    "articulos_conflicto": 783,
+    "goldstein_medio": 0.46
+   },
+   "ZAF": {
+    "conflicto_material": 0,
+    "conflicto_verbal": 1,
+    "cooperacion": 6,
+    "total": 7,
+    "articulos_conflicto": 3,
+    "goldstein_medio": 3.09
+   },
+   "MLI": {
+    "conflicto_material": 0,
+    "conflicto_verbal": 0,
+    "cooperacion": 2,
+    "total": 2,
+    "articulos_conflicto": 0,
+    "goldstein_medio": 7
+   },
+   "JAM": {
+    "conflicto_material": 3,
+    "conflicto_verbal": 0,
+    "cooperacion": 0,
+    "total": 3,
+    "articulos_conflicto": 10,
+    "goldstein_medio": -6.4
+   },
+   "AUT": {
+    "conflicto_material": 0,
+    "conflicto_verbal": 1,
+    "cooperacion": 1,
+    "total": 2,
+    "articulos_conflicto": 28,
+    "goldstein_medio": -2.3
+   },
+   "CHL": {
+    "conflicto_material": 3,
+    "conflicto_verbal": 0,
+    "cooperacion": 0,
+    "total": 3,
+    "articulos_conflicto": 20,
+    "goldstein_medio": -5
+   },
+   "ESP": {
+    "conflicto_material": 0,
+    "conflicto_verbal": 0,
+    "cooperacion": 5,
+    "total": 5,
+    "articulos_conflicto": 0,
+    "goldstein_medio": 2.08
+   },
+   "JPN": {
+    "conflicto_material": 6,
+    "conflicto_verbal": 0,
+    "cooperacion": 6,
+    "total": 12,
+    "articulos_conflicto": 78,
+    "goldstein_medio": -2.68
+   },
+   "COL": {
+    "conflicto_material": 3,
+    "conflicto_verbal": 0,
+    "cooperacion": 8,
+    "total": 11,
+    "articulos_conflicto": 20,
+    "goldstein_medio": -2.24
+   },
+   "SEN": {
+    "conflicto_material": 0,
+    "conflicto_verbal": 0,
+    "cooperacion": 3,
+    "total": 3,
+    "articulos_conflicto": 0,
+    "goldstein_medio": 4.23
+   },
+   "OMN": {
+    "conflicto_material": 0,
+    "conflicto_verbal": 0,
+    "cooperacion": 3,
+    "total": 3,
+    "articulos_conflicto": 0,
+    "goldstein_medio": 4.23
+   },
+   "XKX": {
+    "conflicto_material": 0,
+    "conflicto_verbal": 1,
+    "cooperacion": 0,
+    "total": 1,
+    "articulos_conflicto": 30,
+    "goldstein_medio": -2
+   },
+   "PAK": {
+    "conflicto_material": 7,
+    "conflicto_verbal": 0,
+    "cooperacion": 5,
+    "total": 12,
+    "articulos_conflicto": 60,
+    "goldstein_medio": -4.97
+   },
+   "PHL": {
+    "conflicto_material": 1,
+    "conflicto_verbal": 0,
+    "cooperacion": 1,
+    "total": 2,
+    "articulos_conflicto": 14,
+    "goldstein_medio": -1.1
+   },
+   "FRA": {
+    "conflicto_material": 2,
+    "conflicto_verbal": 1,
+    "cooperacion": 1,
+    "total": 4,
+    "articulos_conflicto": 56,
+    "goldstein_medio": -1.75
+   },
+   "ARE": {
+    "conflicto_material": 0,
+    "conflicto_verbal": 1,
+    "cooperacion": 0,
+    "total": 1,
+    "articulos_conflicto": 10,
+    "goldstein_medio": -4
+   },
+   "BEL": {
+    "conflicto_material": 0,
+    "conflicto_verbal": 0,
+    "cooperacion": 1,
+    "total": 1,
+    "articulos_conflicto": 0,
+    "goldstein_medio": -0.4
+   },
+   "LKA": {
+    "conflicto_material": 0,
+    "conflicto_verbal": 1,
+    "cooperacion": 0,
+    "total": 1,
+    "articulos_conflicto": 15,
+    "goldstein_medio": -4
+   },
+   "GRC": {
+    "conflicto_material": 0,
+    "conflicto_verbal": 0,
+    "cooperacion": 2,
+    "total": 2,
+    "articulos_conflicto": 0,
+    "goldstein_medio": 2.35
+   },
+   "SDN": {
+    "conflicto_material": 1,
+    "conflicto_verbal": 1,
+    "cooperacion": 1,
+    "total": 3,
+    "articulos_conflicto": 13,
+    "goldstein_medio": -2.87
+   },
+   "ETH": {
+    "conflicto_material": 1,
+    "conflicto_verbal": 0,
+    "cooperacion": 1,
+    "total": 2,
+    "articulos_conflicto": 16,
+    "goldstein_medio": -3.5
+   },
+   "MEX": {
+    "conflicto_material": 0,
+    "conflicto_verbal": 0,
+    "cooperacion": 4,
+    "total": 4,
+    "articulos_conflicto": 0,
+    "goldstein_medio": 4.3
+   },
+   "ITA": {
+    "conflicto_material": 0,
+    "conflicto_verbal": 0,
+    "cooperacion": 8,
+    "total": 8,
+    "articulos_conflicto": 0,
+    "goldstein_medio": 4.93
+   },
+   "NLD": {
+    "conflicto_material": 5,
+    "conflicto_verbal": 0,
+    "cooperacion": 3,
+    "total": 8,
+    "articulos_conflicto": 60,
+    "goldstein_medio": -4.76
+   },
+   "DNK": {
+    "conflicto_material": 0,
+    "conflicto_verbal": 0,
+    "cooperacion": 2,
+    "total": 2,
+    "articulos_conflicto": 0,
+    "goldstein_medio": 2
+   },
+   "IDN": {
+    "conflicto_material": 0,
+    "conflicto_verbal": 0,
+    "cooperacion": 2,
+    "total": 2,
+    "articulos_conflicto": 0,
+    "goldstein_medio": 3.4
+   },
+   "KWT": {
+    "conflicto_material": 0,
+    "conflicto_verbal": 4,
+    "cooperacion": 1,
+    "total": 5,
+    "articulos_conflicto": 62,
+    "goldstein_medio": -1
+   },
+   "BGD": {
+    "conflicto_material": 0,
+    "conflicto_verbal": 1,
+    "cooperacion": 0,
+    "total": 1,
+    "articulos_conflicto": 10,
+    "goldstein_medio": -5
+   },
+   "JOR": {
+    "conflicto_material": 0,
+    "conflicto_verbal": 0,
+    "cooperacion": 1,
+    "total": 1,
+    "articulos_conflicto": 0,
+    "goldstein_medio": 2.8
+   },
+   "NGA": {
+    "conflicto_material": 4,
+    "conflicto_verbal": 0,
+    "cooperacion": 1,
+    "total": 5,
+    "articulos_conflicto": 38,
+    "goldstein_medio": -7.16
+   },
+   "SYR": {
+    "conflicto_material": 0,
+    "conflicto_verbal": 0,
+    "cooperacion": 2,
+    "total": 2,
+    "articulos_conflicto": 0,
+    "goldstein_medio": -2
+   },
+   "LBN": {
+    "conflicto_material": 0,
+    "conflicto_verbal": 0,
+    "cooperacion": 4,
+    "total": 4,
+    "articulos_conflicto": 0,
+    "goldstein_medio": 3.55
+   },
+   "ROU": {
+    "conflicto_material": 0,
+    "conflicto_verbal": 0,
+    "cooperacion": 2,
+    "total": 2,
+    "articulos_conflicto": 0,
+    "goldstein_medio": 1.9
+   },
+   "SGP": {
+    "conflicto_material": 0,
+    "conflicto_verbal": 0,
+    "cooperacion": 3,
+    "total": 3,
+    "articulos_conflicto": 0,
+    "goldstein_medio": 5.83
+   },
+   "AFG": {
+    "conflicto_material": 0,
+    "conflicto_verbal": 0,
+    "cooperacion": 1,
+    "total": 1,
+    "articulos_conflicto": 0,
+    "goldstein_medio": 8
+   },
+   "LBY": {
+    "conflicto_material": 0,
+    "conflicto_verbal": 0,
+    "cooperacion": 1,
+    "total": 1,
+    "articulos_conflicto": 0,
+    "goldstein_medio": 2.8
+   },
+   "KOR": {
+    "conflicto_material": 1,
+    "conflicto_verbal": 0,
+    "cooperacion": 0,
+    "total": 1,
+    "articulos_conflicto": 8,
+    "goldstein_medio": -9.5
+   },
+   "EST": {
+    "conflicto_material": 0,
+    "conflicto_verbal": 0,
+    "cooperacion": 1,
+    "total": 1,
+    "articulos_conflicto": 0,
+    "goldstein_medio": 3.4
+   },
+   "SOM": {
+    "conflicto_material": 0,
+    "conflicto_verbal": 0,
+    "cooperacion": 9,
+    "total": 9,
+    "articulos_conflicto": 0,
+    "goldstein_medio": 1.04
+   },
+   "SRB": {
+    "conflicto_material": 0,
+    "conflicto_verbal": 1,
+    "cooperacion": 1,
+    "total": 2,
+    "articulos_conflicto": 20,
+    "goldstein_medio": 1
+   },
+   "IRL": {
+    "conflicto_material": 0,
+    "conflicto_verbal": 0,
+    "cooperacion": 3,
+    "total": 3,
+    "articulos_conflicto": 0,
+    "goldstein_medio": 3.8
+   }
+  }
+ },
+ "mercados": {
+  "descargado": "2026-12-14T23:37:15.193Z",
+  "aviso": "Precio de preguntas concretas en mercados de predicción. No es una medida del riesgo del país.",
+  "paises": {
+   "CHN": [
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will China launch a full-scale invasion of Taiwan before 2030?",
+     "probabilidad": 0.281,
+     "volumen": 635305,
+     "cierre": "2030-01-01T04:59:00.000Z",
+     "url": "https://manifold.markets/MetaculusBot/will-china-launch-a-fullscale-invas"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "China x India military clash by December 31, 2026?",
+     "probabilidad": 0.011,
+     "volumen": 246556,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/china-x-india-military-clash-by-december-31"
+    },
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will China militarily seize any of Taiwan's outlying islands (Kinmen, Matsu, Wuqiu, Penghu) before the end of 2026?",
+     "probabilidad": 0.018,
+     "volumen": 65745,
+     "cierre": "2027-01-01T07:59:00.000Z",
+     "url": "https://manifold.markets/cash/will-china-militarily-seize-any-of-6dad798706d5"
+    },
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will China begin an invasion of Taiwan by 2028?",
+     "probabilidad": 0.124,
+     "volumen": 25606,
+     "cierre": "2028-01-02T05:59:00.000Z",
+     "url": "https://manifold.markets/DrewRukavina/will-china-begin-an-invasion-of-tai"
+    },
+    {
+     "plataforma": "Manifold",
+     "pregunta": "[Metaculus] Will China launch a military invasion of any country other than Taiwan before 2030?",
+     "probabilidad": 0.071,
+     "volumen": 17513,
+     "cierre": "2030-01-02T01:00:00.000Z",
+     "url": "https://manifold.markets/mirrorbot/metaculus-will-china-launch-a-milit"
+    },
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will China launch a full-scale invasion of Taiwan by the end of 2026?",
+     "probabilidad": 0.021,
+     "volumen": 17443,
+     "cierre": "2026-12-31T22:59:00.000Z",
+     "url": "https://manifold.markets/CertaintyOfVictory/will-china-launch-a-fullscale-invas-e9672d6b84d1"
+    }
+   ],
+   "IND": [
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Will India strike Pakistan by December 31, 2026?",
+     "probabilidad": 0.036,
+     "volumen": 360869,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/india-strike-on-pakistan-by"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "China x India military clash by December 31, 2026?",
+     "probabilidad": 0.011,
+     "volumen": 246556,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/china-x-india-military-clash-by-december-31"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "U.S. agrees to a new trade deal with \"India\" before 2027?",
+     "probabilidad": 0.037,
+     "volumen": 113720,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/which-countries-will-trump-make-new-trade-deals-with-before-2027-921"
+    },
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will Narendra Modi be Prime Minister of India after 2029 election?",
+     "probabilidad": 0.635,
+     "volumen": 1765,
+     "cierre": "2029-12-31T23:59:00.000Z",
+     "url": "https://manifold.markets/DismalScientist/will-narendra-modi-be-prime-ministe-a6d4febdc030"
+    },
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will India and Bangladesh go to war by EOY 2026?",
+     "probabilidad": 0.028,
+     "volumen": 830,
+     "cierre": "2026-12-31T23:59:00.000Z",
+     "url": "https://manifold.markets/DataAnalyst/will-india-and-bangladesh-go-to-war"
+    }
+   ],
+   "UKR": [
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Ukraine signs peace deal with Russia by December 31, 2026?",
+     "probabilidad": 0.024,
+     "volumen": 3181566,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/ukraine-signs-peace-deal-with-russia-before-2027"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Will Ukraine agree to cede territory to Russia before 2027?",
+     "probabilidad": 0.011,
+     "volumen": 864815,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/will-ukraine-agree-to-cede-territory-to-russia-before-2027"
+    },
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will Ukraine win the Russo-Ukrainian War?",
+     "probabilidad": 0.37,
+     "volumen": 315401,
+     "cierre": "2026-12-31T23:59:00.000Z",
+     "url": "https://manifold.markets/chrisjbillington/will-ukraine-win-the-russoukrainian"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Ukraine election held by December 31, 2026?",
+     "probabilidad": 0.016,
+     "volumen": 249546,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/ukraine-election-held-in-2025"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Ukraine agrees not to join NATO by December 31, 2026?",
+     "probabilidad": 0.014,
+     "volumen": 202358,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/ukraine-agrees-not-to-join-nato-before-2027"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "US recognizes Russian sovereignty over Ukraine by December 31, 2026?",
+     "probabilidad": 0.025,
+     "volumen": 194558,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/us-recognizes-russian-sovereignty-over-ukraine-before-2027"
+    }
+   ],
+   "RUS": [
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "NATO x Russia military clash by December 31, 2026?",
+     "probabilidad": 0.034,
+     "volumen": 4454036,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/nato-x-russia-military-clash-in-2025"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Ukraine signs peace deal with Russia by December 31, 2026?",
+     "probabilidad": 0.024,
+     "volumen": 3181566,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/ukraine-signs-peace-deal-with-russia-before-2027"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "US x Russia military clash by December 31, 2026?",
+     "probabilidad": 0.016,
+     "volumen": 1090773,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/us-x-russia-military-clash-by"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Putin out as President of Russia by June 30, 2027?",
+     "probabilidad": 0.075,
+     "volumen": 1057839,
+     "cierre": "2027-07-01T03:59:00Z",
+     "url": "https://polymarket.com/event/putin-out-before-2027"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Will Ukraine agree to cede territory to Russia before 2027?",
+     "probabilidad": 0.011,
+     "volumen": 864815,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/will-ukraine-agree-to-cede-territory-to-russia-before-2027"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Will Russia capture Sumy by March 31, 2027?",
+     "probabilidad": 0.022,
+     "volumen": 478909,
+     "cierre": "2027-04-01T03:59:00Z",
+     "url": "https://polymarket.com/event/will-russia-capture-sumy-before-october"
+    }
+   ],
+   "ISR": [
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Will Israel strike 4 countries in 2026?",
+     "probabilidad": 0.965,
+     "volumen": 1544185,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/how-many-different-countries-will-israel-strike-in-2026"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Israel and Syria normalize relations by December 31, 2026?",
+     "probabilidad": 0.013,
+     "volumen": 710128,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/israel-and-syria-normalize-relations-in-2025"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Will Israel strike 6 countries in 2026?",
+     "probabilidad": 0.012,
+     "volumen": 654525,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/how-many-different-countries-will-israel-strike-in-2026"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Will Israel strike 5 countries in 2026?",
+     "probabilidad": 0.025,
+     "volumen": 555186,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/how-many-different-countries-will-israel-strike-in-2026"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Israel and Indonesia normalize relations by December 31, 2026?",
+     "probabilidad": 0.012,
+     "volumen": 535216,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/israel-and-indonesia-normalize-relations-by"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Israel and Saudi Arabia normalize relations before 2027?",
+     "probabilidad": 0.018,
+     "volumen": 474773,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/israel-and-saudi-arabia-normalize-relations-before-2027"
+    }
+   ],
+   "SYR": [
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Israel and Syria normalize relations by December 31, 2026?",
+     "probabilidad": 0.013,
+     "volumen": 710128,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/israel-and-syria-normalize-relations-in-2025"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Will Syria join the Abraham Accords before 2027?",
+     "probabilidad": 0.016,
+     "volumen": 171448,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/which-country-will-join-abraham-accords-before-2027"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Ahmed al-Sharaa out as leader of Syria by December 31, 2026?",
+     "probabilidad": 0.029,
+     "volumen": 75036,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/ahmed-al-sharaa-out-as-leader-of-syria-before-2027"
+    },
+    {
+     "plataforma": "Manifold",
+     "pregunta": "🇸🇾 Syria signs Abraham Accords by the end of Trump's term?",
+     "probabilidad": 0.346,
+     "volumen": 687,
+     "cierre": "2029-01-19T23:59:00.000Z",
+     "url": "https://manifold.markets/Quadrifold/-syria-signs-abraham-accords-by-the"
+    },
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Israeli invasion of Syria in December 2024 involves 20-year land grab?",
+     "probabilidad": 0.449,
+     "volumen": 159,
+     "cierre": "2044-12-09T04:59:00.000Z",
+     "url": "https://manifold.markets/nathanwei/israeli-invasion-of-syria-in-decemb"
+    }
+   ],
+   "PAK": [
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Will India strike Pakistan by December 31, 2026?",
+     "probabilidad": 0.036,
+     "volumen": 360869,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/india-strike-on-pakistan-by"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Will Pakistan join the Abraham Accords before 2027?",
+     "probabilidad": 0.016,
+     "volumen": 11671,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/which-country-will-join-abraham-accords-before-2027"
+    }
+   ],
+   "SAU": [
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Will Saudi Arabia join the Abraham Accords before 2027?",
+     "probabilidad": 0.015,
+     "volumen": 500649,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/which-country-will-join-abraham-accords-before-2027"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Israel and Saudi Arabia normalize relations before 2027?",
+     "probabilidad": 0.018,
+     "volumen": 474773,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/israel-and-saudi-arabia-normalize-relations-before-2027"
+    }
+   ],
+   "CAN": [
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "U.S. agrees to a new trade deal with \"Canada\" before 2027?",
+     "probabilidad": 0.034,
+     "volumen": 25412,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/which-countries-will-trump-make-new-trade-deals-with-before-2027-921"
+    },
+    {
+     "plataforma": "Manifold",
+     "pregunta": "US and Canada engage in armed conflict before January 1, 2029",
+     "probabilidad": 0.056,
+     "volumen": 11581,
+     "cierre": "2029-01-02T00:00:00.000Z",
+     "url": "https://manifold.markets/inaimathi/us-and-canada-engage-in-armed-confl-ygIUph6g92"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Another Canada election called by December 31, 2026?",
+     "probabilidad": 0.037,
+     "volumen": 8814,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/another-canada-election-called-by-june-30"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Will Donald Trump visit Canada in 2026?",
+     "probabilidad": 0.014,
+     "volumen": 8216,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/which-countries-will-donald-trump-visit-in-2026"
+    },
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will Canada close its border with the US to civilian travel due to a pandemic disease by Feb 1, 2029?",
+     "probabilidad": 0.113,
+     "volumen": 2231,
+     "cierre": "2029-02-03T07:59:00.000Z",
+     "url": "https://manifold.markets/NicholasWeininger/will-canada-close-its-border-with-t"
+    },
+    {
+     "plataforma": "Manifold",
+     "pregunta": "If I remain living in Canada, will I be subject to any government sanction on speech before 2027?",
+     "probabilidad": 0.05,
+     "volumen": 699,
+     "cierre": "2027-01-02T07:59:00.000Z",
+     "url": "https://manifold.markets/IsaacKing/if-i-remain-living-in-canada-will-i"
+    }
+   ],
+   "MEX": [
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Will Donald Trump visit Mexico in 2026?",
+     "probabilidad": 0.011,
+     "volumen": 6754,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/which-countries-will-donald-trump-visit-in-2026"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "U.S. agrees to a new trade deal with \"Mexico\" before 2027?",
+     "probabilidad": 0.017,
+     "volumen": 4039,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/which-countries-will-trump-make-new-trade-deals-with-before-2027-921"
+    }
+   ],
+   "KOR": [
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Will North and South Korea engage in direct talks by December 31?",
+     "probabilidad": 0.018,
+     "volumen": 39498,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/will-north-and-south-korea-engage-in-direct-talks-by-2027"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Will Donald Trump visit South Korea in 2026?",
+     "probabilidad": 0.075,
+     "volumen": 18086,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/which-countries-will-donald-trump-visit-in-2026"
+    },
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will there be a full-scale war between North Korea and South Korea by 2050?",
+     "probabilidad": 0.215,
+     "volumen": 1274,
+     "cierre": "2050-01-01T05:00:00.000Z",
+     "url": "https://manifold.markets/MetaculusBot/will-there-be-a-fullscale-war-betwe"
+    },
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will Kim Jong Un stop being the leader of North Korea before North Korea and South Korea go to war again.",
+     "probabilidad": 0.278,
+     "volumen": 673,
+     "cierre": "2081-01-01T04:59:00.000Z",
+     "url": "https://manifold.markets/JamesF/will-kim-jong-un-stop-being-the-lea-d60fd2b2d7b0"
+    }
+   ],
+   "BLR": [
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Will Donald Trump visit Belarus in 2026?",
+     "probabilidad": 0.015,
+     "volumen": 6592,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/which-countries-will-donald-trump-visit-in-2026"
+    },
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will Ukraine attack Belarus by the end of 2026",
+     "probabilidad": 0.078,
+     "volumen": 367,
+     "cierre": "2026-12-31T23:59:00.000Z",
+     "url": "https://manifold.markets/Egor/will-ukraine-attack-belarus-by-the"
+    }
+   ],
+   "PSE": [
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Foreign intervention in Gaza by December 31?",
+     "probabilidad": 0.034,
+     "volumen": 332500,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/foreign-intervention-in-gaza-by"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "U.S. forces in Gaza before 2027?",
+     "probabilidad": 0.036,
+     "volumen": 187171,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/us-forces-in-gaza-before-2027"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Will Austria recognize Palestine before 2027?",
+     "probabilidad": 0.021,
+     "volumen": 173940,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/which-countries-will-recognize-palestine-before-2027"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Will Germany recognize Palestine before 2027?",
+     "probabilidad": 0.025,
+     "volumen": 131306,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/which-countries-will-recognize-palestine-before-2027"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Will Israel annex West Bank territory before 2027?",
+     "probabilidad": 0.016,
+     "volumen": 93813,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/will-israel-annex-west-bank-territory-before-2027"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Will Belgium recognize Palestine before 2027?",
+     "probabilidad": 0.075,
+     "volumen": 84122,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/which-countries-will-recognize-palestine-before-2027"
+    }
+   ],
+   "ITA": [
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Meloni out as Prime Minister of Italy by December 31?",
+     "probabilidad": 0.017,
+     "volumen": 37465,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/meloni-out-as-prime-minister-of-italy-by-june-30"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Will Italy recognize Palestine before 2027?",
+     "probabilidad": 0.013,
+     "volumen": 33534,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/which-countries-will-recognize-palestine-before-2027"
+    },
+    {
+     "plataforma": "Manifold",
+     "pregunta": "What percentage of votes will the Partito Democratico win in the upcoming general election in Italy?",
+     "probabilidad": 0.221,
+     "volumen": 431,
+     "cierre": "2027-12-31T23:59:00.000Z",
+     "url": "https://manifold.markets/Emanuele1000/what-percentage-of-votes-will-the-p"
+    }
+   ],
+   "NLD": [
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Will The Netherlands recognize Palestine before 2027?",
+     "probabilidad": 0.013,
+     "volumen": 67314,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/which-countries-will-recognize-palestine-before-2027"
+    }
+   ],
+   "JPN": [
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Will Japan recognize Palestine before 2027?",
+     "probabilidad": 0.021,
+     "volumen": 53032,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/which-countries-will-recognize-palestine-before-2027"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "U.S. agrees to a new trade deal with \"Japan\" before 2027?",
+     "probabilidad": 0.03,
+     "volumen": 18783,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/which-countries-will-trump-make-new-trade-deals-with-before-2027-921"
+    }
+   ],
+   "DEU": [
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Will Germany recognize Palestine before 2027?",
+     "probabilidad": 0.025,
+     "volumen": 131306,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/which-countries-will-recognize-palestine-before-2027"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Friedrich Merz out as Chancellor of Germany before March 31, 2027?",
+     "probabilidad": 0.062,
+     "volumen": 84630,
+     "cierre": "2027-04-01T03:59:00Z",
+     "url": "https://polymarket.com/event/friedrich-merz-out-as-chancellor-of-germany-before-2027"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Friedrich Merz out as Chancellor of Germany before December 31, 2027?",
+     "probabilidad": 0.26,
+     "volumen": 28643,
+     "cierre": "2028-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/friedrich-merz-out-as-chancellor-of-germany-before-2027"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Friedrich Merz out as Chancellor of Germany before June 30, 2027?",
+     "probabilidad": 0.165,
+     "volumen": 19860,
+     "cierre": "2027-07-01T03:59:00Z",
+     "url": "https://polymarket.com/event/friedrich-merz-out-as-chancellor-of-germany-before-2027"
+    },
+    {
+     "plataforma": "Manifold",
+     "pregunta": "By the end of 2027: Germany will be actively engaged in war or there will be acts of war on German Territory.",
+     "probabilidad": 0.078,
+     "volumen": 842,
+     "cierre": "2027-12-31T23:59:00.000Z",
+     "url": "https://manifold.markets/Hypermental/by-the-end-of-2027-germany-will-be"
+    }
+   ],
+   "BEL": [
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Will Belgium recognize Palestine before 2027?",
+     "probabilidad": 0.075,
+     "volumen": 84122,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/which-countries-will-recognize-palestine-before-2027"
+    }
+   ],
+   "FIN": [
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Will Finland recognize Palestine before 2027?",
+     "probabilidad": 0.019,
+     "volumen": 40474,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/which-countries-will-recognize-palestine-before-2027"
+    }
+   ],
+   "AUT": [
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Will Austria recognize Palestine before 2027?",
+     "probabilidad": 0.021,
+     "volumen": 173940,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/which-countries-will-recognize-palestine-before-2027"
+    }
+   ],
+   "GRC": [
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Greece x Turkey military engagement by December 31?",
+     "probabilidad": 0.021,
+     "volumen": 62086,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/greece-x-turkey-military-engagement-by-june-30"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Will Greece recognize Palestine before 2027?",
+     "probabilidad": 0.022,
+     "volumen": 47290,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/which-countries-will-recognize-palestine-before-2027"
+    },
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will Russia invade Greece in 2027?",
+     "probabilidad": 0.02,
+     "volumen": 393,
+     "cierre": "2027-12-31T11:00:00.000Z",
+     "url": "https://manifold.markets/DudleyDOODOO/will-russia-invade-greece-in-2027"
+    }
+   ],
+   "IRN": [
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Will the U.S. invade Iran before 2027?",
+     "probabilidad": 0.017,
+     "volumen": 83620339,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/will-the-us-invade-iran-before-2027"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Will Iran withdraw from the NPT before 2027?",
+     "probabilidad": 0.014,
+     "volumen": 700443,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/will-iran-withdraw-from-the-npt-before-2027"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Iran nuclear test before 2027?",
+     "probabilidad": 0.011,
+     "volumen": 338912,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/iran-nuclear-test-before-2027"
+    },
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will the US and Iran be at war on January 1st, 2027?",
+     "probabilidad": 0.796,
+     "volumen": 25514,
+     "cierre": "2027-01-01T23:59:00.000Z",
+     "url": "https://manifold.markets/morallawwithin/will-the-us-and-iran-be-at-war-on-j"
+    },
+    {
+     "plataforma": "Manifold",
+     "pregunta": "1000 american troops inside Iran by EOY?",
+     "probabilidad": 0.07,
+     "volumen": 16697,
+     "cierre": "2026-12-31T23:59:00.000Z",
+     "url": "https://manifold.markets/Bandors/1000-american-troops-inside-iran-by"
+    },
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will there be a separate, second ceasefire in the America / Iran war in 2026?",
+     "probabilidad": 0.167,
+     "volumen": 14773,
+     "cierre": "2027-01-01T23:59:00.000Z",
+     "url": "https://manifold.markets/Panfilo/will-there-be-a-separate-second-cea"
+    }
+   ],
+   "LBN": [
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Israel and Lebanon normalize relations before 2027?",
+     "probabilidad": 0.015,
+     "volumen": 256395,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/israel-and-lebanon-normalize-relations-before-2027"
+    },
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will Lebanon be at war with Israel before the end of the Israel-Hamas Conflict?",
+     "probabilidad": 0.253,
+     "volumen": 11690,
+     "cierre": "2029-12-29T00:59:00.000Z",
+     "url": "https://manifold.markets/DracksathAudio/will-lebanon-be-at-war-with-israel"
+    },
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will the Israeli invasion of Lebanon continue into 2027?",
+     "probabilidad": 0.948,
+     "volumen": 238,
+     "cierre": "2026-12-31T21:59:00.000Z",
+     "url": "https://manifold.markets/a_l_e_x/will-the-israeli-invasion-of-lebano"
+    }
+   ],
+   "QAT": [
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Will Qatar join the Abraham Accords before 2027?",
+     "probabilidad": 0.014,
+     "volumen": 9372,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/which-country-will-join-abraham-accords-before-2027"
+    }
+   ],
+   "TUR": [
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Will Turkey join the Abraham Accords before 2027?",
+     "probabilidad": 0.011,
+     "volumen": 492448,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/which-country-will-join-abraham-accords-before-2027"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Greece x Turkey military engagement by December 31?",
+     "probabilidad": 0.021,
+     "volumen": 62086,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/greece-x-turkey-military-engagement-by-june-30"
+    }
+   ],
+   "JOR": [
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Will Jordan Bardella win the 2027 French presidential election?",
+     "probabilidad": 0.017,
+     "volumen": 5065152,
+     "cierre": "2027-04-19T03:59:00Z",
+     "url": "https://polymarket.com/event/next-french-presidential-election"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Will Jordan join the Abraham Accords before 2027?",
+     "probabilidad": 0.03,
+     "volumen": 14107,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/which-country-will-join-abraham-accords-before-2027"
+    }
+   ],
+   "OMN": [
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Will Oman join the Abraham Accords before 2027?",
+     "probabilidad": 0.011,
+     "volumen": 191564,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/which-country-will-join-abraham-accords-before-2027"
+    }
+   ],
+   "KWT": [
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Will Kuwait join the Abraham Accords before 2027?",
+     "probabilidad": 0.041,
+     "volumen": 100681,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/which-country-will-join-abraham-accords-before-2027"
+    }
+   ],
+   "BRA": [
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "U.S. agrees to a new trade deal with \"Brazil\" before 2027?",
+     "probabilidad": 0.015,
+     "volumen": 5153,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/which-countries-will-trump-make-new-trade-deals-with-before-2027-921"
+    },
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will someone with the surname Bolsonaro win the 2030 Brazil Presidental election?",
+     "probabilidad": 0.174,
+     "volumen": 1210,
+     "cierre": "2030-10-27T23:59:00.000Z",
+     "url": "https://manifold.markets/Jack1/will-someone-with-the-surname-bolso-O29qtN5SL2"
+    },
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will Ubuntu be sued in Brazil?",
+     "probabilidad": 0.08,
+     "volumen": 238,
+     "cierre": "2026-12-31T14:34:00.000Z",
+     "url": "https://manifold.markets/lovecraft/will-ubuntu-be-sued-in-brazil"
+    }
+   ],
+   "VNM": [
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "U.S. agrees to a new trade deal with \"Vietnam\" before 2027?",
+     "probabilidad": 0.039,
+     "volumen": 84032,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/which-countries-will-trump-make-new-trade-deals-with-before-2027-921"
+    }
+   ],
+   "TWN": [
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will China launch a full-scale invasion of Taiwan before 2030?",
+     "probabilidad": 0.281,
+     "volumen": 635305,
+     "cierre": "2030-01-01T04:59:00.000Z",
+     "url": "https://manifold.markets/MetaculusBot/will-china-launch-a-fullscale-invas"
+    },
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will China militarily seize any of Taiwan's outlying islands (Kinmen, Matsu, Wuqiu, Penghu) before the end of 2026?",
+     "probabilidad": 0.018,
+     "volumen": 65745,
+     "cierre": "2027-01-01T07:59:00.000Z",
+     "url": "https://manifold.markets/cash/will-china-militarily-seize-any-of-6dad798706d5"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "U.S. agrees to a new trade deal with \"Taiwan\" before 2027?",
+     "probabilidad": 0.032,
+     "volumen": 35968,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/which-countries-will-trump-make-new-trade-deals-with-before-2027-921"
+    },
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will China begin an invasion of Taiwan by 2028?",
+     "probabilidad": 0.124,
+     "volumen": 25606,
+     "cierre": "2028-01-02T05:59:00.000Z",
+     "url": "https://manifold.markets/DrewRukavina/will-china-begin-an-invasion-of-tai"
+    },
+    {
+     "plataforma": "Manifold",
+     "pregunta": "[Metaculus] Will China launch a military invasion of any country other than Taiwan before 2030?",
+     "probabilidad": 0.071,
+     "volumen": 17513,
+     "cierre": "2030-01-02T01:00:00.000Z",
+     "url": "https://manifold.markets/mirrorbot/metaculus-will-china-launch-a-milit"
+    },
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will China launch a full-scale invasion of Taiwan by the end of 2026?",
+     "probabilidad": 0.021,
+     "volumen": 17443,
+     "cierre": "2026-12-31T22:59:00.000Z",
+     "url": "https://manifold.markets/CertaintyOfVictory/will-china-launch-a-fullscale-invas-e9672d6b84d1"
+    }
+   ],
+   "GNB": [
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Will Umaro Sissoco Embaló win the 2025 Guinea-Bissau presidential election?",
+     "probabilidad": 0.048,
+     "volumen": 95922,
+     "cierre": "2025-11-24T04:59:00Z",
+     "url": "https://polymarket.com/event/guinea-bissau-presidential-election"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Will Fernando Dias da Costa win the 2025 Guinea-Bissau presidential election?",
+     "probabilidad": 0.062,
+     "volumen": 62519,
+     "cierre": "2025-11-24T04:59:00Z",
+     "url": "https://polymarket.com/event/guinea-bissau-presidential-election"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Will Platforma Reupblicana “Nô Kumpu Guiné” win the most seats in the 2025 Guinea-Bissau National People’s Assembly election?",
+     "probabilidad": 0.251,
+     "volumen": 49998,
+     "cierre": "2025-11-24T04:59:00Z",
+     "url": "https://polymarket.com/event/guinea-bissau-national-peoples-assembly-election-winner"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Will Siga Batista win the 2025 Guinea-Bissau presidential election?",
+     "probabilidad": 0.021,
+     "volumen": 27738,
+     "cierre": "2025-11-24T04:59:00Z",
+     "url": "https://polymarket.com/event/guinea-bissau-presidential-election"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Will FREPASNA win the most seats in the 2025 Guinea-Bissau National People’s Assembly election?",
+     "probabilidad": 0.024,
+     "volumen": 27357,
+     "cierre": "2025-11-24T04:59:00Z",
+     "url": "https://polymarket.com/event/guinea-bissau-national-peoples-assembly-election-winner"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Will PS win the most seats in the 2025 Guinea-Bissau National People’s Assembly election?",
+     "probabilidad": 0.012,
+     "volumen": 26876,
+     "cierre": "2025-11-24T04:59:00Z",
+     "url": "https://polymarket.com/event/guinea-bissau-national-peoples-assembly-election-winner"
+    }
+   ],
+   "IDN": [
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Israel and Indonesia normalize relations by December 31, 2026?",
+     "probabilidad": 0.012,
+     "volumen": 535216,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/israel-and-indonesia-normalize-relations-by"
+    }
+   ],
+   "SDN": [
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Sudan civil war ceasefire by December 31, 2026?",
+     "probabilidad": 0.022,
+     "volumen": 113344,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/sudan-civil-war-ceasefire-by"
+    }
+   ],
+   "CUB": [
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Miguel Díaz-Canel out as President of Cuba by December 31?",
+     "probabilidad": 0.068,
+     "volumen": 10033,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/miguel-daz-canel-out-as-president-of-cuba-by-june-30"
+    },
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will the next US president lift the embargo on Cuba?",
+     "probabilidad": 0.223,
+     "volumen": 1329,
+     "cierre": "2032-11-12T04:59:00.000Z",
+     "url": "https://manifold.markets/Shump/will-the-usa-lift-the-embargo-on-cu-ddb2bb4ed4f7"
+    },
+    {
+     "plataforma": "Manifold",
+     "pregunta": "President of Cuba Miguel Diaz Canel deposed by 2030",
+     "probabilidad": 0.833,
+     "volumen": 1144,
+     "cierre": "2029-12-31T23:59:00.000Z",
+     "url": "https://manifold.markets/Echale1Palo2Mas3Palo/miguel-diaz-canel-deposed-by-2030"
+    },
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will Trump attack Cuba by the end of his term?",
+     "probabilidad": 0.778,
+     "volumen": 785,
+     "cierre": "2029-01-20T23:59:00.000Z",
+     "url": "https://manifold.markets/Grothenfla/will-trump-attack-cuba-by-the-end-o"
+    }
+   ],
+   "ESP": [
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Pedro Sánchez out as PM of Spain by December 31, 2026?",
+     "probabilidad": 0.03,
+     "volumen": 687304,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/pedro-snchez-out-as-pm-of-spain-by"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Pedro Sánchez out as PM of Spain by January 31, 2027?",
+     "probabilidad": 0.92,
+     "volumen": 117641,
+     "cierre": "2027-02-01T04:59:00Z",
+     "url": "https://polymarket.com/event/pedro-snchez-out-as-pm-of-spain-by"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Pedro Sánchez out as PM of Spain by January 15, 2027?",
+     "probabilidad": 0.375,
+     "volumen": 98426,
+     "cierre": "2027-01-16T04:59:00Z",
+     "url": "https://polymarket.com/event/pedro-snchez-out-as-pm-of-spain-by"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Pedro Sánchez out as PM of Spain by January 22, 2027?",
+     "probabilidad": 0.765,
+     "volumen": 31066,
+     "cierre": "2027-01-23T04:59:00Z",
+     "url": "https://polymarket.com/event/pedro-snchez-out-as-pm-of-spain-by"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Pedro Sánchez out as PM of Spain by February 15, 2027?",
+     "probabilidad": 0.983,
+     "volumen": 10967,
+     "cierre": "2027-02-16T04:59:00Z",
+     "url": "https://polymarket.com/event/pedro-snchez-out-as-pm-of-spain-by"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Pedro Sánchez out as PM of Spain by February 28, 2027?",
+     "probabilidad": 0.982,
+     "volumen": 9438,
+     "cierre": "2027-03-01T04:59:00Z",
+     "url": "https://polymarket.com/event/pedro-snchez-out-as-pm-of-spain-by"
+    }
+   ],
+   "COG": [
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Nguesso out as President of the Republic of the Congo by December 31, 2026?",
+     "probabilidad": 0.014,
+     "volumen": 23049,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/nguesso-out-as-president-of-the-republic-of-the-congo-by-end-of-2026"
+    }
+   ],
+   "COD": [
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Tshisekedi out as President of the DRC by December 31, 2026?",
+     "probabilidad": 0.016,
+     "volumen": 21736,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/tshisekedi-out-as-president-of-the-drc-by-end-of-2026"
+    }
+   ],
+   "SLV": [
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Will El Salvador hold $1b+ of BTC by December 31, 2026?",
+     "probabilidad": 0.151,
+     "volumen": 11570,
+     "cierre": "2027-01-01T05:00:00Z",
+     "url": "https://polymarket.com/event/will-el-salvador-hold-1b-of-btc-by-by"
+    }
+   ],
+   "VEN": [
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Venezuela election scheduled by December 31, 2026?",
+     "probabilidad": 0.045,
+     "volumen": 217050,
+     "cierre": "2027-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/venezuela-presidential-election-scheduled-by"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Venezuela election scheduled by March 31, 2027?",
+     "probabilidad": 0.225,
+     "volumen": 13235,
+     "cierre": "2027-04-01T03:59:00Z",
+     "url": "https://polymarket.com/event/venezuela-presidential-election-scheduled-by"
+    },
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will there be a civil war in Venezuela before 2050?",
+     "probabilidad": 0.528,
+     "volumen": 2621,
+     "cierre": "2050-01-01T05:00:00.000Z",
+     "url": "https://manifold.markets/MetaculusBot/will-there-be-a-civil-war-in-venezu"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Venezuela election scheduled by June 30, 2027?",
+     "probabilidad": 0.405,
+     "volumen": 2529,
+     "cierre": "2027-07-01T03:59:00Z",
+     "url": "https://polymarket.com/event/venezuela-presidential-election-scheduled-by"
+    },
+    {
+     "plataforma": "Polymarket",
+     "pregunta": "Venezuela election scheduled by December 31, 2027?",
+     "probabilidad": 0.66,
+     "volumen": 2023,
+     "cierre": "2028-01-01T04:59:00Z",
+     "url": "https://polymarket.com/event/venezuela-presidential-election-scheduled-by"
+    }
+   ],
+   "USA": [
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will there be a civil war in the United States before 2030?",
+     "probabilidad": 0.053,
+     "volumen": 83131,
+     "cierre": "2030-01-01T08:00:00.000Z",
+     "url": "https://manifold.markets/IsaacKing/will-there-be-a-civil-war-in-the-un"
+    },
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will there be a female president of the United States before China and Taiwan go to war?",
+     "probabilidad": 0.379,
+     "volumen": 12921,
+     "cierre": "2030-01-02T04:59:00.000Z",
+     "url": "https://manifold.markets/strutheo/will-there-be-a-female-president-of-cdb1525d9f97"
+    },
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will a woman be elected as the President of the United States before the end of 2040?",
+     "probabilidad": 0.666,
+     "volumen": 11472,
+     "cierre": "2040-12-31T22:59:00.000Z",
+     "url": "https://manifold.markets/kian_spire/will-a-woman-be-elected-as-the-pres"
+    },
+    {
+     "plataforma": "Manifold",
+     "pregunta": "If Trump Wins, will the USA pass more Ukraine aid at least once before the 2026 midterm elections?",
+     "probabilidad": 0.874,
+     "volumen": 8066,
+     "cierre": "2027-01-01T04:59:00.000Z",
+     "url": "https://manifold.markets/strutheo/if-trump-wins-will-the-usa-pass-mor"
+    },
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will there be another pandemic in the USA that results in mask mandates on public transit by the end of 2030?",
+     "probabilidad": 0.257,
+     "volumen": 7900,
+     "cierre": "2031-01-01T04:59:00.000Z",
+     "url": "https://manifold.markets/strutheo/will-there-be-another-pandemic-in-t"
+    },
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will There be a Civil War or Violent Revolution in USA by 2030?",
+     "probabilidad": 0.225,
+     "volumen": 6491,
+     "cierre": "2031-01-01T04:59:00.000Z",
+     "url": "https://manifold.markets/SilverLining_/will-there-be-a-civil-war-violent-r"
+    }
+   ],
+   "EGY": [
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will Egypt go to war with Ethiopia by 2030?",
+     "probabilidad": 0.25,
+     "volumen": 3174,
+     "cierre": "2030-12-31T23:59:00.000Z",
+     "url": "https://manifold.markets/jonsimon/will-egypt-go-to-war-with-ethiopia"
+    }
+   ],
+   "ETH": [
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will Egypt go to war with Ethiopia by 2030?",
+     "probabilidad": 0.25,
+     "volumen": 3174,
+     "cierre": "2030-12-31T23:59:00.000Z",
+     "url": "https://manifold.markets/jonsimon/will-egypt-go-to-war-with-ethiopia"
+    },
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will armed conflict break out between Ethiopia and Eritrea by December 31, 2026?",
+     "probabilidad": 0.562,
+     "volumen": 1623,
+     "cierre": "2026-12-30T23:59:00.000Z",
+     "url": "https://manifold.markets/Kynakwado/will-armed-conflict-break-out-betwe-IQN6NqOp09"
+    }
+   ],
+   "PRK": [
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will there be a full-scale war between North Korea and South Korea by 2050?",
+     "probabilidad": 0.215,
+     "volumen": 1274,
+     "cierre": "2050-01-01T05:00:00.000Z",
+     "url": "https://manifold.markets/MetaculusBot/will-there-be-a-fullscale-war-betwe"
+    },
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will Kim Jong Un stop being the leader of North Korea before North Korea and South Korea go to war again.",
+     "probabilidad": 0.278,
+     "volumen": 673,
+     "cierre": "2081-01-01T04:59:00.000Z",
+     "url": "https://manifold.markets/JamesF/will-kim-jong-un-stop-being-the-lea-d60fd2b2d7b0"
+    }
+   ],
+   "GEO": [
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will there be a second Russia-Georgia war by 2030?",
+     "probabilidad": 0.111,
+     "volumen": 3841,
+     "cierre": "2030-12-31T20:59:00.000Z",
+     "url": "https://manifold.markets/GiorgiGiorgi/will-there-be-a-second-russiageorgi"
+    }
+   ],
+   "IRQ": [
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will the United States military fully leave Iraq by the end of 2028?",
+     "probabilidad": 0.327,
+     "volumen": 1138,
+     "cierre": "2029-01-01T04:59:00.000Z",
+     "url": "https://manifold.markets/strutheo/will-the-united-states-military-ful"
+    },
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will the US officially call the decision to start 2003 invasion of Iraq a crime by 2100?",
+     "probabilidad": 0.211,
+     "volumen": 248,
+     "cierre": "2101-03-21T13:56:00.000Z",
+     "url": "https://manifold.markets/JuJumper/will-the-us-officially-call-the-dec"
+    }
+   ],
+   "EST": [
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Russian attacks or invades Estonia by mid 2029",
+     "probabilidad": 0.249,
+     "volumen": 191,
+     "cierre": "2029-06-30T23:59:00.000Z",
+     "url": "https://manifold.markets/Ernie/russian-attacks-or-invades-estonia-z0IZhZygOt"
+    }
+   ],
+   "ERI": [
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will armed conflict break out between Ethiopia and Eritrea by December 31, 2026?",
+     "probabilidad": 0.562,
+     "volumen": 1623,
+     "cierre": "2026-12-30T23:59:00.000Z",
+     "url": "https://manifold.markets/Kynakwado/will-armed-conflict-break-out-betwe-IQN6NqOp09"
+    }
+   ],
+   "GRL": [
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will Donald Trump carry out an invasion of Greenland before 2029?",
+     "probabilidad": 0.051,
+     "volumen": 2719,
+     "cierre": "2029-01-04T23:59:00.000Z",
+     "url": "https://manifold.markets/ukasz777/will-donald-trump-carry-out-an-inva-ZCElAhSc8p"
+    },
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Contingent on Greenland invasion by USA, China invades Taiwan within 1 year?",
+     "probabilidad": 0.251,
+     "volumen": 665,
+     "cierre": "2028-01-21T02:23:00.000Z",
+     "url": "https://manifold.markets/MLL/contingent-on-greenland-invasion-by-Qd5UzScANZ"
+    },
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will Donald Trump carry out an invasion of Greenland before 2028?",
+     "probabilidad": 0.064,
+     "volumen": 627,
+     "cierre": "2099-12-31T22:59:00.000Z",
+     "url": "https://manifold.markets/ukaszIgn/will-donald-trump-carry-out-an-inva-dpN2hutAsN"
+    }
+   ],
+   "NER": [
+    {
+     "plataforma": "Manifold",
+     "pregunta": "will Niger directly sell nuclear material to France in 2026?",
+     "probabilidad": 0.064,
+     "volumen": 647,
+     "cierre": "2026-12-31T23:59:00.000Z",
+     "url": "https://manifold.markets/Hakari/will-niger-sell-nuclear-material-to"
+    },
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Conditional upon an invasion of Niger, will Nigerien President Mohamed Bazoum be restored to de facto control of Niger?",
+     "probabilidad": 0.335,
+     "volumen": 267,
+     "cierre": "2027-02-01T04:59:00.000Z",
+     "url": "https://manifold.markets/MichaelMcInerney/conditional-upon-an-invasion-of-nig"
+    }
+   ],
+   "KAZ": [
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will Russia launch a military invasion of Kazakhstan by 2033?",
+     "probabilidad": 0.095,
+     "volumen": 734,
+     "cierre": "2033-01-01T20:59:00.000Z",
+     "url": "https://manifold.markets/Shalun/will-russia-launch-a-military-invas"
+    }
+   ],
+   "MMR": [
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will Myanmar's junta still be in control of Myanmar through 2026?",
+     "probabilidad": 0.961,
+     "volumen": 1126,
+     "cierre": "2026-12-31T23:59:00.000Z",
+     "url": "https://manifold.markets/Xiphias/will-myanmars-junta-still-be-in-con"
+    }
+   ],
+   "FRA": [
+    {
+     "plataforma": "Manifold",
+     "pregunta": "will Niger directly sell nuclear material to France in 2026?",
+     "probabilidad": 0.064,
+     "volumen": 647,
+     "cierre": "2026-12-31T23:59:00.000Z",
+     "url": "https://manifold.markets/Hakari/will-niger-sell-nuclear-material-to"
+    }
+   ],
+   "KEN": [
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will William Ruto serve full term as the president of Kenya",
+     "probabilidad": 0.84,
+     "volumen": 740,
+     "cierre": "2027-09-13T21:59:00.000Z",
+     "url": "https://manifold.markets/AIBear/will-william-ruto-serve-full-term-a"
+    }
+   ],
+   "THA": [
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will there be another coup in Thailand by 2030?",
+     "probabilidad": 0.598,
+     "volumen": 129,
+     "cierre": "2030-01-01T07:59:00.000Z",
+     "url": "https://manifold.markets/Radicalia/will-there-be-another-coup-in-thail"
+    }
+   ],
+   "HKG": [
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Hong Kong to change its HK$ peg away from USD by end of 2026?",
+     "probabilidad": 0.036,
+     "volumen": 13580,
+     "cierre": "2026-12-31T12:59:00.000Z",
+     "url": "https://manifold.markets/mfow/hong-kong-to-change-its-hk-peg-away"
+    }
+   ],
+   "BGR": [
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will Bulgaria become a leading EU blocker on Ukraine by 31 December 2027",
+     "probabilidad": 0.134,
+     "volumen": 391,
+     "cierre": "2027-12-30T23:59:00.000Z",
+     "url": "https://manifold.markets/CM/will-bulgaria-become-a-leading-eu-b"
+    }
+   ],
+   "BGD": [
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will India and Bangladesh go to war by EOY 2026?",
+     "probabilidad": 0.028,
+     "volumen": 830,
+     "cierre": "2026-12-31T23:59:00.000Z",
+     "url": "https://manifold.markets/DataAnalyst/will-india-and-bangladesh-go-to-war"
+    }
+   ],
+   "GBR": [
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will Reform win the next UK election?",
+     "probabilidad": 0.24,
+     "volumen": 107706,
+     "cierre": "2029-08-15T22:59:00.000Z",
+     "url": "https://manifold.markets/LukeShadwell/will-reform-win-the-next-uk-electio"
+    },
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will Reform UK and the Conservative Party merge before the next General Election, OR 15 August 2029?",
+     "probabilidad": 0.052,
+     "volumen": 7665,
+     "cierre": "2029-08-15T22:59:00.000Z",
+     "url": "https://manifold.markets/LukeShadwell/will-reform-uk-and-the-conservative"
+    }
+   ],
+   "MAR": [
+    {
+     "plataforma": "Manifold",
+     "pregunta": "Will Spain close indefinitely the land borders with Morocco before 2030?",
+     "probabilidad": 0.191,
+     "volumen": 103,
+     "cierre": "2029-12-31T23:59:00.000Z",
+     "url": "https://manifold.markets/Handmadefilms/will-spain-close-indefinitely-the-l"
+    }
+   ]
+  }
+ }
+}

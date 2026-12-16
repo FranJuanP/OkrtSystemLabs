@@ -15,6 +15,7 @@
 import { chromium } from 'playwright';
 import { createRequire } from 'node:module';
 import { relojCine } from './reloj-cine.mjs';
+import { capturaSiFalla } from './captura-fallo.mjs';
 
 const sharp = createRequire(import.meta.url)('sharp');
 const BASE = (process.argv.includes('--base') ? process.argv[process.argv.indexOf('--base') + 1] : 'http://localhost:8080/OkrtSystemLabs').replace(/\/$/, '');
@@ -32,7 +33,10 @@ async function vista(p, { sol, lat, lon, z = 2.2 }) {
     d.fijarSol(s); d.fijarNubes(nub); d.fijarReticula(0.04);
     d.fijarCamara({ rotX: lat * Math.PI / 180, rotY: -Math.PI / 2 - lon * Math.PI / 180, z });
   }, [sol, lat, lon, z, NUBES_UNION_45O]);
-  await p.waitForTimeout(1500);
+  // Por estado, no por tiempo: unos fotogramas pintados con la cámara ya
+  // puesta (en CI, SwiftShader con dos núcleos va a pocos fps).
+  const f0 = await p.evaluate(() => window.__AETHER_GLOBE_DIAG__.fotogramas);
+  await p.waitForFunction((f) => window.__AETHER_GLOBE_DIAG__.fotogramas >= f + 4, f0, { timeout: 60000 });
   const { data, info } = await sharp(await p.screenshot({ type: 'png' })).raw().toBuffer({ resolveWithObject: true });
   return { data, W: info.width, H: info.height, C: info.channels };
 }
@@ -44,11 +48,13 @@ try {
   await relojCine(ctx);
   await ctx.addInitScript(() => { try { sessionStorage.setItem('aether.globo.intro', '1'); } catch (_e) { /* */ } });
   const p = await ctx.newPage();
+  const antes = fallos;
   await p.route(/^https?:\/\/(?!localhost)/i, (r) => r.abort('connectionrefused'));
   await p.goto(`${BASE}/aether-globe-v3.html?calidad=alto`, { waitUntil: 'load', timeout: 90000 });
   await p.waitForFunction(() => window.__AETHER_GLOBE_DIAG__ && window.__AETHER_GLOBE_DIAG__.calidad === 'alto', null, { timeout: 60000 });
-  // Las texturas de alta llegan después del primer fotograma.
-  await p.waitForTimeout(4000);
+  // Las texturas de alta llegan después del primer fotograma: se espera a
+  // que estén todas puestas (no un tiempo fijo).
+  await p.waitForFunction(() => window.__AETHER_GLOBE_DIAG__.texturasPendientes === 0 && window.__AETHER_GLOBE_DIAG__.fotogramas > 10, null, { timeout: 90000 });
   // Sin la interfaz encima del disco: solo cuenta la imagen.
   // (por CSSOM: la CSP no admite estilos en línea).
   await p.evaluate(() => { for (const e of document.querySelectorAll('body > *:not(#gl-canvas)')) e.style.setProperty('visibility', 'hidden', 'important'); });
@@ -92,6 +98,7 @@ try {
     if (azul >= 0) ok(`el océano de noche tira a azul, no a gris ni a otro tono (azul − máx(rojo, verde) = ${azul.toFixed(1)})`);
     else mal(`el océano de noche no tira a azul (${azul.toFixed(1)})`);
   }
+  await capturaSiFalla(p, 'cine-imagen', antes, fallos);
   await ctx.close();
 } catch (err) {
   mal(err.message.split('\n')[0]);

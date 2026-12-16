@@ -1449,10 +1449,12 @@ const URL_TEX = {
 async function texturasDeNivel(n){
   if (!globeMat) return;
   const poner = async (tipo, res, alCargar) => {
+    texturasEnVuelo++;
     try {
       if (!texturas[tipo][res]) texturas[tipo][res] = await cargarTex(URL_TEX[tipo][res], true);
       if (calidad.nombre && NIVELES_CALIDAD[calidad.nombre] === n) alCargar(texturas[tipo][res]);
     } catch (err) { console.warn('AETHER Globe: textura no disponible', tipo, res, err); }
+    finally { texturasEnVuelo--; }
   };
   await Promise.all([
     poner('dia', n.texturas, (t) => { globeMat.uniforms.uTex.value = t; }),
@@ -1529,7 +1531,10 @@ function renderDirecto(){
  * admite setAnimationLoop(null) para soltarlo de verdad cuando la pestana
  * deja de verse.
  */
+/** Fotogramas pintados y texturas en vuelo: para que las e2e esperen por estado. */
+let fotogramas = 0, texturasEnVuelo = 0;
 function animate(marca){
+  fotogramas++;
   renderer.info.reset();
   for (const hook of beforeFrameHooks) {
     try { hook(); } catch (err) { /* un hook no debe tumbar el bucle */ }
@@ -2181,6 +2186,10 @@ window.__AETHER_GLOBE_DIAG__ = { renderer, scene, camera, globeGroup, dotMeshes,
                        hijos: globeGroup.children.length }; },
   /* Fase de imagen · nivel de calidad y estado del post-proceso. */
   get calidad(){ return calidad.nombre; },
+  /** Fotogramas pintados desde el arranque (las e2e esperan unos cuantos tras mover la cámara). */
+  get fotogramas(){ return fotogramas; },
+  /** Texturas del nivel de calidad aún cargándose (0: ya están todas puestas). */
+  get texturasPendientes(){ return texturasEnVuelo; },
   get calidadDetalle(){
     return { nivel: calidad.nombre, forzada: calidad.forzada, movil: calidad.movil, fpsInicial: calidad.fpsInicial,
              cambios: calidad.cambios.slice(), post: !!post && !postRoto && (NIVELES_CALIDAD[calidad.nombre].post || vista > 0),

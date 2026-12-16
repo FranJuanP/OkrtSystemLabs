@@ -10,6 +10,17 @@
  */
 import { chromium } from 'playwright';
 import { relojCine } from './reloj-cine.mjs';
+import { capturaSiFalla } from './captura-fallo.mjs';
+
+/**
+ * Entra en CINE y espera a que lo esté de verdad: si no hay reserva,
+ * entrar() no hace nada, y antes la prueba lo leía como «paneles a la vista».
+ */
+async function entrarEnCine(p) {
+  await p.waitForFunction(() => window.__AETHER_CINE__ && window.__AETHER_GLOBE_DIAG__ && window.__AETHER_GLOBE_DIAG__.cine.reserva.length > 0, null, { timeout: 60000 });
+  await p.evaluate(() => window.__AETHER_CINE__.entrar());
+  await p.waitForFunction(() => window.__AETHER_CINE__.enCine() && document.body.classList.contains('modo-cine'), null, { timeout: 10000 });
+}
 
 const argOf = (n, d) => { const i = process.argv.indexOf('--' + n); return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : d; };
 const BASE = argOf('base', 'http://localhost:8080/OkrtSystemLabs').replace(/\/$/, '');
@@ -59,6 +70,7 @@ async function estrecha(b, w, h, movil) {
   await ctx.addInitScript(() => { try { sessionStorage.setItem('aether.globo.intro', '1'); } catch (_e) { /* */ } });
   const p = await ctx.newPage();
   const n = `${w}×${h}${movil ? ' móvil' : ''}`;
+  const antes = fallos;
   try {
     await p.goto(`${BASE}/aether-globe-v3.html`, { waitUntil: 'load', timeout: 90000 });
     await p.waitForFunction(() => document.getElementById('hoja-movil') && document.querySelector('#hoja-movil #stats'), null, { timeout: 60000 });
@@ -110,13 +122,15 @@ async function estrecha(b, w, h, movil) {
     }
     await p.click('#hoja-asa');
     // En CINE la hoja se oculta con el resto del HUD.
-    await p.evaluate(() => window.__AETHER_CINE__ && window.__AETHER_CINE__.entrar());
-    await p.waitForTimeout(1500);
+    await entrarEnCine(p);
+    // Por estado: hasta que acabe el fundido (0,6 s; en CI puede tardar más).
+    await p.waitForFunction(() => +getComputedStyle(document.getElementById('hoja-movil')).opacity < 0.05, null, { timeout: 10000 }).catch(() => {});
     const o = await p.evaluate(() => +getComputedStyle(document.getElementById('hoja-movil')).opacity);
     if (o < 0.05) ok(`${n}: en CINE la hoja se oculta`); else mal(`${n}: en CINE la hoja sigue a la vista (${o})`);
   } catch (err) {
     mal(`${n}: ${err.message.split('\n')[0]}`);
   } finally {
+    await capturaSiFalla(p, `paneles-${w}x${h}${movil ? '-movil' : ''}`, antes, fallos);
     await ctx.close();
   }
 }
@@ -126,6 +140,7 @@ async function enTamano(b, w, h) {
   await relojCine(ctx);
   await ctx.addInitScript(() => { try { sessionStorage.setItem('aether.globo.intro', '1'); } catch (_e) { /* */ } });
   const p = await ctx.newPage();
+  const antes = fallos;
   try {
     await p.goto(`${BASE}/aether-globe-v3.html`, { waitUntil: 'load', timeout: 90000 });
     await p.waitForFunction(() => document.getElementById('leg-eventos') && document.querySelector('#desktopHotspotsList > *'), null, { timeout: 60000 }).catch(() => {});
@@ -144,18 +159,23 @@ async function enTamano(b, w, h) {
       else mal(`${w}×${h} (${como}): globo libre solo en el ${Math.round(m.libre * 100)} % del ancho`);
     }
     // En CINE no queda ningún panel.
-    await p.evaluate(() => window.__AETHER_CINE__ && window.__AETHER_CINE__.entrar());
-    await p.waitForTimeout(1500);
+    await entrarEnCine(p);
     // El logotipo pequeño sí se ve; del bloque de capas, ni su título ni el selector de CINE.
     const EN_CINE = PANELES.filter((s) => s !== '#hdr > div:first-child' && s !== '#capas-vivas')
       .concat(['#hdr .brand-sub', '#capas-vivas .arc-ctrl-label', '.cine-partido']);
-    const enCine = await p.evaluate((SEL) => SEL.filter((s) => { const e = document.querySelector(s); if (!e) return false;
-      let o = 1; for (let x = e; x && x.nodeType === 1; x = x.parentElement) o *= +getComputedStyle(x).opacity; return o > 0.05; }), EN_CINE);
+    const aLaVista = (SEL) => SEL.filter((s) => { const e = document.querySelector(s); if (!e) return false;
+      let o = 1; for (let x = e; x && x.nodeType === 1; x = x.parentElement) o *= +getComputedStyle(x).opacity; return o > 0.05; });
+    // Por estado: hasta que acabe el fundido de 0,6 s (en CI, con SwiftShader, tarda más).
+    const ocultos = (SEL) => SEL.every((s) => { const e = document.querySelector(s); if (!e) return true;
+      let o = 1; for (let x = e; x && x.nodeType === 1; x = x.parentElement) o *= +getComputedStyle(x).opacity; return o <= 0.05; });
+    await p.waitForFunction(ocultos, EN_CINE, { timeout: 10000, polling: 100 }).then(() => {}, () => {});
+    const enCine = await p.evaluate(aLaVista, EN_CINE);
     if (!enCine.length) ok(`${w}×${h}: en CINE no se ve ningún panel`);
     else mal(`${w}×${h}: en CINE siguen a la vista ${enCine.join(', ')}`);
   } catch (e) {
     mal(`${w}×${h}: ${e.message.split('\n')[0]}`);
   } finally {
+    await capturaSiFalla(p, `paneles-${w}x${h}`, antes, fallos);
     await ctx.close();
   }
 }

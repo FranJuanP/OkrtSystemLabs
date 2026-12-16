@@ -84,8 +84,14 @@ function terminarIntro() {
 
 const EVENTOS_INTERACCION = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
 
+/** Opción de las pruebas automáticas (window.__AETHER_PRUEBAS__); por defecto, no bajo webdriver. */
+function enPruebas(clave) {
+  const op = window.__AETHER_PRUEBAS__ && window.__AETHER_PRUEBAS__[clave];
+  return typeof op === 'boolean' ? op : !navigator.webdriver;
+}
 registerOnStart(() => {
-  if (sinMovimiento() || introVista()) return;
+  // Bajo webdriver, sin intro (una prueba que la quiera: { intro: true }).
+  if (sinMovimiento() || introVista() || !enPruebas('intro')) return;
   marcarIntro();
   const c = estadoCamara();
   const hasta = { rotX: c.rotX, rotY: c.rotY, z: c.z };
@@ -401,8 +407,13 @@ for (const ev of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchstart'
 
 // CINE automático tras 60 s sin tocar nada, con la página a la vista y sin
 // paneles abiertos.
+// En las pruebas automáticas (navigator.webdriver) no arranca solo: una
+// suite larga en CI pasaba de 60 s sin tocar la página y CINE se metía en
+// medio de lo que se medía. Una prueba que lo quiera, con
+// window.__AETHER_PRUEBAS__ = { cineAutomatico: true }.
+const cineAutomatico = () => enPruebas('cineAutomatico');
 setInterval(() => {
-  if (cine || sinMovimiento() || document.hidden || intro) return;
+  if (cine || sinMovimiento() || document.hidden || intro || !cineAutomatico()) return;
   if (document.getElementById('panel')?.classList.contains('open')) return;
   if (document.getElementById('ev-ficha')?.classList.contains('open')) return;
   if (menuAbierto()) return;

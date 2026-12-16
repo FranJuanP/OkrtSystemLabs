@@ -10,6 +10,7 @@
  */
 import { chromium } from 'playwright';
 import { relojCine, usgsAlDia } from './reloj-cine.mjs';
+import { capturaSiFalla } from './captura-fallo.mjs';
 
 const BASE = (process.argv.includes('--base') ? process.argv[process.argv.indexOf('--base') + 1] : 'http://localhost:8080/OkrtSystemLabs').replace(/\/$/, '');
 let fallos = 0;
@@ -27,6 +28,7 @@ try {
   await ctx.route(/earthquake\.usgs\.gov/i, (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: usgs }));
   await ctx.route(/^https?:\/\/(?!localhost)(?!earthquake\.usgs\.gov)/i, (r) => r.abort('connectionrefused'));
   const p = await ctx.newPage();
+  let antes = fallos;
   const errores = [];
   p.on('pageerror', (e) => errores.push(e.message));
   await p.goto(`${BASE}/aether-globe-v3.html`, { waitUntil: 'load', timeout: 90000 });
@@ -58,7 +60,8 @@ try {
     await p.waitForFunction((i) => window.__AETHER_CINE__.plano && window.__AETHER_CINE__.plano.id === i && window.__AETHER_CINE__.plano.asentado, id, { timeout: 30000 });
     // 0,8 s de espera, la escritura (2,5 s como mucho) y el despliegue.
     await p.waitForFunction(() => window.__AETHER_INCIDENCIA__.estado.abierto, null, { timeout: 5000 });
-    await p.waitForTimeout(3200);
+    // Por estado: abierto, escrito entero y al final del fundido.
+    await p.waitForFunction(() => { const e = window.__AETHER_INCIDENCIA__.estado; const el = document.getElementById('cine-incidencia'); return e.abierto && e.escrito && +getComputedStyle(el).opacity > 0.9; }, null, { timeout: 15000 });
     const e = await p.evaluate(() => {
       const el = document.getElementById('cine-incidencia');
       const q = el.getBoundingClientRect();
@@ -109,12 +112,14 @@ try {
     if (/último suceso hace \d+ (min|h|días?)/.test(ro)) ok(`plano de país: el rótulo dice la antigüedad de su último suceso`);
     else mal('plano de país: sin antigüedad en el rótulo ' + JSON.stringify(ro));
     await p.waitForFunction(() => window.__AETHER_INCIDENCIA__.estado.abierto, null, { timeout: 5000 });
-    await p.waitForTimeout(3200);
+    // Por estado: abierto, escrito entero y al final del fundido.
+    await p.waitForFunction(() => { const e = window.__AETHER_INCIDENCIA__.estado; const el = document.getElementById('cine-incidencia'); return e.abierto && e.escrito && +getComputedStyle(el).opacity > 0.9; }, null, { timeout: 15000 });
     const rec = await p.evaluate(() => [...document.querySelectorAll('#cine-incidencia .ci-linea')].map((x) => x.textContent).filter((t) => t.startsWith('RECIENTE')));
     if (rec.length >= 1 && rec.length <= 3 && rec.every((t) => /RECIENTE ···\s*hace \d+ (min|h|días?) · \S/.test(t))) ok(`plano de país: el panel muestra ${rec.length === 1 ? 'su suceso más reciente' : `sus ${rec.length} sucesos más recientes`} con su antigüedad`);
     else mal('plano de país: sucesos recientes ' + JSON.stringify(rec));
   } else mal('no hay planos de país en la reserva');
   if (!errores.length) ok('sin errores de página'); else mal('errores de página: ' + errores.join(' | '));
+  await capturaSiFalla(p, 'incidencia-planos', antes, fallos);
   await ctx.close();
 
   // prefers-reduced-motion: el texto sale entero, sin cursor.
@@ -123,6 +128,7 @@ try {
   await ctx2.addInitScript(() => { try { sessionStorage.setItem('aether.globo.intro', '1'); } catch (_e) { /* */ } });
   await ctx2.route(/^https?:\/\/(?!localhost)/i, (r) => r.abort('connectionrefused'));
   const q = await ctx2.newPage();
+  antes = fallos;
   await q.goto(`${BASE}/aether-globe-v3.html`, { waitUntil: 'load', timeout: 90000 });
   await q.waitForFunction(() => window.__AETHER_CINE__ && window.__AETHER_GLOBE_DIAG__ && window.__AETHER_GLOBE_DIAG__.cine.reserva.some((c) => String(c.id).startsWith('gdeltgeo')), null, { timeout: 60000 });
   await q.evaluate(() => { window.__AETHER_CINE__.entrar(); window.__AETHER_CINE__.siguiente(window.__AETHER_GLOBE_DIAG__.cine.reserva.find((c) => String(c.id).startsWith('gdeltgeo')).id); });
@@ -135,6 +141,7 @@ try {
   });
   if (r.completo && !r.cursor) ok('prefers-reduced-motion: el texto sale entero, sin escritura ni cursor');
   else mal('prefers-reduced-motion: ' + JSON.stringify(r));
+  await capturaSiFalla(q, 'incidencia-sin-movimiento', antes, fallos);
   await ctx2.close();
 
   // Sin novedades recientes (reloj 80 h después de los datos): la reserva se
@@ -143,6 +150,7 @@ try {
   await relojCine(ctx3, 80 * 3600e3);
   await ctx3.route(/^https?:\/\/(?!localhost)/i, (r) => r.abort('connectionrefused'));
   const v = await ctx3.newPage();
+  antes = fallos;
   await v.goto(`${BASE}/aether-globe-v3.html`, { waitUntil: 'load', timeout: 90000 });
   await v.waitForFunction(() => window.__AETHER_CINE__ && window.__AETHER_GLOBE_DIAG__ && window.__AETHER_GLOBE_DIAG__.cine.reserva.some((c) => c.ampliado), null, { timeout: 60000 });
   const amp = await v.evaluate(() => {
@@ -162,6 +170,7 @@ try {
   else mal('ampliación: ' + JSON.stringify({ amp, ro }));
   if (ro.viejo && ro.color === 'rgb(255, 176, 32)') ok('más de 72 h: la antigüedad del rótulo sale en ámbar');
   else mal('ámbar: ' + JSON.stringify(ro));
+  await capturaSiFalla(v, 'incidencia-ampliada', antes, fallos);
   await ctx3.close();
 } catch (err) {
   mal(err.message.split('\n')[0]);

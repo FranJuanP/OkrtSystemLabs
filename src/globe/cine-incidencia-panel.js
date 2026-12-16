@@ -18,6 +18,7 @@ const SVG = 'http://www.w3.org/2000/svg';
 let panel = null, linea = null, vivo = null;
 let actual = null;       // { suceso, lado }
 let escritura = null;    // temporizador de la escritura
+let escrito = false;     // el texto entero ya está en el panel
 
 function montar() {
   if (panel) return;
@@ -80,11 +81,13 @@ function pintar(c, col) {
 
 function escribir(nodos) {
   clearTimeout(escritura);
+  escrito = false;
   const cursor = document.createElement('span');
   cursor.className = 'ci-cursor';
   cursor.textContent = '▌';
   if (sinMovimiento()) {
     for (const n of nodos) n.t.data = n.texto;
+    escrito = true;
     return;
   }
   const total = nodos.reduce((s, n) => s + n.texto.length, 0);
@@ -105,7 +108,7 @@ function escribir(nodos) {
       if (j >= n.texto.length) { i++; j = 0; }
     }
     if (i < nodos.length) escritura = setTimeout(tic, Math.max(16, paso));
-    else { const ult = nodos[nodos.length - 1]; if (ult) ult.t.parentNode.appendChild(cursor); }
+    else { const ult = nodos[nodos.length - 1]; if (ult) ult.t.parentNode.appendChild(cursor); escrito = true; }
   };
   tic();
 }
@@ -155,6 +158,7 @@ function abrir(suceso) {
 
 function plegar() {
   clearTimeout(escritura);
+  escrito = false;
   if (!panel) return;
   panel.classList.remove('abierto');
   linea.classList.remove('abierto');
@@ -172,6 +176,7 @@ registerBeforeFrame(situar);
 export function estadoIncidencia() {
   return {
     abierto: !!(panel && panel.classList.contains('abierto')),
+    escrito,
     pendiente: secuencia.pendiente,
     marcador: actual && actual.marcador ? { x: actual.marcador.x, y: actual.marcador.y } : null,
     id: actual && actual.suceso ? actual.suceso.id : null,
