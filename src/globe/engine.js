@@ -38,7 +38,7 @@ import { crearPostproceso, admiteHDR } from './postproceso.js';
 import { GLSL_VISTA } from './vista-glsl.js';
 import { elegirEtiquetas, maxEtiquetas, prioridadEtiqueta, INTERVALO_ETIQUETAS_MS } from './etiquetas.js';
 import {
-  NIVELES as NIVELES_MARCADOR, nivelDe, RANGO, escalaZoom, alfaBajo, resolverSolapes, TOQUE_PX,
+  NIVELES as NIVELES_MARCADOR, FOCO_CINE, RESTO_CINE, nivelDe, RANGO, escalaZoom, alfaBajo, resolverSolapes, TOQUE_PX,
   conJerarquia, GLSL_JERARQUIA_VERT_DECL, GLSL_JERARQUIA_VERT, GLSL_JERARQUIA_FRAG_DECL,
 } from './jerarquia.js';
 import {
@@ -269,7 +269,9 @@ renderer.setSize(W, H);
    partir de 1,75 la diferencia en un globo con brillos y lineas finas es
    practicamente invisible y el coste de relleno crece con el cuadrado. */
 renderer.setPixelRatio(Math.min(devicePixelRatio, NIVELES_CALIDAD[nivelInicial()].densidadMax));
-renderer.setClearColor(0x000508, 1);
+/** Fondo del espacio fuera de CINE (en CINE, negro de verdad). */
+const FONDO_ESPACIO = 0x000508;
+renderer.setClearColor(FONDO_ESPACIO, 1);
 // Salida sRGB y sin tone mapping global: el AgX va dentro de los shaders
 // del planeta, la atmósfera y las nubes (ver shaders-tierra.js).
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -442,7 +444,7 @@ const PULSO_FRAG = `
   ${GLSL_JERARQUIA_FRAG_DECL}
   void main(){
     gl_FragColor = vec4(vColor, uOpacidad * vAlpha * vAlfaK);
-    if (uModoBrillo > 0.5) { if (vBrilloK <= 0.0) discard; gl_FragColor.rgb *= vBrilloK; }
+    if (uModoBrillo > 0.5) { gl_FragColor = vec4(vColor * vBrilloK * gl_FragColor.a, 1.0); }
     #include <colorspace_fragment>
   }`;
 
@@ -579,6 +581,40 @@ function buildMarkers(){
   actualizarMarcadores();
 }
 
+/* ── Modo CINE (cine.js) ────────────────────────────────────────────────
+   Un único foco: el país (iso) o el suceso (evento, lo lee eventos-capa.js)
+   del plano. Fuera de eso: sin etiquetas, retícula de selección, arcos ni
+   capas en vivo (lo marcado con userData.ocultarEnCine), fondo negro de
+   verdad y la gradación de CINE en el pase final. version cambia con cada
+   foco, para que las capas se recoloquen. */
+const cine = { activo: false, iso: null, evento: null, version: 0 };
+export function estadoCine(){ return cine; }
+export function fijarCine(activo, { iso = null, evento = null } = {}){
+  const antes = cine.activo;
+  cine.activo = !!activo;
+  cine.iso = cine.activo ? iso : null;
+  cine.evento = cine.activo ? evento : null;
+  cine.version++;
+  if (antes !== cine.activo) renderer.setClearColor(cine.activo ? 0x000000 : FONDO_ESPACIO, 1);
+  if (!cine.activo) restaurarTrasCine();
+  if (posMarcador.length) actualizarMarcadores();
+}
+/** Oculta en CINE lo marcado con userData.ocultarEnCine (se llama cada fotograma: las capas rehacen sus mallas). */
+function ocultarEnCine(){
+  globeGroup.children.forEach((o) => {
+    if (!o.userData.ocultarEnCine) return;
+    if (!('visibleAntesCine' in o.userData)) o.userData.visibleAntesCine = o.visible;
+    o.visible = false;
+  });
+}
+function restaurarTrasCine(){
+  globeGroup.children.forEach((o) => {
+    if (!('visibleAntesCine' in o.userData)) return;
+    o.visible = o.userData.visibleAntesCine;
+    delete o.userData.visibleAntesCine;
+  });
+}
+
 /** Tamaño y opacidad de cada instancia, según nivel, zoom y solapes. */
 function actualizarMarcadores(){
   const z = camera.position.z;
@@ -589,8 +625,11 @@ function actualizarMarcadores(){
   for (const { im, parte } of mallasMarcador) {
     const alfa = im.geometry.attributes.aAlfa, brillo = im.geometry.attributes.aBrillo;
     for (let i = 0; i < n; i++) {
-      const c = COUNTRIES_DEDUP[i], nv = nivelDe(c.risk), sol = solapesMarcador.get(i);
-      const a = nv.alfa * (c.risk === 'LOW' ? bajo : 1) * (sol ? sol.alfa : 1);
+      const c = COUNTRIES_DEDUP[i];
+      // En CINE: el foco completo, el resto al mínimo; sin solapes.
+      const nv = cine.activo ? (cine.iso === c.iso ? FOCO_CINE : RESTO_CINE) : nivelDe(c.risk);
+      const sol = cine.activo ? null : solapesMarcador.get(i);
+      const a = nv.alfa * (c.risk === 'LOW' && !cine.activo ? bajo : 1) * (sol ? sol.alfa : 1);
       const k = a > 0.01 ? parte(c, nv) * kz * (sol ? sol.escala : 1) : 0;
       im.setMatrixAt(i, matrizDeMarcador(posMarcador[i], upMarcador[i], k));
       alfa.array[i] = a;
@@ -602,6 +641,7 @@ function actualizarMarcadores(){
   }
   const ke = NIVELES_MARCADOR.CRITICAL.escala * kz;
   for (const { m, i } of espigas) {
+    m.visible = !cine.activo || COUNTRIES_DEDUP[i].iso === cine.iso;
     m.scale.setScalar(ke);
     m.position.copy(posMarcador[i]).addScaledVector(upMarcador[i], 0.045 * ke);
   }
@@ -681,7 +721,7 @@ function buildArcs(){
       geo.setDrawRange(0,0);
       const mat = conPulso(new THREE.LineBasicMaterial({color:arc.col,transparent:true,opacity,blending:THREE.AdditiveBlending,depthWrite:false}),
         0.18 + cfg.speedBase * 0.4, (idx * 0.618) % 1);
-      const line = new THREE.Line(geo,mat); line.visible=false; globeGroup.add(line); return line;
+      const line = new THREE.Line(geo,mat); line.visible=false; line.userData.ocultarEnCine = true; globeGroup.add(line); return line;
     };
     const line = makeLine(0);
     const glow = makeLine(0);
@@ -694,6 +734,7 @@ function buildArcs(){
       const pMat  = new THREE.MeshBasicMaterial({color:arc.col,transparent:true,opacity:0,blending:THREE.AdditiveBlending});
       const pMesh = new THREE.Mesh(pGeo, pMat);
       pMesh.visible = false;
+      pMesh.userData.ocultarEnCine = true;
       globeGroup.add(pMesh);
       convoy.push({
         mesh:  pMesh,
@@ -766,7 +807,7 @@ function w2s(localPos){
 
 // ── DRAW RETICLE ──
 function drawReticle(dt){
-  if(!reticle.active) return;
+  if(!reticle.active || cine.activo) return;
   // find screen pos of selected country
   const c = COUNTRIES_DEDUP.find(x=>x.iso===selectedCountry);
   if(!c) return;
@@ -918,6 +959,12 @@ export function registerLabelPainter(fn){ if (typeof fn === 'function') pintores
 
 function drawLabels(){
   lctx.clearRect(0,0,innerWidth,innerHeight);
+  // En CINE no hay etiquetas ni rastros: un único foco. Las capas siguen
+  // recibiendo la llamada (recolocan sus marcadores) y no pintan nada.
+  if (cine.activo) {
+    for (const pintar of pintoresEtiquetas) { try { pintar(lctx, w2s); } catch (_e) { /* nada */ } }
+    return;
+  }
 
   // draw arc trails first (behind labels)
   drawArcTrails();
@@ -1463,6 +1510,7 @@ function animate(marca){
   }
   drawLabels();
   drawReticle(dt);
+  if (cine.activo) ocultarEnCine();
 
   const nivel = nivelActual();
   if(renderPass){
@@ -1483,7 +1531,13 @@ function animate(marca){
             // fuera del bloom, que es solo para los CRÍTICOS.
             ...globeGroup.children.filter((o) => o.userData.sinBrillo)],
           globeMat, marcas: uniformesMarcadores.uModoBrillo,
-        } });
+        },
+        // CINE: gradación propia; desenfoque de profundidad solo en alto.
+        // radio: el del disco del globo en pantalla, en fracción del alto.
+        cine: cine.activo ? {
+          dof: calidad.nombre === 'alto',
+          radio: (1 / Math.sqrt(Math.max(1.0001, camera.position.z ** 2 - 1))) / (2 * Math.tan(camera.fov * Math.PI / 360)),
+        } : null });
     } catch (err) {
       console.warn('AETHER Globe: post-proceso desactivado:', err);
       postRoto = true;

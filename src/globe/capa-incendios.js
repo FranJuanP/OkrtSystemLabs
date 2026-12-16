@@ -108,6 +108,7 @@ function construir() {
   // CRÍTICOS de países y eventos lo hacen); engine.js los oculta en el pase
   // de brillo.
   conos.userData.sinBrillo = halos.userData.sinBrillo = true;
+  conos.userData.ocultarEnCine = halos.userData.ocultarEnCine = true; // CINE: un único foco
   const color = new THREE.Color();
   incendios.forEach((f, i) => {
     const pos = ll2v(f.lat, f.lng, RADIO);
@@ -146,6 +147,7 @@ function construir() {
     g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
     contornos = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: COLOR, transparent: true, opacity: 0.6 }));
     contornos.visible = activa;
+    contornos.userData.ocultarEnCine = true;
     globeGroup.add(contornos);
   }
 }

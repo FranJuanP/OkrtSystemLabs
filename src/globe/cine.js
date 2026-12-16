@@ -10,9 +10,13 @@
  *
  * CINE
  *   Botón en las capas, o solo tras 60 s sin interacción. Recorre de 5 a 8
- *   sucesos, los más graves (cine-orden.js), con flyTo y planos de unos 7 s
- *   con una órbita lenta, y la ficha del suceso como rótulo inferior, con
- *   franjas de cine arriba y abajo. Cualquier interacción lo termina.
+ *   sucesos, los más graves (cine-orden.js), en planos de unos 7 s
+ *   dirigidos por cine-plano.js: franjas reales a 2,39:1, el suceso en un
+ *   punto fuerte de los tercios con la cámara a 2,4–3,2 y en oblicuo,
+ *   deriva lenta (órbita y dolly de 3°), fundido a negro entre planos
+ *   lejanos y un único foco (engine.js, fijarCine). La interfaz se
+ *   desvanece salvo el logotipo; el rótulo va en la franja inferior.
+ *   Cualquier interacción lo termina.
  *
  * Con prefers-reduced-motion: sin intro, sin CINE automático y sin
  * órbita; el botón sigue funcionando y los vuelos son saltos.
@@ -20,10 +24,12 @@
 import {
   registerOnStart, registerBeforeFrame, fijarCamara, fijarSolDesfase, estadoCamara,
   setAutoRotate, flyTo, cancelarVuelo, sinMovimiento, COUNTRIES_DEDUP, fijarReticula,
+  fijarCine, FOV_CAMARA, RISK_HEX,
 } from './engine.js';
+import { encuadre, deriva, conFundido, franjas } from './cine-plano.js';
 import { botonCapa } from './capas-ui.js';
 import { ordenarRecorrido, PLANO_MS } from './cine-orden.js';
-import { sucesosParaCine, cabeceraEvento } from './eventos-capa.js';
+import { sucesosParaCine, rotuloEvento } from './eventos-capa.js';
 import { NIVELES } from '../core/scoring.js';
 
 const INTRO_MS = 4000;
@@ -103,30 +109,52 @@ function rotulo() {
   return el;
 }
 
+/** Velo negro para el fundido entre planos lejanos (debajo de las franjas). */
+function velo() {
+  let el = document.getElementById('cine-velo');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'cine-velo';
+    el.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(el);
+  }
+  return el;
+}
+
+/** Alto de las franjas (2,39:1) en --cine-franja. */
+function ajustarFranjas() {
+  document.documentElement.style.setProperty('--cine-franja', franjas(innerWidth, innerHeight) + 'px');
+}
+ajustarFranjas();
+window.addEventListener('resize', ajustarFranjas);
+
+/** Rótulo de tercio inferior: categoría pequeña, título grande, lugar y fecha. */
 function pintarRotulo(parada) {
   const el = rotulo();
   el.classList.remove('visible');
-  el.replaceChildren();
+  let r;
   if (parada.punto) {
-    const { cab, titulo, meta } = cabeceraEvento(parada.punto);
-    el.append(cab, titulo, meta);
+    r = rotuloEvento(parada.punto);
   } else {
-    const cab = document.createElement('div');
-    cab.className = 'evf-cab';
-    const sev = document.createElement('span');
-    sev.className = 'evf-sev evf-sev-' + String(parada.severity || '').toLowerCase();
-    sev.textContent = 'RIESGO ' + (ETIQUETA_NIVEL.get(parada.severity) || parada.severity || '').toUpperCase();
-    cab.append(sev);
-    const titulo = document.createElement('div');
-    titulo.className = 'evf-titulo';
-    titulo.textContent = parada.titulo || parada.id;
-    const meta = document.createElement('div');
-    meta.className = 'evf-meta';
-    meta.textContent = 'País de mayor riesgo · AETHER';
-    el.append(cab, titulo, meta);
+    r = {
+      categoria: 'RIESGO ' + (ETIQUETA_NIVEL.get(parada.severity) || parada.severity || '').toUpperCase(),
+      color: RISK_HEX[parada.severity] || '#00ffc8',
+      titulo: parada.titulo || parada.id,
+      lugar: 'País de mayor riesgo',
+      fecha: 'Índice AETHER',
+    };
   }
-  // Aparece cuando el vuelo ya va avanzado.
-  setTimeout(() => { if (cine) el.classList.add('visible'); }, 700);
+  const cat = document.createElement('div');
+  cat.className = 'cr-cat';
+  cat.textContent = r.categoria;
+  cat.style.color = r.color;
+  const tit = document.createElement('div');
+  tit.className = 'cr-titulo';
+  tit.textContent = r.titulo;
+  const pie = document.createElement('div');
+  pie.className = 'cr-pie';
+  pie.textContent = [r.lugar, r.fecha].filter(Boolean).join(' · ');
+  el.replaceChildren(cat, tit, pie);
 }
 
 function paradas() {
@@ -139,12 +167,44 @@ function paradas() {
   return ordenarRecorrido(sucesos, relleno);
 }
 
+/** El plano en curso: { parada, base: {rotY, z} cuando acaba el vuelo, t0, sentido }. */
+let plano = null;
+
 function siguiente() {
   if (!cine) return;
+  clearTimeout(cine.temporizador);
+  const anterior = cine.actual || null;
   const p = cine.paradas[cine.i % cine.paradas.length];
+  const lado = cine.i % 2;
   cine.i += 1;
-  pintarRotulo(p);
-  flyTo(p.lat, p.lng, 2.25);
+  cine.actual = p;
+  const enc = encuadre(p, { ancho: innerWidth, alto: innerHeight, fov: FOV_CAMARA }, lado);
+  plano = { parada: p, base: null, t0: 0, sentido: lado ? -1 : 1, encuadre: enc };
+  rotulo().classList.remove('visible');
+  const volar = () => {
+    if (!cine) return;
+    fijarCine(true, { iso: p.punto ? null : p.id, evento: p.punto || null });
+    pintarRotulo(p);
+    flyTo(enc.lat, enc.lng, enc.z, {
+      alTerminar() {
+        // Base de la deriva: donde ha dejado el vuelo la cámara.
+        if (plano && plano.parada === p) { const c = estadoCamara(); plano.base = { rotY: c.rotY, z: c.z }; plano.t0 = performance.now(); }
+        velo().classList.remove('visible');
+        if (cine) setTimeout(() => { if (cine) rotulo().classList.add('visible'); }, 250);
+      },
+    });
+  };
+  if (conFundido(anterior, p) && !sinMovimiento()) {
+    // Planos lejanos: fundido a negro, salto cerca del destino y vuelo corto.
+    velo().classList.add('visible');
+    setTimeout(() => {
+      if (!cine) return;
+      fijarCamara({ rotX: Math.max(-1.35, Math.min(1.35, enc.lat * Math.PI / 180)), rotY: -Math.PI / 2 - (enc.lng + 12) * Math.PI / 180, z: enc.z + 0.3 });
+      volar();
+    }, 420);
+  } else {
+    volar();
+  }
   cine.temporizador = setTimeout(siguiente, PLANO_MS);
 }
 
@@ -154,10 +214,11 @@ export function entrarCine({ auto = false } = {}) {
   if (!lista.length) return;
   document.getElementById('panel')?.classList.remove('open');
   document.getElementById('ev-ficha')?.classList.remove('open');
-  cine = { paradas: lista, i: 0, temporizador: null, auto, desde: performance.now() };
+  cine = { paradas: lista, i: 0, temporizador: null, auto, desde: performance.now(), actual: null };
   setAutoRotate(false);
+  ajustarFranjas();
   document.body.classList.add('modo-cine');
-  fijarReticula(0.08); // en CINE la retícula casi no se ve
+  fijarReticula(0.04); // en CINE la retícula casi no se ve
   if (boton) { boton.classList.add('active'); boton.setAttribute('aria-pressed', 'true'); boton.textContent = '■ CINE'; }
   ultimoPuntero = null;
   siguiente();
@@ -168,23 +229,25 @@ export function salirCine() {
   clearTimeout(cine.temporizador);
   cine = null;
   cancelarVuelo();
+  plano = null;
+  fijarCine(false);
   setAutoRotate(true);
   document.body.classList.remove('modo-cine');
   fijarReticula(1);
   document.getElementById('cine-rotulo')?.classList.remove('visible');
+  document.getElementById('cine-velo')?.classList.remove('visible');
   if (boton) { boton.classList.remove('active'); boton.setAttribute('aria-pressed', 'false'); boton.textContent = '▶ CINE'; }
 }
 
 export function enCine() { return !!cine; }
 
-// Órbita lenta durante cada plano, cuando el vuelo ha terminado.
-let ultimoFotograma = performance.now();
+// Deriva lenta durante cada plano, cuando el vuelo ha terminado: órbita
+// y dolly de unos 3° en lo que queda de plano (cine-plano.js).
 registerBeforeFrame(() => {
+  if (!cine || !plano || !plano.base || sinMovimiento() || estadoCamara().volando) return;
   const ahora = performance.now();
-  const dt = Math.min(0.1, (ahora - ultimoFotograma) / 1000);
-  ultimoFotograma = ahora;
-  if (!cine || sinMovimiento() || estadoCamara().volando) return;
-  fijarCamara({ rotY: estadoCamara().rotY + 0.035 * dt });
+  const d = deriva((ahora - plano.t0) / (PLANO_MS * 0.7), plano.sentido);
+  fijarCamara({ rotY: plano.base.rotY + d.dRotY, z: plano.base.z + d.dZ });
 });
 
 // Cualquier interacción saca de CINE (salvo en los primeros 400 ms, que
@@ -226,5 +289,16 @@ boton = botonCapa({
 
 window.__AETHER_CINE__ = Object.freeze({
   entrar: entrarCine, salir: salirCine, enCine,
+  /** Diagnóstico (capturas): salta al plano siguiente. */
+  siguiente() { if (cine) siguiente(); },
+  /** Diagnóstico: el plano en curso, para saber cuándo está asentado. */
+  get plano() {
+    if (!cine || !plano) return null;
+    return {
+      id: plano.parada.id, encuadre: plano.encuadre, asentado: !!plano.base,
+      rotulo: !!document.querySelector('#cine-rotulo.visible'),
+      foco: plano.parada.punto ? { lat: plano.parada.lat, lng: plano.parada.lng } : { lat: plano.parada.lat, lng: plano.parada.lng },
+    };
+  },
   get paradas() { return cine ? cine.paradas.map((p) => p.id) : paradas().map((p) => p.id); },
 });

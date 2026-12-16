@@ -13,7 +13,9 @@
  */
 import { describe, it, expect } from 'vitest';
 import { CATEGORIAS } from '../../src/globe/categorias.js';
-import { AJUSTES_POR_DEFECTO, MASCARA_BRILLO, rodillaBrillo } from '../../src/globe/postproceso.js';
+import {
+  AJUSTES_POR_DEFECTO, MASCARA_BRILLO, rodillaBrillo, mascaraBrillo, gradoCine,
+} from '../../src/globe/postproceso.js';
 import {
   hexARgb, aLineal, aSrgb, simular, linALab, de2000, tono, tonoOk, agx,
 } from './apoyo/color.mjs';
@@ -47,8 +49,8 @@ const suave = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a)
  * En el centro de un marcador la fuente es el propio color; el bloom que
  * le llega es, como mucho, su mismo color (difuminado de sí mismo).
  */
-const pixelFinal = (escena, fuente, bloom, fuerza) => {
-  const m = suave(MASCARA_BRILLO[0], MASCARA_BRILLO[1], Math.max(...fuente));
+const pixelFinal = (escena, fuente, bloom, fuerza, alfa = 0) => {
+  const m = mascaraBrillo(fuente, alfa);
   // La rodilla del bloom (zonas densas) va antes de sumar.
   const b = rodillaBrillo(bloom, AJUSTES_POR_DEFECTO.bloomRodilla);
   return escena.map((x, i) => Math.min(1, x + b[i] * fuerza * (1 - m)));
@@ -109,5 +111,36 @@ describe('Post-proceso del globo y paleta de categorías', () => {
     const { min, par } = separacionMinima((c) => agx(c, 1));
     expect(min).toBeLessThan(7);
     expect(par).toMatch(/deuteranopia/);
+  });
+});
+
+describe('Jerarquía y CINE: la paleta se mantiene', () => {
+  it('marcador sin bloom propio (no CRÍTICO) bajo el resplandor de un vecino: el alfa lo enmascara, color exacto', () => {
+    for (const k of PRINCIPALES) {
+      for (const vecino of PRINCIPALES) {
+        const c = lineal(k);
+        // Su fuente en el pase de brillo es negra (no aporta bloom) y alfa 1.
+        const b = lineal(vecino).map((x) => x * 0.6);
+        expect(pixelFinal(c, [0, 0, 0], b, 1, 1), `${k} junto a ${vecino}`).toEqual(c);
+      }
+    }
+  });
+
+  it('sin la máscara por alfa, el resplandor vecino sí juntaba categorías (por eso va)', () => {
+    const b = rodillaBrillo(lineal('seguridad').map((x) => x * 0.3), AJUSTES_POR_DEFECTO.bloomRodilla);
+    const { min } = separacionMinima((c) => c.map((x, i) => Math.min(1, x + b[i])));
+    expect(min).toBeLessThan(10);
+  });
+
+  it('gradación de CINE: ΔE00 mínimo 10,8 con daltonismo', () => {
+    const { min } = separacionMinima((c) => gradoCine(c.map(aSrgb)).map(aLineal));
+    expect(min).toBeGreaterThanOrEqual(10.8 - 0.05);
+  });
+
+  it('gradación de CINE: el negro va a 0 y lo neutro tira levemente a frío, sin verde', () => {
+    expect(gradoCine([0.01, 0.012, 0.011])).toEqual([0, 0, 0]);
+    const [r, g, b] = gradoCine([0.4, 0.4, 0.4]);
+    expect(b).toBeGreaterThan(r);
+    expect(g).toBeLessThanOrEqual(0.4);
   });
 });

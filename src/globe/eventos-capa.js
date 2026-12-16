@@ -31,11 +31,11 @@
 import * as THREE from 'three';
 import {
   globeGroup, ll2v, COUNTRIES_DEDUP, showPanel, registerPickLayer, flyTo,
-  registerLabelPainter, estadoCamara, RISK_HEX, uniformesMarcadores, FOV_CAMARA,
+  registerLabelPainter, estadoCamara, RISK_HEX, uniformesMarcadores, FOV_CAMARA, estadoCine,
 } from './engine.js';
 import {
   nivelDe, RANGO, escalaZoom, alfaBajo, resolverSolapes, agrupar, Z_AGRUPAR,
-  gravedadDeRango, radioToque, conJerarquia,
+  gravedadDeRango, radioToque, conJerarquia, FOCO_CINE, RESTO_CINE,
 } from './jerarquia.js';
 import { INTERVALO_ETIQUETAS_MS } from './etiquetas.js';
 import { safeUrl } from '../core/escape.js';
@@ -67,6 +67,7 @@ let grupos = [];              // [{ids, pos, lat, lng, rango}]
 let enGrupo = new Set();
 let zActual = -1;
 let ultimoCalculo = -1e9;
+let versionCine = -1;
 /** Radio del marcador de evento a escala 1 (formas3d: placas de 0,015–0,017). */
 const RADIO_MARCA = 0.016;
 
@@ -121,11 +122,16 @@ function actualizar() {
   const z = estadoCamara().z;
   zActual = z;
   const kz = escalaZoom(z), bajo = alfaBajo(z);
+  // CINE: un único foco (el suceso del plano); el resto, punto mínimo.
+  const cine = estadoCine();
+  versionCine = cine.version;
   for (const m of mallas) {
     const aM = m.marcas.geometry.attributes, aH = m.halos.geometry.attributes;
     m.indices.forEach((ip, j) => {
-      const e = estado[ip], nv = nivelDe(e.sev), sol = solapes.get(ip);
-      const a = enGrupo.has(ip) ? 0 : nv.alfa * (e.sev === 'LOW' ? bajo : 1) * (sol ? sol.alfa : 1);
+      const e = estado[ip];
+      const nv = cine.activo ? (cine.evento === puntos[ip] ? FOCO_CINE : RESTO_CINE) : nivelDe(e.sev);
+      const sol = cine.activo ? null : solapes.get(ip);
+      const a = enGrupo.has(ip) && !cine.activo ? 0 : nv.alfa * (e.sev === 'LOW' && !cine.activo ? bajo : 1) * (sol ? sol.alfa : 1);
       const k = a > 0.01 ? e.base * nv.escala * kz * (sol ? sol.escala : 1) : 0;
       _s.set(k, k, k);
       m.marcas.setMatrixAt(j, _m.compose(e.pos, e.q, _s));
@@ -175,8 +181,8 @@ function pintarGrupos(ctx, w2s) {
   if (!mallas.length) return;
   const ahora = performance.now();
   if (ahora - ultimoCalculo >= INTERVALO_ETIQUETAS_MS) { ultimoCalculo = ahora; recalcular(w2s); }
-  else if (Math.abs(estadoCamara().z - zActual) > 0.002) actualizar();
-  if (!visible || !grupos.length) return;
+  else if (Math.abs(estadoCamara().z - zActual) > 0.002 || estadoCine().version !== versionCine) actualizar();
+  if (!visible || !grupos.length || estadoCine().activo) return;
   ctx.save();
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -231,6 +237,22 @@ export function cabeceraEvento(p) {
 }
 
 /** Los eventos pintados, para el recorrido del modo CINE (cine-orden.js). */
+/** Rótulo de CINE de un suceso: categoría, título, lugar y fecha (UTC). */
+export function rotuloEvento(p) {
+  const ev = p.ev;
+  const tipo = TIPOS[tipoDe(ev)];
+  const t = new Date(ev.time);
+  const fecha = Number.isFinite(t.getTime())
+    ? t.toISOString().slice(8, 10) + '/' + t.toISOString().slice(5, 7) + '/' + t.toISOString().slice(0, 4) + ' · ' + t.toISOString().slice(11, 16) + ' UTC'
+    : '';
+  return {
+    categoria: (tipo.nombre || '') + (SEV_ES[ev.severity] ? ' · ' + SEV_ES[ev.severity] : ''),
+    color: tipo.color,
+    titulo: ev.title || 'Sin título',
+    lugar: ev.location || '',
+    fecha,
+  };
+}
 export function sucesosParaCine() {
   return puntos.map((p, i) => ({
     id: p.ev.id || 'ev' + i, lat: p.lat, lng: p.lng, severity: p.ev.severity, time: p.ev.time, punto: p,

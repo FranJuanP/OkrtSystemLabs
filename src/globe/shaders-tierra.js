@@ -81,7 +81,9 @@ export const TIERRA_FRAG = `
 
     // Pase de brillo (bloom selectivo): el planeta solo aporta sus luces y,
     // al escribir profundidad, tapa lo que queda detrás.
-    if (uModoBrillo > 0.5) { gl_FragColor = vec4(luces, 1.0); return; }
+    // Alfa 0: el planeta no entra en la máscara del pase final (ver
+    // postproceso.js); solo los marcadores la marcan.
+    if (uModoBrillo > 0.5) { gl_FragColor = vec4(luces, 0.0); return; }
 
     vec3 tierra = texture2D(uTex, vUv).rgb;
   #ifdef CALIDAD_BAJA

@@ -155,6 +155,7 @@ function construirMarcas() {
   // CRÍTICOS de países y eventos lo hacen); engine.js los oculta en el pase
   // de brillo.
   marcas.userData.sinBrillo = halos.userData.sinBrillo = true;
+  marcas.userData.ocultarEnCine = halos.userData.ocultarEnCine = true; // CINE: un único foco
   const color = new THREE.Color();
   puntos.forEach(({ p, pais }, i) => {
     const pos = ll2v(pais.lat, pais.lng, RADIO);

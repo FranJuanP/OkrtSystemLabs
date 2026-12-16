@@ -48,8 +48,31 @@ export const AJUSTES_POR_DEFECTO = {
 /** Rodilla suave sobre el canal mayor, como el shader (pruebas): [r,g,b] → [r,g,b]. */
 export const rodillaBrillo = (b, k) => { const f = 1 / (1 + k * Math.max(...b)); return b.map((x) => x * f); };
 
+/**
+ * Gradación del modo CINE, sobre el color final en sRGB (0..1): punto negro
+ * (lo que queda por debajo de NEGRO va a 0: el espacio, negro de verdad) y
+ * un tono neutro levemente frío, sin verde. El shader hace exactamente esto;
+ * las pruebas de daltonismo la aplican a la paleta.
+ */
+export const GRADO_CINE = { negro: 0.012, tinte: [0.98, 0.985, 1.03], saturado: [0.2, 0.55] };
+/** smoothstep de GLSL. */
+const suaveJs = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+/**
+ * El tinte frío va solo en lo poco saturado (espacio, mar, terreno, nubes):
+ * los marcadores, saturados, conservan su color y su separación.
+ */
+export const gradoCine = (c) => {
+  const n = c.map((x) => Math.min(1, Math.max(0, (x - GRADO_CINE.negro) / (1 - GRADO_CINE.negro))));
+  const mx = Math.max(...n), sat = mx > 0 ? (mx - Math.min(...n)) / mx : 0;
+  const w = 1 - suaveJs(GRADO_CINE.saturado[0], GRADO_CINE.saturado[1], sat);
+  return n.map((x, i) => Math.min(1, x * (1 + (GRADO_CINE.tinte[i] - 1) * w)));
+};
+
 /** La máscara del bloom: de nada a todo entre estos dos niveles del pase de brillo (lineal). */
 export const MASCARA_BRILLO = [0.02, 0.15];
+/** La máscara entera, como el shader: lo brillante de la fuente o el alfa (todo marcador). */
+export const mascaraBrillo = (fuente, alfa = 0) =>
+  Math.max(suaveJs(MASCARA_BRILLO[0], MASCARA_BRILLO[1], Math.max(...fuente)), Math.min(1, Math.max(0, alfa)));
 
 const VERT = `
   varying vec2 vUv;
@@ -67,6 +90,9 @@ function fragFinal(glslVista) {
   uniform float uGrano;
   uniform float uVineta;
   uniform float uAberracion;
+  uniform float uCine;
+  uniform float uDof;
+  uniform float uRadioGlobo;
   uniform int uModo;
   varying vec2 vUv;
 
@@ -77,7 +103,11 @@ function fragFinal(glslVista) {
   }
   vec3 lineal(vec2 uv){
     vec3 f = texture2D(tFuente, uv).rgb;
-    float m = smoothstep(${MASCARA_BRILLO[0].toFixed(3)}, ${MASCARA_BRILLO[1].toFixed(3)}, max(f.r, max(f.g, f.b)));
+    vec4 f4 = texture2D(tFuente, uv);
+    // Máscara: lo brillante del pase de brillo y, en el alfa, todo marcador
+    // aunque no aporte bloom (jerarquía): sobre un marcador no se suma el
+    // resplandor de los vecinos y conserva su color exacto.
+    float m = max(smoothstep(${MASCARA_BRILLO[0].toFixed(3)}, ${MASCARA_BRILLO[1].toFixed(3)}, max(f.r, max(f.g, f.b))), clamp(f4.a, 0.0, 1.0));
     vec3 b = texture2D(tBrillo, uv).rgb;
     // FLIR y nocturna amplifican las sombras: el velo tenue que deja el
     // bloom en todo el cielo se vería como un fondo violeta o verde. En
@@ -99,7 +129,17 @@ function fragFinal(glslVista) {
     vec2 dir = vUv - 0.5;
     float k = uAberracion * dot(dir, dir) * 4.0;
     vec3 c;
-    if (k > 0.0) {
+    if (uDof > 0.0) {
+      // Profundidad (CINE, nivel alto): desenfoque suave hacia el limbo
+      // (el hemisferio que se aleja) y entero en las estrellas. Nueve
+      // muestras de radio hasta 1,8 px, solo aquí.
+      float rr = length(dir * vec2(uRes.x / uRes.y, 1.0)) / max(uRadioGlobo, 1e-3);
+      float cant = rr > 1.0 ? 1.0 : smoothstep(0.55, 0.97, rr) * 0.8;
+      vec2 p = cant * 1.8 / uRes;
+      c = lineal(vUv) * 0.4
+        + (lineal(vUv + vec2(p.x, 0.0)) + lineal(vUv - vec2(p.x, 0.0)) + lineal(vUv + vec2(0.0, p.y)) + lineal(vUv - vec2(0.0, p.y))) * 0.1
+        + (lineal(vUv + p * 0.7) + lineal(vUv - p * 0.7) + lineal(vUv + vec2(p.x, -p.y) * 0.7) + lineal(vUv + vec2(-p.x, p.y) * 0.7)) * 0.05;
+    } else if (k > 0.0) {
       c = vec3(lineal(vUv + dir * k).r, lineal(vUv).g, lineal(vUv - dir * k).b);
     } else {
       c = lineal(vUv);
@@ -107,6 +147,14 @@ function fragFinal(glslVista) {
     c = aSrgb(c);
     float r = length(dir * vec2(uRes.x / uRes.y, 1.0));
     c *= mix(1.0, smoothstep(1.05, 0.30, r), uVineta);
+    // Gradación de CINE (gradoCine en JS): punto negro y tono levemente frío.
+    if (uCine > 0.5) {
+      c = clamp((c - ${GRADO_CINE.negro.toFixed(4)}) / ${(1 - GRADO_CINE.negro).toFixed(4)}, 0.0, 1.0);
+      float mx = max(c.r, max(c.g, c.b));
+      float sat = mx > 0.0 ? (mx - min(c.r, min(c.g, c.b))) / mx : 0.0;
+      float w = 1.0 - smoothstep(${GRADO_CINE.saturado[0].toFixed(3)}, ${GRADO_CINE.saturado[1].toFixed(3)}, sat);
+      c = min(c * (1.0 + (vec3(${GRADO_CINE.tinte.map((x) => x.toFixed(4)).join(', ')}) - 1.0) * w), 1.0);
+    }
     // Grano neutro (el mismo valor en los tres canales: sin tinte) y
     // proporcional a la luminancia: el negro del espacio sigue negro.
     float luma = dot(c, vec3(0.2126, 0.7152, 0.0722));
@@ -141,6 +189,9 @@ export function crearPostproceso(renderer, { glslVista, hdr = true }) {
       uGrano: { value: 0 },
       uVineta: { value: 0 },
       uAberracion: { value: 0 },
+      uCine: { value: 0 },
+      uDof: { value: 0 },
+      uRadioGlobo: { value: 0.5 },
       uModo: { value: 0 },
     },
     vertexShader: VERT,
@@ -194,7 +245,7 @@ export function crearPostproceso(renderer, { glslVista, hdr = true }) {
    *                     (jerarquia.js): a 1, solo aportan los CRÍTICOS
    * sinMovimiento       prefers-reduced-motion: sin grano
    */
-  function render({ escena, camara, t, nivel, modo, brillo, sinMovimiento }) {
+  function render({ escena, camara, t, nivel, modo, brillo, sinMovimiento, cine = null }) {
     preparar(nivel);
     const autoClear = renderer.autoClear;
     renderer.autoClear = true;
@@ -208,7 +259,8 @@ export function crearPostproceso(renderer, { glslVista, hdr = true }) {
       brillo.ocultar.forEach((o) => { if (o) o.visible = false; });
       if (brillo.globeMat) brillo.globeMat.uniforms.uModoBrillo.value = 1;
       if (brillo.marcas) brillo.marcas.value = 1;
-      renderer.setClearColor(negro, 1);
+      // Alfa 0 de fondo: el alfa del pase de brillo es la máscara de marcadores.
+      renderer.setClearColor(negro, 0);
       renderer.setRenderTarget(rtBrillo);
       renderer.clear();
       renderer.render(escena, camara);
@@ -236,9 +288,13 @@ export function crearPostproceso(renderer, { glslVista, hdr = true }) {
     u.uModo.value = modo || 0;
     u.uFuerzaBrillo.value = nivel.bloom && hdr ? 1 : 0;
     u.uRodilla.value = ajustes.bloomRodilla;
-    u.uGrano.value = nivel.grano && !sinMovimiento ? ajustes.grano : 0;
+    // CINE: grano más fino (menos amplitud), sin aberración cromática.
+    u.uGrano.value = nivel.grano && !sinMovimiento ? ajustes.grano * (cine ? 0.6 : 1) : 0;
     u.uVineta.value = nivel.vineta ? ajustes.vineta : 0;
-    u.uAberracion.value = nivel.aberracion ? ajustes.aberracion : 0;
+    u.uAberracion.value = nivel.aberracion && !cine ? ajustes.aberracion : 0;
+    u.uCine.value = cine ? 1 : 0;
+    u.uDof.value = cine && cine.dof ? 1 : 0;
+    if (cine) u.uRadioGlobo.value = cine.radio;
     renderer.setRenderTarget(null);
     renderer.render(escenaQuad, camQuad);
     renderer.autoClear = autoClear;

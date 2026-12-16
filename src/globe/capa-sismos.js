@@ -110,6 +110,7 @@ function construir() {
     return { pos, q, k, mag: Number.isFinite(sm.mag) ? sm.mag : 4.5 };
   });
   for (const im of [marcas, halos, ondas]) {
+    im.userData.ocultarEnCine = true; // CINE: un único foco (engine.js)
     im.instanceMatrix.needsUpdate = true;
     if (im.instanceColor) im.instanceColor.needsUpdate = true;
     im.matrixAutoUpdate = false;

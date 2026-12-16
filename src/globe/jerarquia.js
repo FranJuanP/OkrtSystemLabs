@@ -41,6 +41,14 @@ export const NIVELES = {
 };
 export const nivelDe = (g) => NIVELES[g] || NIVELES.MEDIUM;
 
+/**
+ * Modo CINE: un único foco. El suceso del plano lleva el marcador completo
+ * (el de antes de la jerarquía, con halo, anillos y bloom); todos los demás
+ * bajan a punto mínimo al 25 %, sin halo, anillos, bloom ni etiqueta.
+ */
+export const FOCO_CINE = { escala: 1, halo: 1, anillos: 3, bloom: 0.5, alfa: 1 };
+export const RESTO_CINE = { escala: NIVELES.LOW.escala, halo: 0, anillos: 0, bloom: 0, alfa: 0.25 };
+
 /** Zoom de referencia: el de arranque. A esta distancia escalaZoom vale 1. */
 export const Z_REF = 2.9;
 /** Cuánto acompaña el tamaño aparente al zoom (0 = fijo en pantalla, 1 = fijo en el globo). */
@@ -198,9 +206,10 @@ export function conJerarquia(mat, uniformes, clave = 'marcador-jerarquia') {
     sh.fragmentShader = GLSL_JERARQUIA_FRAG_DECL + '\n' + sh.fragmentShader
       .replace('vec4 diffuseColor = vec4( diffuse, opacity );',
         'vec4 diffuseColor = vec4( diffuse, opacity * vAlfaK );\n'
-        // En el pase de brillo, los que no aportan se descartan (pintar en
-        // negro taparía las luces nocturnas de detrás).
-        + '  if (uModoBrillo > 0.5) { if (vBrilloK <= 0.0) discard; diffuseColor.rgb *= vBrilloK; }');
+        // En el pase de brillo: color × aBrillo (los que no son CRÍTICOS, en
+        // negro: no aportan bloom) y alfa 1, que es la máscara del pase final
+        // (sobre un marcador no se suma el resplandor de los vecinos).
+        + '  if (uModoBrillo > 0.5) { diffuseColor.rgb *= vBrilloK * diffuseColor.a; diffuseColor.a = 1.0; }');
   };
   mat.customProgramCacheKey = () => clave;
   return mat;
