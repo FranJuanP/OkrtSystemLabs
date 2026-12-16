@@ -13,7 +13,7 @@ import { CATEGORIAS, CATEGORIA_DE_TIPO, GRAVEDAD } from './categorias.js';
 const NOMBRES = {
   sismo: 'SISMO', volcan: 'VOLCÁN', incendio: 'INCENDIO', tormenta: 'TORMENTA',
   inundacion: 'INUNDACIÓN', sequia: 'SEQUÍA', salud: 'SALUD', conflicto: 'CONFLICTO',
-  seguridad: 'SEGURIDAD', sinatribuir: 'VIOLENCIA SIN ATRIBUIR', otro: 'EVENTO',
+  seguridad: 'SEGURIDAD', sinatribuir: 'VIOLENCIA SIN ATRIBUIR', otro: 'OTROS',
 };
 export const TIPOS = Object.fromEntries(Object.entries(NOMBRES).map(([k, nombre]) => {
   const categoria = CATEGORIA_DE_TIPO[k] || 'otro';

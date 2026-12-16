@@ -179,6 +179,18 @@ export function formatearLugarGdelt(nombre, tipo) {
   return salida.join(', ');
 }
 
+/**
+ * El lugar de USGS dentro de una frase: «a 28 km al SSO de Mendi…»,
+ * «en la región de Fiyi», «en Mendi…».
+ */
+export function lugarUSGSEnFrase(lugar) {
+  const s = String(lugar || '').trim();
+  if (!s) return 'en un lugar sin dato';
+  if (/^\d/.test(s)) return 'a ' + s;
+  if (/^Región de /.test(s)) return 'en la r' + s.slice(1);
+  return 'en ' + s;
+}
+
 /* ── USGS ───────────────────────────────────────────────────────────── */
 
 /** Rumbos de la rosa de 16 puntos, en español (W → O). */
@@ -190,7 +202,8 @@ export const RUMBOS = {
 /**
  * «28 km SSW of Mendi, Papua New Guinea» → «28 km al SSO de Mendi,
  * Papúa Nueva Guinea». Lo que no sigue ese patrón («Mariana Islands
- * region») conserva el texto y solo se traduce el país final si lo hay.
+ * region») conserva el texto y solo se traduce el país final si lo hay;
+ * «Fiji region» → «Región de Fiyi».
  */
 export function formatearLugarUSGS(place) {
   const s = String(place || '').trim();
@@ -199,7 +212,7 @@ export function formatearLugarUSGS(place) {
   let cabeza = s;
   let sitio = s;
   if (m && RUMBOS[m[2].toUpperCase()]) {
-    cabeza = `${m[1]} km al ${RUMBOS[m[2].toUpperCase()]} de `;
+    cabeza = `${m[1].replace('.', ',')} km al ${RUMBOS[m[2].toUpperCase()]} de `;
     sitio = m[3];
   } else {
     cabeza = '';
@@ -209,7 +222,7 @@ export function formatearLugarUSGS(place) {
   else if (!cabeza) {
     const r = /^(.+?)\s+region$/i.exec(partes[0]);
     const iso2 = r && iso2DeNombreIngles(r[1]);
-    if (iso2) partes[0] = 'región de ' + nombrePaisES(iso2);
+    if (iso2) partes[0] = 'Región de ' + nombrePaisES(iso2);
     else partes[0] = traducirPais(partes[0]);
   }
   return cabeza + partes.join(', ');

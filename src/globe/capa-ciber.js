@@ -35,8 +35,11 @@ import { geometria, materialHalo, orientacion } from './formas3d.js';
 import { nombrePaisES } from '../core/lugares.js';
 import {
   botonCapa, lineaEstado, enlace, fichaFlotante, colocarFicha, datosFicha,
-  duracion, haceCuanto, cadaTanto, aislarDelGlobo,
+  haceCuanto, cadaTanto, aislarDelGlobo,
 } from './capas-ui.js';
+import {
+  datosCaidaIODA, caidasIODA, lineaIODA, notaIODA, notaRansom, metaKEV,
+} from './textos-capas.js';
 
 const CLAVE_IODA = 'aether_vivo_ioda_v2';
 const CLAVE_RANSOM = 'aether_vivo_ransom_v1';
@@ -172,9 +175,6 @@ function construirMarcas() {
   }
 }
 
-function pct(x) {
-  return x == null ? 'Sin dato' : '−' + Math.round(x * 100) + ' %';
-}
 
 /* ── Ficha de un país con caída ─────────────────────────────────────── */
 
@@ -194,13 +194,7 @@ function abrirFicha({ p, pais }, evento) {
   const meta = document.createElement('div');
   meta.className = 'evf-meta';
   meta.textContent = 'IODA · Georgia Tech · empezó ' + haceCuanto(p.inicio) + (p.abierta ? ' · sigue abierta' : ' · cerrada');
-  const caidas = (p.caidas || []).map((c) => c.nombre + ' ' + pct(c.caida)).join(' · ') || 'Sin dato';
-  el.append(cab, titulo, meta, datosFicha([
-    ['CAÍDA FRENTE A SU BASE', caidas],
-    ['A LA VEZ', p.aLaVez + ' fuentes · ' + duracion(p.concurrente || 0)],
-    ['DURACIÓN', duracion(p.duracion)],
-    ['EVENTOS', p.eventos],
-  ]));
+  el.append(cab, titulo, meta, datosFicha(datosCaidaIODA(p)));
   const acciones = document.createElement('div');
   acciones.className = 'evf-acciones';
   if (pais) {
@@ -252,7 +246,7 @@ function pintarPanel() {
   const s1 = seccion('CAÍDAS DE CONECTIVIDAD · 24 H');
   const lista = paisesIODA();
   const datosIODA = lecturaIODA && lecturaIODA.datos;
-  s1.appendChild(lineaEstado('IODA', lecturaIODA, datosIODA ? lista.length + ' países · publicado ' + haceCuanto(Date.parse(datosIODA.descargado)) : ''));
+  s1.appendChild(lineaEstado('IODA', lecturaIODA, datosIODA ? lineaIODA(lista.length, haceCuanto(Date.parse(datosIODA.descargado))) : ''));
   if (lista.length) {
     const ul = document.createElement('ul');
     ul.className = 'cp-lista';
@@ -267,7 +261,7 @@ function pintarPanel() {
       const nom = enlace(p.url, pais ? pais.name : (nombrePaisES(p.iso2) || p.nombre), 'cp-nombre');
       const met = document.createElement('span');
       met.className = 'cp-meta';
-      met.textContent = NIVELES_IODA[p.nivel].nombre + ' · ' + (p.caidas || []).map((c) => c.nombre + ' ' + pct(c.caida)).join(' · ');
+      met.textContent = NIVELES_IODA[p.nivel].nombre + ' · ' + caidasIODA(p.caidas);
       li.append(dot, nom, met);
       ul.appendChild(li);
     }
@@ -282,7 +276,7 @@ function pintarPanel() {
     const r = datosIODA.resumen;
     const m = document.createElement('div');
     m.className = 'cp-nota';
-    m.textContent = `${r.conEventos} países con algún evento en IODA; ${r.unaFuente} con una sola fuente y ${r.variasSinMarcar} con caída concordante pequeña no se marcan.`;
+    m.textContent = notaIODA(r);
     s1.appendChild(m);
   }
   panel.appendChild(s1);
@@ -298,7 +292,7 @@ function pintarPanel() {
     if (paises.length) {
       m.textContent = 'Por país: ' + paises.slice(0, 10).map(([c, n]) => (nombrePaisES(c) || c) + ' ' + n).join(' · ');
     } else {
-      m.textContent = `Últimas ${dR.total} publicaciones de los grupos; ${dR.ultimas24h} en las últimas 24 h. Sin reparto por país: la fuente no trae el país de la víctima.`;
+      m.textContent = notaRansom(dR);
     }
     sR.appendChild(m);
     if (Array.isArray(dR.grupos) && dR.grupos.length) {
@@ -344,7 +338,7 @@ function pintarPanel() {
       }
       const prod = document.createElement('div');
       prod.className = 'cp-meta';
-      prod.textContent = k.fecha + ' · ' + [k.proveedor, k.producto].filter(Boolean).join(' · ');
+      prod.textContent = metaKEV(k);
       const nom = document.createElement('div');
       nom.className = 'cp-kev-nombre';
       nom.textContent = k.nombre;

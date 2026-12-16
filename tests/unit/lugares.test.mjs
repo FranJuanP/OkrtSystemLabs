@@ -35,7 +35,7 @@ describe('USGS', () => {
     expect(formatearLugarUSGS('28 km SSW of Mendi, Papua New Guinea')).toBe('28 km al SSO de Mendi, Papúa Nueva Guinea');
     expect(formatearLugarUSGS('103 km SE of Vilyuchinsk, Russia')).toBe('103 km al SE de Vilyuchinsk, Rusia');
     expect(formatearLugarUSGS('5 km WNW of Ridgecrest, CA')).toBe('5 km al ONO de Ridgecrest, CA');
-    expect(formatearLugarUSGS('Fiji region')).toBe('región de Fiyi');
+    expect(formatearLugarUSGS('Fiji region')).toBe('Región de Fiyi');
     expect(formatearLugarUSGS('Kermadec Islands, New Zealand')).toBe('Kermadec Islands, Nueva Zelanda');
   });
   it('países con nombre especial', () => {

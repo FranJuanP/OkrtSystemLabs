@@ -209,7 +209,8 @@ export function paisesDeEvento(ev, dic) {
     return paisesEnTexto(ev.lugarOriginal || ev.location, dic);
   }
   if (fuente === 'who' || fuente.startsWith('oms')) {
-    const p = paisesEnTexto(ev.location, dic);
+    // Como USGS: `location` va en español y el original, en inglés.
+    const p = paisesEnTexto(ev.lugarOriginal || ev.location, dic);
     return p.length ? p : paisesEnTexto(ev.title, dic);
   }
   // EONET y cualquier fuente nueva: el título es lo que nombra el lugar.

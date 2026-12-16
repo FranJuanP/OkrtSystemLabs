@@ -18,6 +18,8 @@
 /** Ventana por defecto: lo de los últimos tres días. */
 export const HORAS_POR_DEFECTO = 72;
 
+import { contar, fechaCorta } from './textos.js';
+
 const RUTA = 'data/events.json';
 const VACIO = Object.freeze({ ok: false, eventos: [], descargado: null, conflicto: null, mercados: null });
 let promesa = null;
@@ -109,6 +111,8 @@ export function haceCuanto(time, ahora = Date.now()) {
   const t = new Date(time).getTime();
   if (!Number.isFinite(t)) return '';
   const min = Math.max(0, Math.round((ahora - t) / 60000));
+  // Como las capas en vivo (capas-ui.js): no «hace 0 min».
+  if (min < 2) return 'hace un momento';
   if (min < 60) return 'hace ' + min + ' min';
   const h = Math.round(min / 60);
   if (h < 48) return 'hace ' + h + ' h';
@@ -128,14 +132,39 @@ export function etiquetaFuente(ev) {
   return (ev && ev.source) || f.toUpperCase() || '—';
 }
 
-/** «38 eventos de conflicto material · 12 verbal», o '' si no hay resumen. */
+/**
+ * «GDELT 24 h, con 2 fuentes o más: 38 sucesos de conflicto material, 12 de
+ * conflicto verbal y 1 de cooperación (clases de GDELT)», o '' si no hay
+ * resumen.
+ *
+ * «Conflicto material» y «verbal» son las clases QuadClass de GDELT, no la
+ * categoría por actores del globo: la material incluye detenciones y
+ * sanciones, y la verbal, protestas. Por eso se dice de dónde salen.
+ */
 export function textoConflicto(conflicto, iso) {
   const r = conflicto && conflicto.paises && conflicto.paises[iso];
   if (!r) return '';
   // Cuenta solo sucesos principales de su artículo y con dos fuentes o más
   // (pasaCalidad en gdelt-geo.js), los mismos que se pintan.
-  return `GDELT ${conflicto.horas || 24} h, con 2 fuentes o más: ${r.conflicto_material} eventos de conflicto material, `
-    + `${r.conflicto_verbal} de conflicto verbal y ${r.cooperacion} de cooperación`;
+  return `GDELT ${conflicto.horas || 24} h, con 2 fuentes o más: ${contar(r.conflicto_material, 'suceso')} de conflicto material, `
+    + `${r.conflicto_verbal} de conflicto verbal y ${r.cooperacion} de cooperación (clases de GDELT)`;
+}
+
+/**
+ * Cabecera del bloque de eventos del panel de un país:
+ * «1 EVENTO EN 72 H · 1 CATEGORÍA», «5 EVENTOS EN 72 H · 2 CATEGORÍAS».
+ */
+export function cabeceraEventosPais(n, categorias, horas = HORAS_POR_DEFECTO) {
+  return `${contar(n, 'EVENTO', 'EVENTOS')} EN ${horas} H · ${contar(categorias, 'CATEGORÍA', 'CATEGORÍAS')}`;
+}
+
+/** Pie del bloque: «Lectura del 16 dic 2026, 08:41 · GDELT mide…». */
+export function pieLecturaPais(descargado) {
+  const d = descargado instanceof Date ? descargado : new Date(descargado);
+  if (!Number.isFinite(d.getTime())) return '';
+  const hora = d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+  return `Lectura del ${fechaCorta(d, { local: true })}, ${hora}`
+    + ' · GDELT mide cobertura de prensa, no víctimas';
 }
 
 /** «18 %» para una probabilidad 0..1. */

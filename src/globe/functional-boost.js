@@ -17,8 +17,10 @@ import {
 } from './engine.js';
 import { ISO_DE_ARCO } from './datos-globo.js';
 import { safeUrl } from '../core/escape.js';
+import { contar } from '../core/textos.js';
 import {
   cargarEventos, agruparPorPais, haceCuanto, etiquetaFuente, HORAS_POR_DEFECTO, textoConflicto,
+  cabeceraEventosPais, pieLecturaPais,
 } from '../core/eventos-pais.js';
 
 function ready(fn){
@@ -192,7 +194,7 @@ function installPanelEnrichment(){
         if(data){
           const badge = document.createElement('span');
           badge.className = 'arc-heat-badge';
-          badge.textContent = data.count+(data.count>1?' eventos':' evento');
+          badge.textContent = contar(data.count, 'evento');
           row.querySelector('.arc-head')?.appendChild(badge);
         }
       });
@@ -259,8 +261,7 @@ function pintarEventosDelPais(c, selected){
     }
     return;
   }
-  cab.textContent = 'EVENTOS · ' + HORAS_POR_DEFECTO + ' H: ' + selected.count
-    + ' · CATEGORÍAS: ' + selected.cats.size;
+  cab.textContent = cabeceraEventosPais(selected.count, selected.cats.size);
   box.appendChild(cab);
 
   const lista = document.createElement('ul');
@@ -290,9 +291,7 @@ function pintarEventosDelPais(c, selected){
   if(lectura.descargado){
     const pie = document.createElement('div');
     pie.className = 'gsb-foot';
-    pie.textContent = 'Lectura de ' + lectura.descargado.toLocaleString('es-ES', {
-      day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
-    }) + ' · GDELT mide cobertura de prensa, no víctimas';
+    pie.textContent = pieLecturaPais(lectura.descargado);
     box.appendChild(pie);
   }
 }

@@ -27,6 +27,8 @@ import {
 } from './engine.js';
 import { safeUrl } from '../core/escape.js';
 import { TIPOS, ESCALA, SEV_ES, tipoDe, situarEventos } from './eventos-situar.js';
+import { metaEvento } from './textos-capas.js';
+import { SIN_DATO } from '../core/textos.js';
 import { GRAVEDAD, distintivo } from './categorias.js';
 import { geometria, materialHalo, orientacion } from './formas3d.js';
 import { montarLeyendaCategorias } from './leyenda.js';
@@ -116,7 +118,7 @@ function abrirFicha(p, evento) {
   const chip = distintivo(tipo.categoria, tipo.nombre);
   const sev = document.createElement('span');
   sev.className = 'evf-sev evf-sev-' + String(ev.severity || '').toLowerCase();
-  sev.textContent = SEV_ES[ev.severity] || 'Sin dato';
+  sev.textContent = SEV_ES[ev.severity] || 'SIN DATO';
   cab.append(chip, sev);
 
   const titulo = document.createElement('div');
@@ -125,9 +127,8 @@ function abrirFicha(p, evento) {
 
   const meta = document.createElement('div');
   meta.className = 'evf-meta';
-  meta.textContent = etiquetaFuente(ev) + ' · ' + haceCuanto(ev.time)
-    + (p.aproximado ? ' · situado en la capital del país' : '')
-    + (ev.ubicacionAproximada ? ' · ubicación aproximada' : '');
+  meta.textContent = metaEvento(etiquetaFuente(ev), haceCuanto(ev.time),
+    { enCapital: p.aproximado, aproximada: ev.ubicacionAproximada });
 
   el.append(cerrar, cab, titulo, meta);
 
@@ -136,7 +137,7 @@ function abrirFicha(p, evento) {
     const datos = document.createElement('div');
     datos.className = 'evf-datos';
     for (const [k, v] of Object.entries(ev.impacts).slice(0, 4)) {
-      if (k === 'PAGER' && (v === 'Sin dato' || v === '—')) continue;
+      if (k === 'PAGER' && (v === SIN_DATO || v === '—')) continue;
       const d = document.createElement('div');
       const kk = document.createElement('span'); kk.textContent = k;
       const ayuda = ev.ayuda && typeof ev.ayuda[k] === 'string' ? ev.ayuda[k] : '';

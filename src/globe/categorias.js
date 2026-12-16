@@ -40,7 +40,7 @@ export const CATEGORIAS = {
   salud: { nombre: 'SALUD', color: GRIS, forma: 'cruz' },
   otro: { nombre: 'OTROS', color: GRIS, forma: 'punto' },
   // Violencia de GDELT sin actores que la atribuyan (ver gdelt-geo.js).
-  sinatribuir: { nombre: 'SIN ATRIBUIR', color: GRIS, forma: 'aspa' },
+  sinatribuir: { nombre: 'VIOLENCIA SIN ATRIBUIR', color: GRIS, forma: 'aspa' },
 };
 
 /** Tipo de evento (eventos-situar.js) → categoría visual. */

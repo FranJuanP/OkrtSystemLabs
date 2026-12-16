@@ -34,7 +34,8 @@
  *
  * Un aviso de tsunami sube la severidad al menos a HIGH, con o sin PAGER.
  */
-import { formatearLugarUSGS } from '../core/lugares.js';
+import { formatearLugarUSGS, lugarUSGSEnFrase, traducirPais } from '../core/lugares.js';
+import { SIN_DATO, contar, decimal, fechaCorta, textoTsunami, AYUDA_TSUNAMI } from '../core/textos.js';
 
 const ORDEN_SEV = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
 const SEV_PAGER = { red: 'CRITICAL', orange: 'HIGH', yellow: 'MEDIUM' };
@@ -57,6 +58,8 @@ export function normalizarUSGS(d, ahora = Date.now()) {
     const sev = severidadSismo(mag, p.alert, p.tsunami);
     const coords = (f.geometry && f.geometry.coordinates) || [];
     const prof = coords[2] || 0;
+    const lugar = formatearLugarUSGS(p.place);
+    const estado = p.status === 'reviewed' ? 'revisado' : p.status === 'automatic' ? 'automático' : (p.status || 'sin dato');
     return {
       id: 'usgs_' + f.id,
       source: 'USGS',
@@ -69,20 +72,21 @@ export function normalizarUSGS(d, ahora = Date.now()) {
       familia: 'sismo',
       // «M4.9 · 28 km al SSO de Mendi, Papúa Nueva Guinea». El texto de
       // USGS se guarda aparte: la asignación de país compara en inglés.
-      title: `M${mag.toFixed(1)} · ${formatearLugarUSGS(p.place) || 'Lugar sin dato'}`,
-      location: formatearLugarUSGS(p.place) || 'Sin dato',
+      title: `M${decimal(mag, 1)} · ${lugar || 'Lugar sin dato'}`,
+      location: lugar || SIN_DATO,
       lugarOriginal: p.place || '',
       time: new Date(p.time),
       severity: sev,
       url: p.url,
-      detail: `Terremoto de magnitud ${mag.toFixed(1)} registrado ${/^\d/.test(formatearLugarUSGS(p.place)) ? 'a ' : 'en '}${formatearLugarUSGS(p.place) || 'lugar sin dato'}. Profundidad: ${prof.toFixed(1)} km. Estado USGS: ${p.status === 'reviewed' ? 'revisado' : p.status === 'automatic' ? 'automático' : (p.status || 'revisado')}.`,
+      detail: `Terremoto de magnitud ${decimal(mag, 1)} registrado ${lugarUSGSEnFrase(lugar)}. Profundidad: ${decimal(prof, 1)} km. Estado en USGS: ${estado}.`,
       impacts: {
-        'MAGNITUD': mag.toFixed(1),
-        'PROFUNDIDAD': prof.toFixed(0) + ' km',
+        'MAGNITUD': decimal(mag, 1),
+        'PROFUNDIDAD': Math.round(prof) + ' km',
         // Sin PAGER no es «verde»: es que USGS no ha estimado el impacto.
-        'PAGER': ({ green: 'VERDE', yellow: 'AMARILLA', orange: 'NARANJA', red: 'ROJA' })[String(p.alert || '').toLowerCase()] || 'Sin dato',
-        'TSUNAMI': p.tsunami ? 'SÍ' : 'NO',
+        'PAGER': ({ green: 'VERDE', yellow: 'AMARILLA', orange: 'NARANJA', red: 'ROJA' })[String(p.alert || '').toLowerCase()] || SIN_DATO,
+        'TSUNAMI': textoTsunami(p.tsunami),
       },
+      ayuda: { 'TSUNAMI': AYUDA_TSUNAMI },
       isNew: (ahora - new Date(p.time).getTime()) < 3600000,
     };
   });
@@ -100,6 +104,20 @@ const FAMILIA_EONET = {
   Floods: 'inundacion', Drought: 'sequia', Earthquakes: 'sismo',
 };
 
+/** Las categorías de EONET, en español. */
+export const CATEGORIAS_EONET_ES = {
+  Wildfires: 'Incendios forestales', Volcanoes: 'Volcanes', 'Severe Storms': 'Tormentas fuertes',
+  Floods: 'Inundaciones', Drought: 'Sequía', 'Sea and Lake Ice': 'Hielo marino y lacustre',
+  Earthquakes: 'Terremotos', 'Dust and Haze': 'Polvo y calima', Landslides: 'Deslizamientos de tierra',
+  Manmade: 'Origen humano', Snow: 'Nieve', 'Temperature Extremes': 'Temperaturas extremas',
+  'Water Color': 'Color del agua',
+};
+
+/** «En seguimiento desde hoy», «desde hace 1 día», «desde hace 5 días». */
+export function textoSeguimiento(dias) {
+  return dias < 1 ? 'En seguimiento desde hoy.' : `En seguimiento desde hace ${contar(dias, 'día')}.`;
+}
+
 /** Eventos naturales abiertos de NASA EONET. */
 export function normalizarEONET(d, ahora = Date.now()) {
   return (d.events || []).map((ev) => {
@@ -108,6 +126,7 @@ export function normalizarEONET(d, ahora = Date.now()) {
     const geo = ev.geometry && ev.geometry[0];
     const days = geo ? Math.round((ahora - new Date(geo.date).getTime()) / 86400000) : 0;
     const coords = (geo && geo.coordinates) || [];
+    const tipo = CATEGORIAS_EONET_ES[titulo] || titulo || '';
     return {
       id: 'nasa_' + ev.id,
       source: 'NASA EONET',
@@ -117,12 +136,12 @@ export function normalizarEONET(d, ahora = Date.now()) {
       lng: geo && geo.type === 'Point' && coords[0] != null ? Number(coords[0]) : null,
       familia: FAMILIA_EONET[titulo] || 'otro',
       title: ev.title,
-      location: titulo || 'Evento natural',
+      location: tipo || 'Evento natural',
       time: geo ? new Date(geo.date) : new Date(ahora),
       severity: days < 2 ? 'HIGH' : 'MEDIUM',
       url: (ev.sources && ev.sources[0] && ev.sources[0].url) || '',
-      detail: `Evento natural clasificado como "${titulo}" activo. ${ev.description || 'Monitoreo continuo activo por NASA Earth Observatory.'} Duración estimada: ${days} días en seguimiento.`,
-      impacts: { 'DURACIÓN': days + 'd', 'ESTADO': 'ACTIVO', 'FUENTE': 'NASA', 'TIPO': titulo || '—' },
+      detail: `Evento natural activo, de tipo «${tipo || SIN_DATO}». ${ev.description || 'NASA EONET lo sigue mientras esté abierto.'} ${textoSeguimiento(days)}`,
+      impacts: { 'DURACIÓN': contar(days, 'día'), 'ESTADO': 'ACTIVO', 'FUENTE': 'NASA', 'TIPO': tipo ? tipo.toUpperCase() : SIN_DATO },
       isNew: days < 1,
     };
   });
@@ -203,6 +222,17 @@ export function normalizarGDELT(d, indiceConsulta, ahora = Date.now()) {
 }
 
 /**
+ * El lugar de un brote, del título de la OMS («Avian Influenza A(H5N1) -
+ * Cambodia» → «Camboya»; «Mpox - Multi-country» → «Varios países»).
+ */
+export function lugarOMS(titulo) {
+  const t = String(titulo || '').split(' - ').slice(1).join(' - ').trim();
+  if (!t) return 'Global';
+  if (/^multi[- ]?countr(y|ies)$/i.test(t)) return 'Varios países';
+  return t.split(',').map((x) => traducirPais(x.trim())).join(', ');
+}
+
+/**
  * Brotes de la OMS (Disease Outbreak News).
  *
  * La categoría SALUD se quedó sin fuente cuando T1 borró los tres items de
@@ -239,7 +269,8 @@ export function normalizarWHO(d, ahora = Date.now()) {
       source: 'OMS · Disease Outbreak News',
       cat: 'health',
       title: ev.Title || 'Brote notificado por la OMS',
-      location: String(ev.Title || '').split(' - ').slice(1).join(' - ') || 'Global',
+      location: lugarOMS(ev.Title),
+      lugarOriginal: String(ev.Title || '').split(' - ').slice(1).join(' - '),
       time: fecha,
       // Un brote notificado esta semana pesa más que uno de hace dos meses.
       severity: dias <= 7 ? 'HIGH' : dias <= 30 ? 'MEDIUM' : 'LOW',
@@ -248,8 +279,8 @@ export function normalizarWHO(d, ahora = Date.now()) {
         : 'https://www.who.int/emergencies/disease-outbreak-news',
       detail: resumen || 'Informe de brote publicado por la OMS en Disease Outbreak News.',
       impacts: {
-        'PUBLICADO': fecha.toISOString().slice(0, 10),
-        'ANTIGÜEDAD': dias + 'd',
+        'PUBLICADO': fechaCorta(fecha),
+        'ANTIGÜEDAD': contar(dias, 'día'),
         'FUENTE': 'OMS',
         'TIPO': 'BROTE',
       },
@@ -354,12 +385,14 @@ export function normalizarGDACS(d, ahora = Date.now(), limite = 25) {
       const cuando = fechaGDACS(p.fromdate || p.datemodified, ahora);
       const sev = (p.severitydata && p.severitydata.severitytext) || '';
 
-      const paises = String(p.country || (p.affectedcountries || []).map((c) => c.countryname).join(', ') || '')
+      const originales = String(p.country || (p.affectedcountries || []).map((c) => c.countryname).join(', ') || '')
         .split(',').map((x) => x.trim()).filter(Boolean);
-      const pais = paises.length ? paises.join(', ') : '—';
+      // En español para la ficha; el original, para asignar el país (paises.js).
+      const paises = originales.map(traducirPais);
+      const pais = paises.length ? paises.join(', ') : SIN_DATO;
       /* Una sequía afecta a treinta países y su lista entera no cabe en un
          título. Se nombra el primero y se dice cuántos más. */
-      const paisCorto = !paises.length ? '—'
+      const paisCorto = !paises.length ? SIN_DATO
         : paises.length === 1 ? paises[0]
           : `${paises[0]} y ${paises.length - 1} más`;
       /* El título tiene que distinguir un evento de otro: dos volcanes
@@ -369,7 +402,7 @@ export function normalizarGDACS(d, ahora = Date.now(), limite = 25) {
          los terremotos, la magnitud. */
       const mag = /Magnitude\s+([\d.]+)\s*M/i.exec(sev);
       const distintivo = p.eventname ? ` ${p.eventname}`
-        : (mag && Number(mag[1]) > 0 ? ` M${mag[1]}` : '');
+        : (mag && Number(mag[1]) > 0 ? ` M${decimal(mag[1], 1)}` : '');
       const enlace = (p.url && p.url.report)
         || `https://www.gdacs.org/report.aspx?eventtype=${p.eventtype}&eventid=${p.eventid}`;
       return {
@@ -380,6 +413,7 @@ export function normalizarGDACS(d, ahora = Date.now(), limite = 25) {
         cat: 'humanitarian',
         title: `${tipo.nombre}${distintivo} — ${paisCorto}`,
         location: pais,
+        lugarOriginal: originales.join(', '),
         time: cuando,
         severity: SEVERIDAD_GDACS[nivel] || 'LOW',
         url: enlace,
@@ -388,7 +422,7 @@ export function normalizarGDACS(d, ahora = Date.now(), limite = 25) {
         familia: tipo.familia,
         alerta: nivel,
         detail: `${p.htmldescription || p.description || p.name || tipo.nombre}`
-          + ` Alerta ${ALERTA_ES[nivel] || nivel} de GDACS`
+          + ` Alerta ${String(ALERTA_ES[nivel] || nivel).toLowerCase()} de GDACS`
           + (sev ? `. ${sev}` : '')
           + '. Alerta automática, sin revisión humana previa.',
         impacts: {

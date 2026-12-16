@@ -72,7 +72,7 @@ describe('USGS', () => {
     const ev = normalizarUSGS({
       features: [{ id: 'x', properties: { mag: 6, place: 'Chile', time: AHORA }, geometry: { coordinates: [0, 0, 5] } }],
     }, AHORA)[0];
-    expect(ev.title).toBe('M6.0 · Chile');
+    expect(ev.title).toBe('M6,0 · Chile');
   });
 
   it('marca como nuevo solo lo de la última hora', () => {
@@ -348,9 +348,11 @@ describe('GDACS', () => {
     const [e] = normalizarGDACS(coleccion(evento({
       eventtype: 'DR', country: 'Kenya, Uganda, Tanzania, Somalia', severitydata: {},
     })));
-    expect(e.title).toContain('Kenya y 3 más');
-    // Pero la lista entera sigue estando, para quien la quiera.
-    expect(e.location).toBe('Kenya, Uganda, Tanzania, Somalia');
+    expect(e.title).toContain('Kenia y 3 más');
+    // Pero la lista entera sigue estando, para quien la quiera, en español;
+    // la original en inglés es la que sirve para asignar el país.
+    expect(e.location).toBe('Kenia, Uganda, Tanzania, Somalia');
+    expect(e.lugarOriginal).toBe('Kenya, Uganda, Tanzania, Somalia');
   });
 
   it('dice que la alerta es automática', () => {

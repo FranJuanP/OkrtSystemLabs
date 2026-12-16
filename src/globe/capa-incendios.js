@@ -25,6 +25,7 @@ import {
 } from './capas-ui.js';
 import { CATEGORIAS, distintivo } from './categorias.js';
 import { geometria, materialHalo, orientacion } from './formas3d.js';
+import { estadoIncendio, datosIncendio, metaIncendio } from './textos-capas.js';
 
 const CLAVE = 'aether_vivo_wfigs_v1';
 const RADIO = 1.02;
@@ -72,7 +73,7 @@ function pintarBoton() {
   if (lectura && lectura.estado === 'sin-datos') t += ' · SIN DATOS';
   else if (lectura) t += ' · ' + incendios.length + (lectura.estado === 'copia' ? ' (copia)' : '');
   boton.textContent = t;
-  boton.title = 'Incendios forestales en curso en EEUU (NIFC · WFIGS)'
+  boton.title = 'Incendios forestales en curso en EE. UU. (NIFC · WFIGS)'
     + (lectura && lectura.estado !== 'sin-datos' ? ' · lectura ' + haceCuanto(lectura.t) : '')
     + (lectura && lectura.error ? ' · la fuente ha fallado: ' + lectura.error : '');
 }
@@ -154,22 +155,15 @@ function abrirFicha(f, evento) {
   const chip = distintivo('incendio', 'INCENDIO FORESTAL');
   const est = document.createElement('span');
   est.className = 'evf-sev';
-  est.textContent = f.contencion == null ? 'CONTENCIÓN SIN DATO' : f.contencion === 100 ? 'CONTENIDO' : 'ACTIVO';
+  est.textContent = estadoIncendio(f);
   cab.append(chip, est);
   const titulo = document.createElement('div');
   titulo.className = 'evf-titulo';
   titulo.textContent = f.nombre + (f.estado ? ' · ' + f.estado : '');
   const meta = document.createElement('div');
   meta.className = 'evf-meta';
-  meta.textContent = 'NIFC · WFIGS'
-    + (f.descubierto ? ' · descubierto ' + haceCuanto(f.descubierto) : '')
-    + (f.actualizado ? ' · perímetro ' + haceCuanto(f.actualizado) : '');
-  el.append(cab, titulo, meta, datosFicha([
-    ['SUPERFICIE', Math.round(f.acres).toLocaleString('es-ES') + ' acres'],
-    ['KM²', f.km2.toLocaleString('es-ES', { maximumFractionDigits: f.km2 < 10 ? 1 : 0 })],
-    ['CONTENCIÓN', f.contencion == null ? 'Sin dato' : f.contencion + ' %'],
-    ['ID', f.id],
-  ]));
+  meta.textContent = metaIncendio(f, haceCuanto);
+  el.append(cab, titulo, meta, datosFicha(datosIncendio(f)));
   const acciones = document.createElement('div');
   acciones.className = 'evf-acciones';
   acciones.appendChild(enlace(ENLACES.wfigs, 'FUENTE ↗', 'evf-btn'));
@@ -193,7 +187,7 @@ function conmutar(b) {
 boton = botonCapa({
   id: 'btn-capa-incendios',
   texto: '▲ INCENDIOS',
-  titulo: 'Incendios forestales en curso en EEUU (NIFC · WFIGS)',
+  titulo: 'Incendios forestales en curso en EE. UU. (NIFC · WFIGS)',
   orden: 2,
   alPulsar: conmutar,
 });

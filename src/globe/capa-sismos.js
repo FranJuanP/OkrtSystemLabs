@@ -17,7 +17,7 @@ import { URLS, TTL, pedirJSON, conCache, parsearSismos, escalaSismo } from './fu
 import { botonCapa, fichaFlotante, colocarFicha, datosFicha, enlace, haceCuanto, cadaTanto } from './capas-ui.js';
 import { CATEGORIAS, distintivo } from './categorias.js';
 import { geometria, geometriaOnda, materialHalo, orientacion } from './formas3d.js';
-import { formatearLugarUSGS } from '../core/lugares.js';
+import { tituloSismo, datosSismo } from './textos-capas.js';
 
 const CLAVE = 'aether_vivo_sismos_v1';
 const RADIO = 1.022;
@@ -138,19 +138,13 @@ function abrirFicha(sm, evento) {
   est.className = 'evf-sev';
   est.textContent = sm.revisado ? 'REVISADO' : 'AUTOMÁTICO';
   cab.append(distintivo('sismo', 'SISMO'), est);
-  const lugar = formatearLugarUSGS(sm.lugar) || 'Lugar sin dato';
   const titulo = document.createElement('div');
   titulo.className = 'evf-titulo';
-  titulo.textContent = `M${sm.mag.toFixed(1)} · ${lugar}`;
+  titulo.textContent = tituloSismo(sm);
   const meta = document.createElement('div');
   meta.className = 'evf-meta';
   meta.textContent = 'USGS' + (sm.t ? ' · ' + haceCuanto(sm.t) : '');
-  el.append(cab, titulo, meta, datosFicha([
-    ['MAGNITUD', sm.mag.toFixed(1)],
-    ['PROFUNDIDAD', sm.prof == null ? 'Sin dato' : Math.round(sm.prof) + ' km'],
-    ['PAGER', sm.pager || 'Sin dato'],
-    ['TSUNAMI', sm.tsunami ? 'AVISO' : 'NO'],
-  ]));
+  el.append(cab, titulo, meta, datosFicha(datosSismo(sm)));
   if (sm.url) {
     const acciones = document.createElement('div');
     acciones.className = 'evf-acciones';

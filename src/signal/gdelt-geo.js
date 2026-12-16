@@ -21,6 +21,7 @@
 import { paisesEnTexto } from './paises.js';
 import { RAICES, etiquetaCameo } from './cameo.js';
 import { formatearLugarGdelt } from '../core/lugares.js';
+import { contar, decimal } from '../core/textos.js';
 
 /** Columnas de la exportación de 61 campos (GDELT 2.0). */
 export const COL = {
@@ -188,6 +189,33 @@ export const AYUDA_GOLDSTEIN = 'Valor que la escala de Goldstein asigna al TIPO 
 
 const NOMBRE_CATEGORIA = { conflicto: 'Conflicto', seguridad: 'Seguridad', sinatribuir: 'Violencia sin atribuir' };
 
+/** Etiqueta del campo Goldstein en la ficha (y clave de su ayuda). */
+export const CLAVE_GOLDSTEIN = 'ESCALA GOLDSTEIN (TEÓRICA)';
+
+/**
+ * El tipo de suceso para el título y la ficha. Si el código solo se conoce
+ * por su raíz, la 19 se llama «Combate» en CAMEO: eso exagera un tiroteo
+ * entre policía y atracadores o un suceso sin actores que lo atribuyan, así
+ * que fuera de la categoría Conflicto se dice «Uso de la fuerza».
+ */
+export function tipoSuceso(codigo, raiz, categoria) {
+  const t = etiquetaCameo(codigo) || RAICES[raiz] || 'Suceso';
+  if (categoria !== 'conflicto' && t === RAICES['19']) return 'Uso de la fuerza';
+  return t;
+}
+
+/**
+ * El texto de la ficha de un suceso: categoría, cuántos artículos y
+ * fuentes, si la ubicación es aproximada y la advertencia de que es
+ * cobertura de prensa.
+ */
+export function detalleSuceso({ categoria, codigo, raiz, articulos, fuentes, aproximada }) {
+  return `${NOMBRE_CATEGORIA[categoria] || 'Suceso'}: suceso codificado por GDELT (CAMEO ${codigo || raiz}) a partir de `
+    + `${contar(articulos, 'artículo')} de ${contar(fuentes, 'fuente')}.`
+    + (aproximada ? ' Ubicación aproximada: GDELT solo da el país.' : '')
+    + ' Es cobertura mediática: no es un recuento de víctimas.';
+}
+
 /**
  * Los sucesos violentos más cubiertos, como eventos para el globo y el
  * panel. Solo las raíces 18, 19 y 20 (agresión, combate, violencia masiva):
@@ -223,7 +251,7 @@ export function eventosDestacados(filas, max = 40) {
     .sort((a, b) => b.total - a.total)
     .slice(0, max)
     .map((g) => {
-      const tipo = etiquetaCameo(g.codigo) || RAICES[g.raiz] || 'Suceso';
+      const tipo = tipoSuceso(g.codigo, g.raiz, g.categoria);
       const lugar = formatearLugarGdelt(g.lugar, g.geoTipo) || g.lugar;
       // ActionGeo_Type 1: GDELT solo sabe el país; el punto es su centro.
       const aproximada = g.geoTipo === 1;
@@ -242,16 +270,16 @@ export function eventosDestacados(filas, max = 40) {
         severity: gravedadSuceso({ categoria: g.categoria, fuentes: g.maxFuentes, goldstein: g.goldstein, articulos: g.total }),
         url: g.url,
         paises: [g.pais],
-        detail: `${NOMBRE_CATEGORIA[g.categoria]}: suceso codificado por GDELT (CAMEO ${g.codigo || g.raiz}) a partir de ${g.total} artículos de ${g.maxFuentes} fuentes.`
-          + (aproximada ? ' Ubicación aproximada: GDELT solo da el país.' : '')
-          + ' Es cobertura mediática: no es un recuento de víctimas.',
+        detail: detalleSuceso({
+          categoria: g.categoria, codigo: g.codigo, raiz: g.raiz, articulos: g.total, fuentes: g.maxFuentes, aproximada,
+        }),
         impacts: {
           'TIPO': tipo + (g.codigo ? ` (CAMEO ${g.codigo})` : ''),
           'FUENTES': String(g.maxFuentes),
           'ARTÍCULOS': String(g.total),
-          'Escala Goldstein (teórica)': g.goldstein.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+          [CLAVE_GOLDSTEIN]: decimal(g.goldstein, 1),
         },
-        ayuda: { 'Escala Goldstein (teórica)': AYUDA_GOLDSTEIN },
+        ayuda: { [CLAVE_GOLDSTEIN]: AYUDA_GOLDSTEIN },
       };
     });
 }
