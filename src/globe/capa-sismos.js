@@ -19,6 +19,7 @@ import { botonCapa, fichaFlotante, colocarFicha, datosFicha, enlace, haceCuanto,
 import { CATEGORIAS, distintivo } from './categorias.js';
 import { geometria, geometriaOnda, materialHalo, orientacion } from './formas3d.js';
 import { tituloSismo, datosSismo } from './textos-capas.js';
+import { gravedadSismo, fechaUTC, categoriaRotulo } from './cine-sorteo.js';
 
 const CLAVE = 'aether_vivo_sismos_v1';
 const RADIO = 1.022;
@@ -174,6 +175,25 @@ function abrirFicha(sm, evento) {
   flyTo(sm.lat, sm.lng, 2.3);
   colocarFicha(el, null);
 }
+
+/* ── CINE ───────────────────────────────────────────────────────────── */
+
+/** Sismos para el sorteo de CINE: solo con lectura fresca (no la copia de un fallo). */
+export function candidatosCine() {
+  if (!lectura || lectura.estado !== 'vivo') return [];
+  // El feed (4.5_day) ya es de las últimas 24 h.
+  return sismos.map((sm) => {
+    const severity = gravedadSismo(sm);
+    return {
+      id: 'sismo:' + sm.id, grupo: 'sismo', lat: sm.lat, lng: sm.lng, severity,
+      marca: { lat: sm.lat, lng: sm.lng, forma: CATEGORIAS.sismo.forma, color: COLOR },
+      rotulo: { icono: 'sismo', categoria: categoriaRotulo('SISMO', severity), color: COLOR,
+        titulo: tituloSismo(sm), lugar: 'USGS', fecha: fechaUTC(sm.t) },
+    };
+  });
+}
+/** Lee los datos aunque la capa esté apagada (sin pintarla): para CINE. */
+export function precargarCine() { if (!lectura && !cargando) leer().catch(() => {}); }
 
 /* ── Activar / desactivar ───────────────────────────────────────────── */
 

@@ -26,6 +26,7 @@ import {
 import { CATEGORIAS, distintivo } from './categorias.js';
 import { geometria, materialHalo, orientacion } from './formas3d.js';
 import { estadoIncendio, datosIncendio, metaIncendio } from './textos-capas.js';
+import { gravedadIncendio, fechaUTC, categoriaRotulo } from './cine-sorteo.js';
 
 const CLAVE = 'aether_vivo_wfigs_v1';
 const RADIO = 1.02;
@@ -179,6 +180,25 @@ function abrirFicha(f, evento) {
   flyTo(f.lat, f.lng, 2.3);
   colocarFicha(el, null);
 }
+
+/* ── CINE ───────────────────────────────────────────────────────────── */
+
+/** Incendios en curso para el sorteo de CINE: solo con lectura fresca y sin los contenidos. */
+export function candidatosCine() {
+  if (!lectura || lectura.estado !== 'vivo') return [];
+  return incendios.filter((f) => f.contencion !== 100).map((f) => {
+    const severity = gravedadIncendio(f);
+    return {
+      id: 'nifc:' + f.id, grupo: 'incendio', lat: f.lat, lng: f.lng, severity,
+      marca: { lat: f.lat, lng: f.lng, forma: CATEGORIAS.incendio.forma, color: COLOR },
+      rotulo: { icono: 'incendio', categoria: categoriaRotulo('INCENDIO', severity), color: COLOR,
+        titulo: f.nombre + (f.estado ? ' · ' + f.estado : ''), lugar: 'NIFC · ' + estadoIncendio(f).toLowerCase(),
+        fecha: fechaUTC(f.actualizado || f.descubierto) },
+    };
+  });
+}
+/** Lee los datos aunque la capa esté apagada (sin pintarla): para CINE. */
+export function precargarCine() { if (!lectura && !cargando) leer().catch(() => {}); }
 
 /* ── Activar / desactivar ───────────────────────────────────────────── */
 

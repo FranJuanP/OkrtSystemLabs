@@ -9,9 +9,13 @@
  *   fallar, y entonces la intro simplemente se repite).
  *
  * CINE
- *   Botón en las capas, o solo tras 60 s sin interacción. Recorre de 5 a 8
- *   sucesos, los más graves (cine-orden.js), en planos de unos 7 s
- *   dirigidos por cine-plano.js: franjas reales a 2,39:1, el suceso en un
+ *   Botón en las capas, o solo tras 60 s sin interacción. Recorrido sin
+ *   fin hasta la primera interacción: cada plano (6–9 s, al azar) sale de
+ *   un sorteo variado (cine-sorteo.js: mazo de grupos, peso por gravedad,
+ *   sin repetir en 12 planos ni a menos de 1.500 km del anterior) sobre la
+ *   reserva del momento: países CRÍTICOS y ALTOS, sucesos con coordenadas
+ *   propias y las capas en vivo con datos frescos, aunque estén apagadas.
+ *   Cada plano lo dirige cine-plano.js: franjas reales a 2,39:1, el suceso en un
  *   punto fuerte de los tercios con la cámara a 2,4–3,2 y en oblicuo,
  *   deriva lenta (órbita y dolly de 3°), fundido a negro entre planos
  *   lejanos y un único foco (engine.js, fijarCine). La interfaz se
@@ -28,8 +32,12 @@ import {
 } from './engine.js';
 import { encuadre, deriva, conFundido, franjas } from './cine-plano.js';
 import { botonCapa } from './capas-ui.js';
-import { ordenarRecorrido, PLANO_MS } from './cine-orden.js';
+import { crearSorteo } from './cine-sorteo.js';
 import { sucesosParaCine, rotuloEvento } from './eventos-capa.js';
+import * as sismosVivos from './capa-sismos.js';
+import * as incendiosVivos from './capa-incendios.js';
+import * as ciberVivo from './capa-ciber.js';
+import { iconoCategoria } from './categorias.js';
 import { NIVELES } from '../core/scoring.js';
 
 const INTRO_MS = 4000;
@@ -92,7 +100,8 @@ registerBeforeFrame(() => {
 
 /* ── CINE ───────────────────────────────────────────────────────────── */
 
-let cine = null;        // { paradas, i, temporizador, auto, desde }
+let cine = null;        // { i, temporizador, auto, desde, actual }
+const sorteo = crearSorteo();
 let boton = null;
 let ultimaInteraccion = performance.now();
 let ultimoPuntero = null;
@@ -135,18 +144,22 @@ function pintarRotulo(parada) {
   let r;
   if (parada.punto) {
     r = rotuloEvento(parada.punto);
+  } else if (parada.rotulo) {
+    r = parada.rotulo;
   } else {
     r = {
       categoria: 'RIESGO ' + (ETIQUETA_NIVEL.get(parada.severity) || parada.severity || '').toUpperCase(),
       color: RISK_HEX[parada.severity] || '#00ffc8',
       titulo: parada.titulo || parada.id,
-      lugar: 'País de mayor riesgo',
+      lugar: 'Riesgo país',
       fecha: 'Índice AETHER',
     };
   }
   const cat = document.createElement('div');
   cat.className = 'cr-cat';
-  cat.textContent = r.categoria;
+  // El icono de la leyenda (forma y color de la categoría) y el tipo.
+  if (r.icono) cat.append(iconoCategoria(r.icono, 11), ' ');
+  cat.append(r.categoria);
   cat.style.color = r.color;
   const tit = document.createElement('div');
   tit.className = 'cr-titulo';
@@ -157,14 +170,23 @@ function pintarRotulo(parada) {
   el.replaceChildren(cat, tit, pie);
 }
 
-function paradas() {
-  const relleno = COUNTRIES_DEDUP
+/**
+ * La reserva del momento: países CRÍTICOS y ALTOS, sucesos situados y las
+ * capas en vivo con datos frescos. Se rehace antes de cada plano, así que
+ * recoge cada actualización de datos. Una fuente que falle no tumba el resto.
+ */
+function reserva() {
+  const out = COUNTRIES_DEDUP
     .filter((c) => c.risk === 'CRITICAL' || c.risk === 'HIGH')
-    .map((c) => ({ id: c.iso, lat: c.lat, lng: c.lng, severity: c.risk, titulo: c.name, score: c.score }))
-    .sort((a, b) => (b.score || 0) - (a.score || 0));
-  let sucesos = [];
-  try { sucesos = sucesosParaCine(); } catch (_e) { sucesos = []; }
-  return ordenarRecorrido(sucesos, relleno);
+    .map((c) => ({ id: c.iso, grupo: 'pais', lat: c.lat, lng: c.lng, severity: c.risk, titulo: c.name }));
+  for (const f of [sucesosParaCine, sismosVivos.candidatosCine, incendiosVivos.candidatosCine, ciberVivo.candidatosCine]) {
+    try { out.push(...f()); } catch (_e) { /* esa fuente, fuera de este plano */ }
+  }
+  return out;
+}
+/** Las capas apagadas no han descargado nada: que lo hagan (sin pintarse). */
+function precargar() {
+  for (const m of [sismosVivos, incendiosVivos, ciberVivo]) { try { m.precargarCine(); } catch (_e) { /* sin datos */ } }
 }
 
 /** El plano en curso: { parada, base: {rotY, z} cuando acaba el vuelo, t0, sentido }. */
@@ -174,16 +196,19 @@ function siguiente() {
   if (!cine) return;
   clearTimeout(cine.temporizador);
   const anterior = cine.actual || null;
-  const p = cine.paradas[cine.i % cine.paradas.length];
+  sorteo.fijarReserva(reserva());
+  const p = sorteo.siguiente();
+  if (!p) { salirCine(); return; }
+  const duracion = sorteo.duracion();
   const lado = cine.i % 2;
   cine.i += 1;
   cine.actual = p;
   const enc = encuadre(p, { ancho: innerWidth, alto: innerHeight, fov: FOV_CAMARA }, lado);
-  plano = { parada: p, base: null, t0: 0, sentido: lado ? -1 : 1, encuadre: enc };
+  plano = { parada: p, base: null, t0: 0, sentido: lado ? -1 : 1, encuadre: enc, duracion };
   rotulo().classList.remove('visible');
   const volar = () => {
     if (!cine) return;
-    fijarCine(true, { iso: p.punto ? null : p.id, evento: p.punto || null });
+    fijarCine(true, { iso: p.grupo === 'pais' ? p.id : null, evento: p.punto || null, marca: p.marca || null });
     pintarRotulo(p);
     flyTo(enc.lat, enc.lng, enc.z, {
       alTerminar() {
@@ -205,16 +230,17 @@ function siguiente() {
   } else {
     volar();
   }
-  cine.temporizador = setTimeout(siguiente, PLANO_MS);
+  cine.temporizador = setTimeout(siguiente, duracion);
 }
 
 export function entrarCine({ auto = false } = {}) {
   if (cine) return;
-  const lista = paradas();
-  if (!lista.length) return;
+  precargar();
+  sorteo.fijarReserva(reserva());
+  if (!sorteo.reserva.length) return;
   document.getElementById('panel')?.classList.remove('open');
   document.getElementById('ev-ficha')?.classList.remove('open');
-  cine = { paradas: lista, i: 0, temporizador: null, auto, desde: performance.now(), actual: null };
+  cine = { i: 0, temporizador: null, auto, desde: performance.now(), actual: null };
   setAutoRotate(false);
   ajustarFranjas();
   document.body.classList.add('modo-cine');
@@ -246,7 +272,7 @@ export function enCine() { return !!cine; }
 registerBeforeFrame(() => {
   if (!cine || !plano || !plano.base || sinMovimiento() || estadoCamara().volando) return;
   const ahora = performance.now();
-  const d = deriva((ahora - plano.t0) / (PLANO_MS * 0.7), plano.sentido);
+  const d = deriva((ahora - plano.t0) / (plano.duracion * 0.7), plano.sentido);
   fijarCamara({ rotY: plano.base.rotY + d.dRotY, z: plano.base.z + d.dZ });
 });
 
@@ -300,5 +326,19 @@ window.__AETHER_CINE__ = Object.freeze({
       foco: plano.parada.punto ? { lat: plano.parada.lat, lng: plano.parada.lng } : { lat: plano.parada.lat, lng: plano.parada.lng },
     };
   },
-  get paradas() { return cine ? cine.paradas.map((p) => p.id) : paradas().map((p) => p.id); },
 });
+
+/** Diagnóstico: el plano actual y la reserva, en __AETHER_GLOBE_DIAG__.cine. */
+function diagCine() {
+  const corto = (c) => ({ id: c.id, grupo: c.grupo, severity: c.severity, lat: c.lat, lng: c.lng });
+  return {
+    activo: !!cine,
+    plano: cine && plano ? { ...corto(plano.parada), duracion: Math.round(plano.duracion), asentado: !!plano.base } : null,
+    reserva: (cine ? sorteo.reserva : reserva()).map(corto),
+    mazo: sorteo.mazo,
+    historial: sorteo.historial,
+  };
+}
+if (window.__AETHER_GLOBE_DIAG__) {
+  Object.defineProperty(window.__AETHER_GLOBE_DIAG__, 'cine', { get: diagCine, configurable: true, enumerable: true });
+}

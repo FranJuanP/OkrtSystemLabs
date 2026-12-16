@@ -35,6 +35,7 @@ import earthWaterUrl from '../../assets/img/earth-water.webp?url';
 import * as THREE from 'three';
 import { TIERRA_VERT, TIERRA_FRAG, NUBES_VERT, NUBES_FRAG, ATMOS_VERT, ATMOS_FRAG } from './shaders-tierra.js';
 import { crearPostproceso, admiteHDR } from './postproceso.js';
+import { geometria, materialHalo, orientacion } from './formas3d.js';
 import { GLSL_VISTA } from './vista-glsl.js';
 import { elegirEtiquetas, maxEtiquetas, prioridadEtiqueta, INTERVALO_ETIQUETAS_MS } from './etiquetas.js';
 import {
@@ -587,13 +588,43 @@ function buildMarkers(){
    capas en vivo (lo marcado con userData.ocultarEnCine), fondo negro de
    verdad y la gradación de CINE en el pase final. version cambia con cada
    foco, para que las capas se recoloquen. */
-const cine = { activo: false, iso: null, evento: null, version: 0 };
+const cine = { activo: false, iso: null, evento: null, marca: null, version: 0 };
 export function estadoCine(){ return cine; }
-export function fijarCine(activo, { iso = null, evento = null } = {}){
+/*
+ * Foco de CINE para los sucesos de las capas en vivo (sismos, incendios,
+ * ciber), que en CINE se ocultan enteras: una marca con su halo, en la
+ * forma y el color de su categoría, solo mientras dura el plano. Aporta
+ * bloom (no lleva sinBrillo) y marca la máscara del pase final.
+ */
+const ESCALA_FOCO_VIVO = 1.8;
+let focoVivo = null;
+function ponerFocoVivo(m){
+  if (focoVivo) {
+    globeGroup.remove(focoVivo);
+    focoVivo.children.forEach((o) => o.material.dispose());
+    focoVivo = null;
+  }
+  if (!m || !Number.isFinite(m.lat) || !Number.isFinite(m.lng)) return;
+  focoVivo = new THREE.Group();
+  const pos = ll2v(m.lat, m.lng, 1.024);
+  focoVivo.position.copy(pos);
+  orientacion(pos, focoVivo.quaternion);
+  focoVivo.scale.setScalar(ESCALA_FOCO_VIVO);
+  const marca = new THREE.Mesh(geometria(m.forma), new THREE.MeshBasicMaterial({ color: m.color }));
+  const halo = new THREE.Mesh(geometria(m.forma, true), materialHalo());
+  halo.material.color.set(m.color);
+  marca.renderOrder = halo.renderOrder = 4;
+  focoVivo.add(halo, marca);
+  focoVivo.userData.focoCine = true;
+  globeGroup.add(focoVivo);
+}
+export function fijarCine(activo, { iso = null, evento = null, marca = null } = {}){
   const antes = cine.activo;
   cine.activo = !!activo;
   cine.iso = cine.activo ? iso : null;
   cine.evento = cine.activo ? evento : null;
+  cine.marca = cine.activo ? marca : null;
+  ponerFocoVivo(cine.marca);
   cine.version++;
   if (antes !== cine.activo) renderer.setClearColor(cine.activo ? 0x000000 : FONDO_ESPACIO, 1);
   if (!cine.activo) restaurarTrasCine();
@@ -1511,6 +1542,7 @@ function animate(marca){
   drawLabels();
   drawReticle(dt);
   if (cine.activo) ocultarEnCine();
+  if (focoVivo) focoVivo.children[0].material.opacity = 0.45 + 0.2 * Math.sin(performance.now() / 420);
 
   const nivel = nivelActual();
   if(renderPass){

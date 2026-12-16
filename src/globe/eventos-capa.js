@@ -125,13 +125,17 @@ function actualizar() {
   // CINE: un único foco (el suceso del plano); el resto, punto mínimo.
   const cine = estadoCine();
   versionCine = cine.version;
+  // Con la capa apagada, CINE enseña su foco igual, pero no el resto.
+  const soloFoco = cine.activo && !visible;
+  const verMallas = visible || (cine.activo && !!cine.evento);
   for (const m of mallas) {
+    m.marcas.visible = m.halos.visible = verMallas;
     const aM = m.marcas.geometry.attributes, aH = m.halos.geometry.attributes;
     m.indices.forEach((ip, j) => {
       const e = estado[ip];
       const nv = cine.activo ? (cine.evento === puntos[ip] ? FOCO_CINE : RESTO_CINE) : nivelDe(e.sev);
       const sol = cine.activo ? null : solapes.get(ip);
-      const a = enGrupo.has(ip) && !cine.activo ? 0 : nv.alfa * (e.sev === 'LOW' && !cine.activo ? bajo : 1) * (sol ? sol.alfa : 1);
+      const a = (enGrupo.has(ip) && !cine.activo) || (soloFoco && nv !== FOCO_CINE) ? 0 : nv.alfa * (e.sev === 'LOW' && !cine.activo ? bajo : 1) * (sol ? sol.alfa : 1);
       const k = a > 0.01 ? e.base * nv.escala * kz * (sol ? sol.escala : 1) : 0;
       _s.set(k, k, k);
       m.marcas.setMatrixAt(j, _m.compose(e.pos, e.q, _s));
@@ -236,7 +240,6 @@ export function cabeceraEvento(p) {
   return { cab, titulo, meta };
 }
 
-/** Los eventos pintados, para el recorrido del modo CINE (cine-orden.js). */
 /** Rótulo de CINE de un suceso: categoría, título, lugar y fecha (UTC). */
 export function rotuloEvento(p) {
   const ev = p.ev;
@@ -246,6 +249,7 @@ export function rotuloEvento(p) {
     ? t.toISOString().slice(8, 10) + '/' + t.toISOString().slice(5, 7) + '/' + t.toISOString().slice(0, 4) + ' · ' + t.toISOString().slice(11, 16) + ' UTC'
     : '';
   return {
+    icono: tipo.categoria,
     categoria: (tipo.nombre || '') + (SEV_ES[ev.severity] ? ' · ' + SEV_ES[ev.severity] : ''),
     color: tipo.color,
     titulo: ev.title || 'Sin título',
@@ -253,10 +257,30 @@ export function rotuloEvento(p) {
     fecha,
   };
 }
+/** Grupo del sorteo de CINE de cada categoría (cine-sorteo.js); las demás no entran. */
+const GRUPO_CINE = {
+  conflicto: 'conflicto', seguridad: 'seguridad', sinatribuir: 'sinatribuir',
+  incendio: 'incendio', volcan: 'natural', clima: 'natural',
+};
+/** Fuentes cuya última descarga falló: sus sucesos no son frescos. */
+let fuentesCaidas = new Set();
+
+/**
+ * Los sucesos para el sorteo de CINE: solo los de coordenadas propias (no
+ * los situados junto a la capital) y de fuentes al día, con su grupo.
+ */
 export function sucesosParaCine() {
-  return puntos.map((p, i) => ({
-    id: p.ev.id || 'ev' + i, lat: p.lat, lng: p.lng, severity: p.ev.severity, time: p.ev.time, punto: p,
-  }));
+  const out = [];
+  puntos.forEach((p, i) => {
+    const tipo = TIPOS[tipoDe(p.ev)];
+    const grupo = GRUPO_CINE[tipo.categoria];
+    if (!grupo || p.aproximado || p.ev.ubicacionAproximada) return;
+    if (fuentesCaidas.has(etiquetaFuente(p.ev)) || fuentesCaidas.has(p.ev.source)) return;
+    out.push({
+      id: p.ev.id || 'ev' + i, grupo, lat: p.lat, lng: p.lng, severity: p.ev.severity, time: p.ev.time, punto: p,
+    });
+  });
+  return out;
 }
 
 function abrirFicha(p, evento) {
@@ -378,6 +402,7 @@ async function iniciar() {
   const lectura = await cargarEventos();
   if (!lectura.ok) return;
   avisarFuentes(lectura);
+  fuentesCaidas = new Set(fuentesSinActualizar(lectura).flatMap((f) => [f.id, f.etiqueta]));
   const ahora = Date.now();
   const limite = ahora - HORAS_POR_DEFECTO * 3600000;
   const recientes = lectura.eventos.filter((ev) => {

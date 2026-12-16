@@ -33,6 +33,7 @@ import {
 import { CATEGORIAS, distintivo } from './categorias.js';
 import { geometria, materialHalo, orientacion } from './formas3d.js';
 import { nombrePaisES } from '../core/lugares.js';
+import { gravedadCiber, fechaUTC, categoriaRotulo } from './cine-sorteo.js';
 import {
   botonCapa, lineaEstado, enlace, fichaFlotante, colocarFicha, datosFicha,
   haceCuanto, cadaTanto, aislarDelGlobo,
@@ -373,6 +374,26 @@ function pintarPanel() {
 }
 
 /* ── Activar / desactivar ───────────────────────────────────────────── */
+
+/* ── CINE ───────────────────────────────────────────────────────────── */
+
+/** Caídas de conectividad por país (IODA) para CINE: solo con lectura fresca. KEV no entra: no tiene lugar. */
+export function candidatosCine() {
+  if (!lecturaIODA || lecturaIODA.estado !== 'vivo') return [];
+  const t = lecturaIODA.datos && lecturaIODA.datos.descargado;
+  return puntos.map(({ p, pais }) => {
+    const severity = gravedadCiber(p.nivel);
+    return {
+      id: 'ioda:' + pais.iso, grupo: 'ciber', lat: pais.lat, lng: pais.lng, severity,
+      marca: { lat: pais.lat, lng: pais.lng, forma: CATEGORIAS.ciber.forma, color: COLOR },
+      rotulo: { icono: 'ciber', categoria: categoriaRotulo('CIBER', severity), color: COLOR,
+        titulo: 'Caída de conectividad ' + NIVELES_IODA[p.nivel].nombre.toLowerCase() + ' · ' + pais.name,
+        lugar: 'IODA', fecha: fechaUTC(t) },
+    };
+  });
+}
+/** Lee IODA aunque la capa esté apagada (sin pintarla): para CINE. */
+export function precargarCine() { if (!lecturaIODA && !cargandoIODA) leerIODA().catch(() => {}); }
 
 function conmutar(b) {
   activa = !activa;
