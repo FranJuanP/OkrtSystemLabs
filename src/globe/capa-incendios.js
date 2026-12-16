@@ -17,7 +17,7 @@
  * Apagada por defecto; al activarla descarga y se refresca cada 30 min.
  */
 import * as THREE from 'three';
-import { globeGroup, ll2v, registerPickLayer } from './engine.js';
+import { globeGroup, ll2v, registerPickLayer, flyTo } from './engine.js';
 import { AETHER_STORAGE } from '../core/storage.js';
 import { ENLACES, TTL, pedirJSON, conCache, urlWFIGS, parsearWFIGS } from './fuentes-vivas.js';
 import {
@@ -168,7 +168,10 @@ function abrirFicha(f, evento) {
   acciones.className = 'evf-acciones';
   acciones.appendChild(enlace(ENLACES.wfigs, 'FUENTE ↗', 'evf-btn'));
   el.appendChild(acciones);
-  colocarFicha(el, evento);
+  // El globo vuela hasta el punto y lo deja en el centro: la ficha va
+  // junto al centro, no donde se pulsó.
+  flyTo(f.lat, f.lng, 2.3);
+  colocarFicha(el, null);
 }
 
 /* ── Activar / desactivar ───────────────────────────────────────────── */

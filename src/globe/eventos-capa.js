@@ -23,7 +23,7 @@
  */
 import * as THREE from 'three';
 import {
-  globeGroup, ll2v, COUNTRIES_DEDUP, showPanel, registerPickLayer,
+  globeGroup, ll2v, COUNTRIES_DEDUP, showPanel, registerPickLayer, flyTo,
 } from './engine.js';
 import { safeUrl } from '../core/escape.js';
 import { TIPOS, ESCALA, SEV_ES, tipoDe, situarEventos } from './eventos-situar.js';
@@ -171,9 +171,11 @@ function abrirFicha(p, evento) {
   }
   if (acciones.children.length) el.appendChild(acciones);
 
-  // Cerca del punto pulsado, sin salirse de la pantalla.
-  const x = evento && Number.isFinite(evento.clientX) ? evento.clientX : innerWidth / 2;
-  const y = evento && Number.isFinite(evento.clientY) ? evento.clientY : innerHeight / 2;
+  // El globo vuela hasta el evento y lo deja en el centro de la pantalla,
+  // así que la ficha se coloca junto al centro, no donde se pulsó.
+  flyTo(p.lat, p.lng, 2.3);
+  const x = innerWidth / 2;
+  const y = innerHeight / 2;
   el.classList.add('open');
   const w = el.offsetWidth || 300, h = el.offsetHeight || 180;
   // A la derecha del punto; si no cabe, a la izquierda, para no taparlo.

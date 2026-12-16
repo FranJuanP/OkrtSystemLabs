@@ -11,7 +11,7 @@
  * apaga con su botón.
  */
 import * as THREE from 'three';
-import { globeGroup, ll2v, registerPickLayer, registerBeforeFrame } from './engine.js';
+import { globeGroup, ll2v, registerPickLayer, registerBeforeFrame, flyTo } from './engine.js';
 import { AETHER_STORAGE } from '../core/storage.js';
 import { URLS, TTL, pedirJSON, conCache, parsearSismos, escalaSismo } from './fuentes-vivas.js';
 import { botonCapa, fichaFlotante, colocarFicha, datosFicha, enlace, haceCuanto, cadaTanto } from './capas-ui.js';
@@ -151,7 +151,10 @@ function abrirFicha(sm, evento) {
     acciones.appendChild(enlace(sm.url, 'FUENTE ↗', 'evf-btn'));
     el.appendChild(acciones);
   }
-  colocarFicha(el, evento);
+  // El globo vuela hasta el punto y lo deja en el centro: la ficha va
+  // junto al centro, no donde se pulsó.
+  flyTo(sm.lat, sm.lng, 2.3);
+  colocarFicha(el, null);
 }
 
 /* ── Activar / desactivar ───────────────────────────────────────────── */

@@ -39,7 +39,9 @@ import { GLSL_VISTA } from './vista-glsl.js';
 import {
   NIVELES_CALIDAD, nivelInicial, elegirCalidad, ajustarCalidad, esMovil,
 } from './calidad.js';
-
+import {
+  ZOOM_MIN, ZOOM_MAX, ROT_X_MAX, crearVuelo, rotacionPara,
+} from './camara.js';
 import { cargarDatos } from '../core/datos.js';
 // Las etiquetas de nivel salen de la misma tabla que el resto de la app.
 import { NIVELES } from '../core/scoring.js';
@@ -819,6 +821,11 @@ function drawLabels(){
 
 // ── PANEL ──
 function showPanel(c){
+  // Fase de cámara: el globo vuela hasta el país. Se acerca un poco si
+  // está lejos, sin alejar a quien ya ha hecho zoom.
+  if (c && Number.isFinite(c.lat) && Number.isFinite(c.lng)) {
+    flyTo(c.lat, c.lng, Math.max(ZOOM_MIN, Math.min(camera.position.z, 2.5)));
+  }
   showPanelBase(c);
   for (const hook of afterShowPanelHooks) {
     try { hook(c); } catch (err) { console.warn('AETHER Globe: hook de panel fallido:', err); }
@@ -923,9 +930,88 @@ let isDrag=false, autoRot=true, prevX=0, prevY=0;
 let rotY=0.4, rotX=0.15, tRotY=0.4, tRotX=0.15;
 let resumeTimer=null, didDrag=false;
 
+/* ── Fase de cámara · inercia, zoom amortiguado y vuelos ─────────────────
+   El arrastre ya se suavizaba (rot persigue a tRot); ahora además deja
+   inercia al soltar: la velocidad de los últimos movimientos se sigue
+   aplicando y se amortigua. El zoom va a un objetivo (zObjetivo) y la
+   cámara lo alcanza con amortiguación, dentro de ZOOM_MIN–ZOOM_MAX. */
+let zObjetivo = 2.9;
+const inercia = { x: 0, y: 0 };      // radianes por fotograma de 60 Hz
+let ultimoArrastre = 0;
+let vuelo = null;                     // { plan, t0, alTerminar }
+const recortarX = (x) => Math.max(-ROT_X_MAX, Math.min(ROT_X_MAX, x));
+const recortarZ = (z) => Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, z));
+
 const consultaMovimiento = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
-/** prefers-reduced-motion: sin grano (y, más adelante, sin intro ni vuelos). */
+/** prefers-reduced-motion: sin intro, sin vuelos (salto directo), sin CINE automático, sin grano. */
 export function sinMovimiento(){ return !!(consultaMovimiento && consultaMovimiento.matches); }
+
+function arrastrar(dx, dy){
+  tRotY += dx;
+  tRotX = recortarX(tRotX + dy);
+  const ahora = performance.now();
+  const dt = Math.max(8, Math.min(100, ahora - ultimoArrastre));
+  ultimoArrastre = ahora;
+  inercia.y = inercia.y * 0.4 + (dx * 16.7 / dt) * 0.6;
+  inercia.x = inercia.x * 0.4 + (dy * 16.7 / dt) * 0.6;
+}
+function soltar(){
+  // Si el dedo o el ratón se pararon antes de soltar, no hay inercia.
+  if (performance.now() - ultimoArrastre > 90 || sinMovimiento()) { inercia.x = 0; inercia.y = 0; }
+  const tope = 0.06;
+  inercia.x = Math.max(-tope, Math.min(tope, inercia.x));
+  inercia.y = Math.max(-tope, Math.min(tope, inercia.y));
+}
+
+/** Corta el vuelo en curso (si lo hay) donde esté. */
+export function cancelarVuelo(){
+  if (!vuelo) return;
+  vuelo = null;
+  tRotX = rotX; tRotY = rotY; zObjetivo = camera.position.z;
+}
+
+/**
+ * Vuela hasta (lat, lon) por el círculo máximo, alejándose a mitad de
+ * camino, con easing cúbico y 1,2–2,5 s según la distancia (camara.js).
+ * Cualquier interacción lo cancela. Con prefers-reduced-motion, salta.
+ */
+export function flyTo(lat, lon, distancia, { alTerminar } = {}){
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+  vuelo = null;
+  const z = recortarZ(Number.isFinite(distancia) ? distancia : camera.position.z);
+  autoRot = false; clearTimeout(resumeTimer);
+  inercia.x = 0; inercia.y = 0;
+  if (sinMovimiento()) {
+    const plan = crearVuelo({ rotX, rotY, z: camera.position.z }, { lat, lon, z });
+    const fin = plan.en(1);
+    rotX = tRotX = fin.rotX; rotY = tRotY = fin.rotY;
+    camera.position.z = zObjetivo = fin.z;
+    if (alTerminar) alTerminar();
+    return;
+  }
+  const plan = crearVuelo({ rotX, rotY, z: camera.position.z }, { lat, lon, z });
+  vuelo = { plan, t0: performance.now(), alTerminar };
+}
+
+/** Estado de la cámara, para la intro y el modo CINE. */
+export function estadoCamara(){
+  return { rotX, rotY, z: camera.position.z, volando: !!vuelo, autoRot };
+}
+/** Coloca el globo sin transición (la intro puede pasar de ZOOM_MAX). */
+export function fijarCamara({ rotX: x, rotY: y, z } = {}){
+  if (Number.isFinite(x)) { rotX = tRotX = x; }
+  if (Number.isFinite(y)) { rotY = tRotY = y; }
+  if (Number.isFinite(z)) { camera.position.z = zObjetivo = Math.max(ZOOM_MIN, Math.min(20, z)); }
+}
+/** Órbita lenta del modo CINE: gira el objetivo sin cancelar nada. */
+export function orbitar(dRotY, dZ = 0){
+  tRotY += dRotY;
+  if (dZ) zObjetivo = recortarZ(zObjetivo + dZ);
+}
+export function setAutoRotate(v){ autoRot = !!v; }
+/** Desfase del sol (radianes) sobre su giro de 120 s; la intro lo usa para el amanecer. */
+let solDesfase = 0;
+export function fijarSolDesfase(r){ solDesfase = Number.isFinite(r) ? r : 0; }
 
 window.addEventListener('mousemove',e=>{
   mouse.x=(e.clientX/innerWidth)*2-1;
@@ -933,8 +1019,7 @@ window.addEventListener('mousemove',e=>{
   if(isDrag){
     const dx=e.clientX-prevX, dy=e.clientY-prevY;
     if(Math.abs(dx)+Math.abs(dy)>2) didDrag=true;
-    tRotY+=dx*.005; tRotX+=dy*.005;
-    tRotX=Math.max(-1.35,Math.min(1.35,tRotX));
+    arrastrar(dx*.005, dy*.005);
     prevX=e.clientX; prevY=e.clientY;
     if(arcTooltip){ arcTooltip.classList.remove('show'); tooltipActive=false; }
   } else {
@@ -948,9 +1033,23 @@ window.addEventListener('mousemove',e=>{
     if(typeof updateArcTooltip==='function') updateArcTooltip(e);
   }
 });
-window.addEventListener('mousedown',e=>{ isDrag=true; didDrag=false; autoRot=false; prevX=e.clientX; prevY=e.clientY; clearTimeout(resumeTimer); });
-window.addEventListener('mouseup',()=>{ isDrag=false; resumeTimer=setTimeout(()=>{ autoRot=true; },2800); });
-window.addEventListener('wheel',e=>{ camera.position.z=Math.max(1.55,Math.min(6.0,camera.position.z+e.deltaY*.003)); },{passive:true});
+window.addEventListener('mousedown',e=>{
+  cancelarVuelo();
+  inercia.x = 0; inercia.y = 0;
+  isDrag=true; didDrag=false; autoRot=false; prevX=e.clientX; prevY=e.clientY; ultimoArrastre=performance.now(); clearTimeout(resumeTimer);
+});
+window.addEventListener('mouseup',()=>{
+  if (isDrag) soltar();
+  isDrag=false; resumeTimer=setTimeout(()=>{ autoRot=true; },2800);
+});
+window.addEventListener('wheel',e=>{
+  cancelarVuelo();
+  zObjetivo = recortarZ(zObjetivo + e.deltaY*.003);
+},{passive:true});
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Shift' || e.key === 'Control' || e.key === 'Alt' || e.key === 'Meta') return;
+  cancelarVuelo();
+});
 window.addEventListener('click',e=>{
   if(didDrag) return;
   // Los clics sobre paneles y botones no son clics en el globo.
@@ -993,7 +1092,7 @@ function capaBajoElPuntero(){
 // ── ANIMATE ──
 let globeMat, nubesMat = null, nubesMalla = null;
 const clock3=new THREE.Timer();
-// El sol gira despacio: una vuelta cada 120 s.
+// El sol gira despacio: una vuelta cada 120 s (más solDesfase, ver intro).
 const sunDir = new THREE.Vector3(1, 0.3, 0).normalize();
 
 /** Pase de render alternativo, o null para el render normal (ver animate). */
@@ -1142,7 +1241,7 @@ function animate(marca){
   const dt = Math.min(clock3.getDelta(), 0.25), t = clock3.getElapsed();
   medirCalidad(dt * 1000);
   const f60 = dt * 60;
-  const sa = t * (Math.PI * 2 / 120);
+  const sa = t * (Math.PI * 2 / 120) + solDesfase;
   sunDir.set(Math.cos(sa), 0.28, Math.sin(sa)).normalize();
   const nubesRot = t * 0.004;
   if(globeMat) {
@@ -1156,9 +1255,26 @@ function animate(marca){
     atmosfera.material.uniforms.uCentro.value.set(0, 0, -camera.position.z);
   }
 
-  if(autoRot) tRotY += .00065 * f60;
-  const k = 1 - Math.pow(1 - .055, f60);
-  rotY += (tRotY - rotY) * k; rotX += (tRotX - rotX) * k;
+  if (vuelo) {
+    const u = (performance.now() - vuelo.t0) / vuelo.plan.duracion;
+    const e = vuelo.plan.en(Math.min(1, u));
+    rotX = tRotX = e.rotX; rotY = tRotY = e.rotY;
+    camera.position.z = zObjetivo = e.z;
+    if (u >= 1) { const fin = vuelo.alTerminar; vuelo = null; if (fin) fin(); }
+  } else {
+    // Sin giro automático con un país abierto: se queda de frente.
+    if(autoRot && !selectedCountry) tRotY += .00065 * f60;
+    if(!isDrag && (Math.abs(inercia.x) + Math.abs(inercia.y) > 1e-5)){
+      tRotY += inercia.y * f60;
+      tRotX = recortarX(tRotX + inercia.x * f60);
+      const am = Math.pow(0.93, f60);
+      inercia.x *= am; inercia.y *= am;
+    }
+    const k = 1 - Math.pow(1 - .055, f60);
+    rotY += (tRotY - rotY) * k; rotX += (tRotX - rotX) * k;
+    const kz = 1 - Math.pow(0.86, f60);
+    camera.position.z += (zObjetivo - camera.position.z) * kz;
+  }
   globeGroup.rotation.y=rotY; globeGroup.rotation.x=rotX;
   /* T30 · El latido de los anillos lo calcula el shader con la fase de cada
      instancia. Aqui solo se mueve el reloj: tres asignaciones por fotograma
@@ -1672,27 +1788,24 @@ export function registerPickLayer(capa){
    hacia reasignando variables globales ajenas (autoRot, isDrag, prevX...).
    Ahora pasa por aqui, que es la unica puerta de escritura. */
 export const pointer = {
-  stopAutoRotate(){ autoRot = false; },
+  stopAutoRotate(){ autoRot = false; cancelarVuelo(); inercia.x = 0; inercia.y = 0; },
   startAutoRotate(){ autoRot = true; },
-  setDragging(v){ isDrag = !!v; },
+  setDragging(v){
+    if (v && !isDrag) ultimoArrastre = performance.now();
+    if (!v && isDrag) soltar();
+    isDrag = !!v;
+  },
   isDragging(){ return isDrag; },
   setLast(x, y){ prevX = x; prevY = y; },
   lastX(){ return prevX; },
   lastY(){ return prevY; },
-  rotateBy(dx, dy){
-    tRotY += dx;
-    tRotX = Math.max(-1.35, Math.min(1.35, tRotX + dy));
-  },
+  rotateBy(dx, dy){ arrastrar(dx, dy); },
   setDidDrag(v){ didDrag = !!v; },
   hideTooltip(){
     if (arcTooltip) arcTooltip.classList.remove('show');
     tooltipActive = false;
   },
-  zoomBy(delta){
-    if (camera && camera.position) {
-      camera.position.z = Math.max(1.55, Math.min(6.0, camera.position.z + delta));
-    }
-  },
+  zoomBy(delta){ cancelarVuelo(); zObjetivo = recortarZ(zObjetivo + delta); },
   pointAt(clientX, clientY){
     if (!mouse) return;
     mouse.x =  (clientX / window.innerWidth)  * 2 - 1;
@@ -1742,6 +1855,7 @@ window.__AETHER_GLOBE_DIAG__ = { renderer, scene, camera, globeGroup, dotMeshes,
              postRoto, hdr: post ? post.hdr : null, densidad: renderer.getPixelRatio(), vista };
   },
   get post(){ return post; },
+  get camara(){ return estadoCamara(); },
   fijarCalidad(n){ if (NIVELES_CALIDAD[n]) { calidad.forzada = n; aplicarCalidad(n, 'forzada desde diagnóstico'); } },
 };
 
