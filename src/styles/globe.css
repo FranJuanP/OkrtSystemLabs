@@ -664,7 +664,7 @@ body::before { top: 0; }
 body::after { bottom: 0; }
 body.modo-cine::before, body.modo-cine::after { height: var(--cine-franja); }
 /* Solo en CINE: fuera de CINE cada elemento conserva sus transiciones. */
-body.modo-cine > *:not(#gl-canvas):not(#hud):not(#cine-rotulo):not(#loading),
+body.modo-cine > *:not(#gl-canvas):not(#hud):not(#cine-rotulo):not(#loading):not(#cine-incidencia):not(#cine-incidencia-linea):not(#cine-incidencia-vivo),
 body.modo-cine #hud > *:not(#hdr):not(#capas-vivas), body.modo-cine #hdr > :not(:first-child), body.modo-cine #hdr .brand-sub,
 body.modo-cine #capas-vivas > :not(.cv-fila), body.modo-cine .cv-fila > :not(.cine-partido) {
   opacity: 0 !important; pointer-events: none !important; transition: opacity .6s ease !important;
@@ -712,6 +712,35 @@ body.modo-cine #cine-rotulo.visible { opacity: 1; transform: translateY(0); }
 #cine-rotulo .cr-pie.cr-aviso { color: #FFB020; }
 #cine-rotulo .cr-cat .cat-icono { vertical-align: -1px; }
 
+/* Panel de incidencia de CINE (cine-incidencia-panel.js): terminal junto al
+   marcador, con línea guía. Por debajo de las franjas (z 40) y del rótulo. */
+#cine-incidencia, #cine-incidencia-linea { display: none; }
+body.modo-cine #cine-incidencia, body.modo-cine #cine-incidencia-linea { display: block; }
+#cine-incidencia {
+  position: fixed; left: 0; top: 0; z-index: 38; width: min(360px, calc(100vw - 32px)); box-sizing: border-box;
+  padding: 10px 12px 9px; background: rgba(0, 0, 0, .85); border: 1px solid var(--ci-color, #00FFC8);
+  font: 400 11px/1.5 'Share Tech Mono', monospace; color: rgba(236, 240, 244, .92); letter-spacing: .02em;
+  pointer-events: none; will-change: transform;
+  opacity: 0; clip-path: inset(0 0 100% 0); transition: opacity .35s ease, clip-path .45s ease;
+}
+#cine-incidencia.abierto { opacity: 1; clip-path: inset(0 0 0 0); }
+#cine-incidencia .ci-cab { color: var(--ci-color, #00FFC8); letter-spacing: .14em; font-size: 10px; margin-bottom: 6px; }
+#cine-incidencia .ci-linea { display: flex; gap: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#cine-incidencia .ci-k { color: rgba(236, 240, 244, .55); flex: none; }
+#cine-incidencia .ci-v { overflow: hidden; text-overflow: ellipsis; }
+#cine-incidencia .ci-resumen { margin-top: 6px; white-space: normal; color: rgba(236, 240, 244, .82); }
+#cine-incidencia .ci-pie { margin-top: 6px; font-size: 9.5px; letter-spacing: .12em; color: rgba(236, 240, 244, .45); }
+#cine-incidencia .ci-aviso { margin-top: 2px; color: #FFB020; }
+#cine-incidencia .ci-cursor { color: var(--ci-color, #00FFC8); animation: ci-parpadeo 1s steps(1) infinite; }
+@keyframes ci-parpadeo { 50% { opacity: 0; } }
+#cine-incidencia-linea {
+  position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 38; pointer-events: none; overflow: visible;
+  opacity: 0; transition: opacity .3s ease;
+}
+#cine-incidencia-linea.abierto { opacity: .8; }
+#cine-incidencia-linea polyline { fill: none; stroke: var(--ci-color, #00FFC8); stroke-width: 1; }
+.solo-lectores { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+
 /* Selector de contenido de CINE: botón partido y desplegable. */
 .cine-partido { position: relative; display: inline-flex; pointer-events: all; }
 .cine-partido .cine-principal { border-radius: 2px 0 0 2px; }
@@ -743,6 +772,8 @@ body.modo-cine #cine-rotulo.visible { opacity: 1; transform: translateY(0); }
 
 @media (prefers-reduced-motion: reduce) {
   body::before, body::after, #cine-rotulo, #hdr .brand, .cine-partido { transition: none; }
+  #cine-incidencia, #cine-incidencia-linea { transition: none; }
+  #cine-incidencia .ci-cursor { display: none; }
   /* Sin vuelo: salto directo, con un fundido cruzado muy breve del rótulo. */
   #cine-rotulo .cr-capa { transition: opacity .15s linear; }
 }

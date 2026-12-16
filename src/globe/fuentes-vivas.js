@@ -430,7 +430,10 @@ export function fusionarEPSS(kev, respuestas) {
 const CAMPOS_WFIGS = [
   'poly_IncidentName', 'poly_GISAcres', 'attr_IncidentSize', 'attr_PercentContained',
   'attr_FireDiscoveryDateTime', 'poly_DateCurrent', 'attr_POOState', 'attr_UniqueFireIdentifier',
+  'attr_FireCause',
 ];
+/** Causa de WFIGS en español; «Unknown» o vacía es que no consta. */
+const CAUSA_ES = { human: 'humana', natural: 'natural', undetermined: 'sin determinar' };
 
 export function urlWFIGS() {
   const q = new URLSearchParams({
@@ -488,6 +491,7 @@ export function parsearWFIGS(geojson) {
       km2: acres * ACRE_KM2,
       contencion: Number.isFinite(cont) ? Math.max(0, Math.min(100, cont)) : null,
       descubierto: Number(p.attr_FireDiscoveryDateTime) || null,
+      causa: CAUSA_ES[String(p.attr_FireCause || '').trim().toLowerCase()] || null,
       actualizado: Number(p.poly_DateCurrent) || null,
       anillos: rings,
     });
@@ -522,6 +526,8 @@ export function parsearSismos(geojson) {
       lugar: String(p.place || ''),
       t: Number(p.time) || null,
       pager: PAGER_ES[String(p.alert || '').toLowerCase()] || null,
+      // Informes «Did You Feel It?» («lo sentí»); null si USGS no da el dato.
+      sentido: p.felt != null && Number.isFinite(Number(p.felt)) ? Number(p.felt) : null,
       tsunami: p.tsunami === 1,
       revisado: p.status === 'reviewed',
       url: typeof p.url === 'string' ? p.url : null,

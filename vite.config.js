@@ -2,6 +2,14 @@ import { defineConfig } from 'vite';
 import { resolve } from 'node:path';
 import { readFileSync } from 'node:fs';
 import { VitePWA } from 'vite-plugin-pwa';
+import { execSync } from 'node:child_process';
+
+/** Versión del build: commit corto y fecha (visible en __AETHER_GLOBE_DIAG__.version). */
+function versionBuild() {
+  let commit = 'sin-git';
+  try { commit = execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch (_e) { /* sin git */ }
+  return `${commit} · ${new Date().toISOString().slice(0, 16)}Z`;
+}
 
 /**
  * T21 · El fichero de datos entra en el build.
@@ -53,6 +61,7 @@ function datosEnElBuild() {
 export default defineConfig({
   base: '/OkrtSystemLabs/',
   appType: 'mpa',
+  define: { __AETHER_VERSION__: JSON.stringify(versionBuild()) },
 
   plugins: [
     datosEnElBuild(),

@@ -264,6 +264,8 @@ const GRUPO_CINE = {
 };
 /** Fuentes cuya última descarga falló: sus sucesos no son frescos. */
 let fuentesCaidas = new Set();
+/** Lectura de events.json para el pie del panel de incidencia: { t, aviso }. */
+let lecturaEv = { t: null, aviso: '' };
 
 /**
  * Los sucesos para el sorteo de CINE: solo los de coordenadas propias (no
@@ -278,6 +280,7 @@ export function sucesosParaCine() {
     if (fuentesCaidas.has(etiquetaFuente(p.ev)) || fuentesCaidas.has(p.ev.source)) return;
     out.push({
       id: p.ev.id || 'ev' + i, grupo, lat: p.lat, lng: p.lng, severity: p.ev.severity, time: p.ev.time, punto: p,
+      lectura: lecturaEv,
     });
   });
   return out;
@@ -415,6 +418,7 @@ async function iniciar() {
   if (!lectura.ok) return;
   avisarFuentes(lectura);
   fuentesCaidas = new Set(fuentesSinActualizar(lectura).flatMap((f) => [f.id, f.etiqueta]));
+  lecturaEv = { t: lectura.descargado ? lectura.descargado.getTime() : null, aviso: '' };
   const ahora = Date.now();
   const limite = ahora - HORAS_POR_DEFECTO * 3600000;
   const recientes = lectura.eventos.filter((ev) => {

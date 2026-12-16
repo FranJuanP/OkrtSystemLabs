@@ -28,6 +28,8 @@ import '../globe/capa-incendios.js';
 import '../globe/modo-vista.js';
 // Intro y modo CINE.
 import '../globe/cine.js';
+// Panel de incidencia de CINE (escucha cine:despegue / cine:llegada).
+import '../globe/cine-incidencia-panel.js';
 // Paneles de escritorio sin solapes (columna izquierda y leyenda).
 import '../globe/paneles.js';
 // Pantalla estrecha: los paneles en una hoja inferior plegable.

@@ -190,6 +190,7 @@ export function candidatosCine() {
     const severity = gravedadIncendio(f);
     return {
       id: 'nifc:' + f.id, grupo: 'incendio', lat: f.lat, lng: f.lng, severity,
+      dato: f, lectura: { t: lectura.t, aviso: '' },
       marca: { lat: f.lat, lng: f.lng, forma: CATEGORIAS.incendio.forma, color: COLOR },
       rotulo: { icono: 'incendio', categoria: categoriaRotulo('INCENDIO', severity), color: COLOR,
         titulo: f.nombre + (f.estado ? ' · ' + f.estado : ''), lugar: 'NIFC · ' + estadoIncendio(f).toLowerCase(),

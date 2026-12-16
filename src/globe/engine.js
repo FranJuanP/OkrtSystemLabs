@@ -1235,6 +1235,20 @@ export function flyTo(lat, lon, distancia, { alTerminar } = {}){
 }
 
 /** Estado de la cámara, para la intro y el modo CINE. */
+/**
+ * Píxel (CSS) en que se ve el punto (lat, lng) de la superficie, y si está
+ * en la cara visible. Para colocar el panel de incidencia junto al marcador.
+ */
+const _pPantalla = new THREE.Vector3(), _nPantalla = new THREE.Vector3();
+export function aPantalla(lat, lng, r = 1.02){
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  globeGroup.updateMatrixWorld();
+  _pPantalla.copy(ll2v(lat, lng, r)).applyMatrix4(globeGroup.matrixWorld);
+  _nPantalla.copy(_pPantalla).normalize();
+  const delante = _nPantalla.dot(_pPantalla.clone().sub(camera.position).multiplyScalar(-1).normalize()) > 0.05;
+  _pPantalla.project(camera);
+  return { x: (_pPantalla.x + 1) / 2 * innerWidth, y: (1 - _pPantalla.y) / 2 * innerHeight, delante };
+}
 export function estadoCamara(){
   return { rotX, rotY, z: camera.position.z, volando: !!vuelo || !!vueloCine, autoRot };
 }
@@ -2176,6 +2190,9 @@ window.__AETHER_GLOBE_DIAG__ = { renderer, scene, camera, globeGroup, dotMeshes,
   get camara(){ return estadoCamara(); },
   /* Para capturas comparables: el sol quieto en un ángulo y la cámara en
      un sitio, sin giro automático. null suelta el sol. */
+  /** Versión del build (commit y fecha): para ver qué sirve el service worker. */
+  // eslint-disable-next-line no-undef
+  version: typeof __AETHER_VERSION__ !== 'undefined' ? __AETHER_VERSION__ : 'dev',
   fijarSol(a){ solFijo = Number.isFinite(a) ? a : null; },
   fijarNubes(r){ nubesFijo = Number.isFinite(r) ? r : null; },
   fijarReticula(v){ fijarReticula(v); },

@@ -385,6 +385,7 @@ export function candidatosCine() {
     const severity = gravedadCiber(p.nivel);
     return {
       id: 'ioda:' + pais.iso, grupo: 'ciber', lat: pais.lat, lng: pais.lng, severity,
+      dato: p, pais, lectura: { t: t || lecturaIODA.t, aviso: '' },
       marca: { lat: pais.lat, lng: pais.lng, forma: CATEGORIAS.ciber.forma, color: COLOR },
       rotulo: { icono: 'ciber', categoria: categoriaRotulo('CIBER', severity), color: COLOR,
         titulo: 'Caída de conectividad ' + NIVELES_IODA[p.nivel].nombre.toLowerCase() + ' · ' + pais.name,

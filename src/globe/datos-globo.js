@@ -31,6 +31,23 @@
  */
 
 import { formatearValor } from '../core/datos.js';
+import { PESOS_INDICADOR } from '../core/scoring.js';
+
+/**
+ * Los tres indicadores que más pesan en el índice del país: riesgo
+ * (percentil) por su peso. Con su valor, unidad y año, tal como vienen.
+ */
+export function destacados(p) {
+  const todos = [];
+  for (const c of Object.values((p && p.categorias) || {})) {
+    for (const d of (c && c.indicadores) || []) {
+      if (!d.puntua || !Number.isFinite(d.riesgo) || !Number.isFinite(Number(d.value))) continue;
+      todos.push({ ...d, peso: d.riesgo * (PESOS_INDICADOR[d.id] || 1) });
+    }
+  }
+  return todos.sort((a, b) => b.peso - a.peso).slice(0, 3)
+    .map(({ etiqueta, value, unit, year, decimales }) => ({ etiqueta, value, unit, year, decimales }));
+}
 
 /**
  * Nombres con los que TENSION_ARCS nombra a los países, y su ISO3.
@@ -108,6 +125,7 @@ export function construirPaisesGlobo(datos, calculo) {
       deTotal: p.deTotal,
       confianza: p.confianza,
       cat,
+      destacados: destacados(p),
       signal: resumen(p, peor, nombresCat),
     });
   }

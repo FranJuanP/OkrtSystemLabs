@@ -25,9 +25,10 @@
  *   suceso nuevo. El plano (6–9 s) se cuenta desde que llega el vuelo.
  *   La interfaz se desvanece salvo el logotipo; el rótulo va en la franja
  *   inferior. Cualquier interacción lo termina.
- *   Avisa del vuelo con el evento «aether:cine-vuelo» en window (detail:
- *   { fase: 'despegue' | 'llegada', parada }), para lo que se pliega antes
- *   de despegar y se abre al llegar.
+ *   Contrato con el panel de incidencia (cine-incidencia-panel.js): en
+ *   window, «cine:despegue» (detail { desde, hacia }) al decidir el plano
+ *   siguiente, y el vuelo sale PLIEGUE_MS después (el panel ya plegado);
+ *   «cine:llegada» (detail { suceso }) al llegar; «cine:fin» al salir.
  *
  * Con prefers-reduced-motion: sin intro, sin CINE automático y sin
  * órbita; el botón sigue funcionando y los vuelos son saltos (en CINE,
@@ -201,9 +202,11 @@ function pintarRotulo(parada, aviso = null) {
   requestAnimationFrame(() => requestAnimationFrame(() => capa.classList.add('entra')));
 }
 
-/** Avisa de las fases del vuelo (el panel de incidencia se engancha aquí). */
-function avisarVuelo(fase, parada) {
-  try { window.dispatchEvent(new CustomEvent('aether:cine-vuelo', { detail: { fase, parada } })); } catch (_e) { /* sin eventos */ }
+/** Tiempo entre «cine:despegue» y el vuelo: lo que tarda el panel en plegarse. */
+export const PLIEGUE_MS = 600;
+/** Avisa a quien escuche (el panel de incidencia): cine:despegue, cine:llegada, cine:fin. */
+function avisar(nombre, detail) {
+  try { window.dispatchEvent(new CustomEvent(nombre, { detail })); } catch (_e) { /* sin eventos */ }
 }
 
 /**
@@ -214,7 +217,7 @@ function avisarVuelo(fase, parada) {
 function reserva() {
   const out = COUNTRIES_DEDUP
     .filter((c) => c.risk === 'CRITICAL' || c.risk === 'HIGH')
-    .map((c) => ({ id: c.iso, grupo: 'pais', lat: c.lat, lng: c.lng, severity: c.risk, titulo: c.name }));
+    .map((c) => ({ id: c.iso, grupo: 'pais', lat: c.lat, lng: c.lng, severity: c.risk, titulo: c.name, pais: c, lectura: { t: null, aviso: '' } }));
   for (const f of [sucesosParaCine, sismosVivos.candidatosCine, incendiosVivos.candidatosCine, ciberVivo.candidatosCine]) {
     try { out.push(...f()); } catch (_e) { /* esa fuente, fuera de este plano */ }
   }
@@ -257,12 +260,12 @@ function siguiente(forzada = null) {
   const anterior = plano;
   const velIni = anterior && anterior.base ? anterior.vel : null;
   const nuevo = { parada: p, base: null, t0: 0, sentido, encuadre: enc, duracion, vel: velocidadDeriva(duracion, sentido) };
-  plano = nuevo;
-  // Lo que se pliega antes de despegar (el panel de incidencia).
-  avisarVuelo('despegue', p);
+  // Lo que se pliega antes de despegar (el panel de incidencia), y el vuelo
+  // cuando ya está plegado; mientras, el plano anterior sigue con su deriva.
+  avisar('cine:despegue', { desde: anterior ? anterior.parada : null, hacia: p });
   const hitos = { rotulo: false, foco: false };
   const enfocar = () => fijarCine(true, { iso: p.grupo === 'pais' ? p.id : null, evento: p.punto || null, marca: p.marca || null });
-  volarCine({ ...rotacionPara(enc.lat, enc.lng), z: enc.z }, {
+  const despegar = () => { plano = nuevo; volarCine({ ...rotacionPara(enc.lat, enc.lng), z: enc.z }, {
     velIni,
     velFin: sinMovimiento() ? null : nuevo.vel,
     alProgreso(u) {
@@ -277,11 +280,17 @@ function siguiente(forzada = null) {
       const c = estadoCamara();
       nuevo.base = { rotY: c.rotY, z: c.z };
       nuevo.t0 = performance.now();
-      avisarVuelo('llegada', p);
+      avisar('cine:llegada', { suceso: p });
       clearTimeout(cine.temporizador);
       cine.temporizador = setTimeout(() => siguiente(), duracion);
     },
-  });
+  }); };
+  clearTimeout(cine.despegue);
+  cine.pendiente = nuevo;
+  // Sin plano anterior no hay nada que plegar; con prefers-reduced-motion el
+  // panel se pliega sin animación y el salto es directo.
+  if (!anterior || sinMovimiento()) despegar();
+  else cine.despegue = setTimeout(() => { if (cine && cine.pendiente === nuevo) despegar(); }, PLIEGUE_MS);
 }
 
 export function entrarCine({ auto = false } = {}) {
@@ -304,7 +313,9 @@ export function entrarCine({ auto = false } = {}) {
 export function salirCine() {
   if (!cine) return;
   clearTimeout(cine.temporizador);
+  clearTimeout(cine.despegue);
   cine = null;
+  avisar('cine:fin', null);
   cancelarVuelo();
   plano = null;
   fijarCine(false);

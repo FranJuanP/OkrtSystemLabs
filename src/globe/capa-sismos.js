@@ -186,6 +186,8 @@ export function candidatosCine() {
     const severity = gravedadSismo(sm);
     return {
       id: 'sismo:' + sm.id, grupo: 'sismo', lat: sm.lat, lng: sm.lng, severity,
+      // Para el panel de incidencia: el registro de la fuente y su lectura.
+      dato: sm, lectura: { t: lectura.t, aviso: '' },
       marca: { lat: sm.lat, lng: sm.lng, forma: CATEGORIAS.sismo.forma, color: COLOR },
       rotulo: { icono: 'sismo', categoria: categoriaRotulo('SISMO', severity), color: COLOR,
         titulo: tituloSismo(sm), lugar: 'USGS', fecha: fechaUTC(sm.t) },

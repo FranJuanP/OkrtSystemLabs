@@ -312,6 +312,9 @@ async function selectorCine() {
     else mal('CINE · tras elegir SISMOS: ' + JSON.stringify(tras));
     // El plano siguiente (6–9 s), sin forzarlo.
     await page.waitForFunction((n) => window.__AETHER_GLOBE_DIAG__.cine.historial.length > n, primero, { timeout: 15000 });
+    // El sorteo elige al despegar; el plano pasa a ser el nuevo cuando el
+    // panel de incidencia ya se ha plegado (0,6 s después).
+    await page.waitForFunction(() => { const d = window.__AETHER_GLOBE_DIAG__.cine; return d.plano && d.plano.id === d.historial.at(-1); }, null, { timeout: 5000 });
     const sig = await page.evaluate(() => window.__AETHER_GLOBE_DIAG__.cine.plano);
     if (sig && sig.grupo === 'sismo') ok(`CINE · el plano siguiente es un sismo (${sig.id})`);
     else mal('CINE · el plano siguiente no es un sismo: ' + JSON.stringify(sig));
