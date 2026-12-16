@@ -182,7 +182,7 @@ function pais(c) {
   const lineas = limpiar([
     ['PAÍS', c.nombreCompleto || c.name],
     ['NIVEL DE RIESGO', GRAVEDAD[c.risk] || ''],
-    ['ÍNDICE AETHER', Number.isFinite(c.score) ? num(c.score) + ' / 100' : ''],
+    ['ÍNDICE TAU’RI', Number.isFinite(c.score) ? num(c.score) + ' / 100' : ''],
     ['PUESTO', Number.isFinite(c.puesto) && Number.isFinite(c.deTotal) ? `${num(c.puesto)} de ${num(c.deTotal)}` : ''],
     ...ind.slice(0, 3).map((d) => [String(d.etiqueta || '').toUpperCase(),
       Number.isFinite(Number(d.value)) ? `${num(Number(d.value), Number.isFinite(d.decimales) ? d.decimales : 1)}${d.unit ? ' ' + d.unit : ''}${d.year ? ' (' + d.year + ')' : ''}` : '']),
@@ -190,8 +190,8 @@ function pais(c) {
   ]);
   const resumen = ind.length
     ? `Lo que más pesa en su índice: ${ind.slice(0, 3).map((d) => String(d.etiqueta || '').toLowerCase()).join(', ')}.`
-    : 'Índice AETHER de riesgo país.';
-  return { fuente: 'Índice AETHER', lineas, resumen };
+    : 'Índice TAU’RI de riesgo país.';
+  return { fuente: 'Índice TAU’RI', lineas, resumen };
 }
 
 /**
@@ -211,7 +211,7 @@ export function incidencia(parada, ctx = {}) {
   else if (parada && parada.grupo === 'incendio' && parada.dato) r = incendio(parada.dato);
   else if (parada && parada.grupo === 'ciber' && parada.dato) r = ciber(parada.dato, parada.pais);
   else if (parada && parada.grupo === 'pais' && parada.pais) r = pais(parada.pais);
-  else r = { fuente: 'AETHER', lineas: [], resumen: '' };
+  else r = { fuente: 'TAU’RI', lineas: [], resumen: '' };
   const lectura = ctx.lectura || {};
   const cuando = lectura.t ? haceCuanto(lectura.t, ahora) : '';
   const vieja = lectura.t && ahora - new Date(lectura.t).getTime() > LECTURA_VIEJA_MS;

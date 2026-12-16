@@ -171,7 +171,7 @@ function pintarRotulo(parada, aviso = null) {
       color: RISK_HEX[parada.severity] || '#00ffc8',
       titulo: parada.titulo || parada.id,
       lugar: 'Riesgo país',
-      fecha: 'Índice AETHER',
+      fecha: 'Índice TAU’RI',
     };
   }
   const cat = document.createElement('div');

@@ -1726,7 +1726,7 @@ async function init(){
   buildMarkers();
   prog(93,'Construyendo red de tensiones...');
   buildArcs();
-  prog(100,'Sistema AETHER en línea.');
+  prog(100,'Sistema TAU’RI en línea.');
   if (calidadForzada) aplicarCalidad(calidadForzada, 'forzada por la URL');
   setTimeout(()=>{
     document.getElementById('loading').classList.add('fade');

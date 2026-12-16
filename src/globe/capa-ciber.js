@@ -245,7 +245,7 @@ function pintarPanel() {
   panel.replaceChildren();
   const cab = document.createElement('div');
   cab.className = 'pm';
-  cab.textContent = '// AETHER · CIBERAMENAZAS';
+  cab.textContent = '// TAU’RI · CIBERAMENAZAS';
   panel.appendChild(cab);
 
   /* IODA */

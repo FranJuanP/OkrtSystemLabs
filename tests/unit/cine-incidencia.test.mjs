@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import {
   incidencia, textoPlano, ritmoEscritura, colocar, crearSecuencia, plural, duracion,
   RETRASO_APERTURA_MS, ESCRITURA_MAX_MS, MS_POR_CARACTER, LECTURA_VIEJA_MS,
@@ -9,8 +9,12 @@ import { calcular } from '../../src/core/scoring.js';
 import { destacados } from '../../src/globe/datos-globo.js';
 
 const leer = (r) => JSON.parse(readFileSync(new URL(r, import.meta.url), 'utf8'));
-const EVENTOS = leer('../../data/events.json').eventos;
-const IODA = leer('../../data/ioda.json');
+// Muestra fija de los JSON publicados (en CI no hay data/events.json ni
+// data/ioda.json); en local, además, los ficheros completos.
+const MUESTRA = leer('../fixtures/incidencia.json');
+const hay = (r) => existsSync(new URL(r, import.meta.url));
+const EVENTOS = [...MUESTRA.eventos, ...(hay('../../data/events.json') ? leer('../../data/events.json').eventos : [])];
+const IODA = { paises: [...MUESTRA.ioda.paises, ...(hay('../../data/ioda.json') ? leer('../../data/ioda.json').paises : [])] };
 const SISMOS = parsearSismos(leer('../fixtures/usgs.json'));
 const AHORA = Date.parse('2026-12-15T00:00:00Z');
 
@@ -31,7 +35,7 @@ const suceso = (ev, grupo) => ({ id: ev.id, grupo, lat: ev.lat, lng: ev.lng, sev
 describe('panel de incidencia · plantillas con datos publicados', () => {
   it('GDELT: CAMEO, fuentes, artículos, Goldstein teórica, precisión, lugar, hora y origen', () => {
     const gd = EVENTOS.filter((e) => e.fuente === 'gdeltgeo');
-    expect(gd.length).toBeGreaterThan(5);
+    expect(gd.length).toBeGreaterThanOrEqual(3);
     for (const ev of gd) {
       const c = incidencia(suceso(ev, 'seguridad'), { ahora: AHORA, lectura: { t: AHORA - 3600000 } });
       const t = comprobar(c, 6);
@@ -103,6 +107,9 @@ describe('panel de incidencia · plantillas con datos publicados', () => {
     expect(c.destacados.length).toBe(3);
     const t = comprobar(incidencia({ grupo: 'pais', severity: 'CRITICAL', pais: c }, { ahora: AHORA }), 5);
     expect(t).toMatch(/NIVEL DE RIESGO ··· CRÍTICO/);
+    // Nombre del globo: TAU’RI, con el apóstrofo U+2019; nunca AETHER.
+    expect(t).toMatch(/ÍNDICE TAU\u2019RI ··· /);
+    expect(t).not.toMatch(/AETHER/);
     for (const d of c.destacados) expect(t).toContain(String(d.etiqueta).toUpperCase() + ' ··· ');
   });
 

@@ -1,0 +1,247 @@
+{
+ "_nota": "Muestra de data/events.json y data/ioda.json publicados (16 dic 2026) para las plantillas del panel de incidencia de CINE.",
+ "eventos": [
+  {
+   "id": "gdeltgeo_1338030605",
+   "source": "GDELT · eventos",
+   "fuente": "gdeltgeo",
+   "cat": "conflict",
+   "familia": "sinatribuir",
+   "lat": 42.2506,
+   "lng": -75.833,
+   "ubicacionAproximada": false,
+   "title": "Uso de fuerza convencional · Broome County, Nueva York, Estados Unidos",
+   "location": "Broome County, Nueva York, Estados Unidos",
+   "time": "2026-12-14T22:45:00.000Z",
+   "severity": "HIGH",
+   "url": "https://fox17.com/news/nation-world/middle-school-band-teacher-facing-child-sex-crime-charges-found-dead-at-broome-county-jail",
+   "paises": [
+    "USA"
+   ],
+   "detail": "Violencia sin atribuir: suceso codificado por GDELT (CAMEO 190) a partir de 30 artículos de 3 fuentes. Es cobertura mediática: no es un recuento de víctimas.",
+   "impacts": {
+    "TIPO": "Uso de fuerza convencional (CAMEO 190)",
+    "FUENTES": "3",
+    "ARTÍCULOS": "30",
+    "Escala Goldstein (teórica)": "-10,0"
+   },
+   "ayuda": {
+    "Escala Goldstein (teórica)": "Valor que la escala de Goldstein asigna al TIPO de evento CAMEO, de −10 (más conflictivo) a +10 (más cooperativo). Es el mismo para todos los sucesos de ese tipo: no mide la intensidad de este suceso concreto."
+   }
+  },
+  {
+   "id": "gdeltgeo_1338009713",
+   "source": "GDELT · eventos",
+   "fuente": "gdeltgeo",
+   "cat": "conflict",
+   "familia": "sinatribuir",
+   "lat": 43.6667,
+   "lng": -79.4167,
+   "ubicacionAproximada": false,
+   "title": "Uso de fuerza convencional · Toronto, Canadá",
+   "location": "Toronto, Canadá",
+   "time": "2026-12-14T20:00:00.000Z",
+   "severity": "HIGH",
+   "url": "https://nationalpost.com/press-releases/pr-newswire/icd-board-of-directors-appoints-matthew-fortier-as-president-and-chief-executive-officer/",
+   "paises": [
+    "CAN"
+   ],
+   "detail": "Violencia sin atribuir: suceso codificado por GDELT (CAMEO 190) a partir de 50 artículos de 5 fuentes. Es cobertura mediática: no es un recuento de víctimas.",
+   "impacts": {
+    "TIPO": "Uso de fuerza convencional (CAMEO 190)",
+    "FUENTES": "5",
+    "ARTÍCULOS": "50",
+    "Escala Goldstein (teórica)": "-10,0"
+   },
+   "ayuda": {
+    "Escala Goldstein (teórica)": "Valor que la escala de Goldstein asigna al TIPO de evento CAMEO, de −10 (más conflictivo) a +10 (más cooperativo). Es el mismo para todos los sucesos de ese tipo: no mide la intensidad de este suceso concreto."
+   }
+  },
+  {
+   "id": "gdeltgeo_1338005501",
+   "source": "GDELT · eventos",
+   "fuente": "gdeltgeo",
+   "cat": "conflict",
+   "familia": "conflicto",
+   "lat": 31.4167,
+   "lng": 34.3333,
+   "ubicacionAproximada": false,
+   "title": "Uso de fuerza convencional · Gaza, Israel",
+   "location": "Gaza, Israel",
+   "time": "2026-12-14T19:30:00.000Z",
+   "severity": "MEDIUM",
+   "url": "https://www.thepeterboroughexaminer.com/news/world/middle-east/what-to-know-about-israel-s-newly-launched-commission-of-inquiry-into-the-oct-7-attack/article_4924f00c-155b-5e4c-b930-97369b453135.html",
+   "paises": [
+    "ISR"
+   ],
+   "detail": "Conflicto: suceso codificado por GDELT (CAMEO 190) a partir de 2 artículos de 2 fuentes. Es cobertura mediática: no es un recuento de víctimas.",
+   "impacts": {
+    "TIPO": "Uso de fuerza convencional (CAMEO 190)",
+    "FUENTES": "2",
+    "ARTÍCULOS": "2",
+    "Escala Goldstein (teórica)": "-10,0"
+   },
+   "ayuda": {
+    "Escala Goldstein (teórica)": "Valor que la escala de Goldstein asigna al TIPO de evento CAMEO, de −10 (más conflictivo) a +10 (más cooperativo). Es el mismo para todos los sucesos de ese tipo: no mide la intensidad de este suceso concreto."
+   }
+  },
+  {
+   "id": "nasa_EONET_27088",
+   "source": "NASA EONET",
+   "cat": "climate",
+   "lat": -7.7,
+   "lng": -171.5,
+   "familia": "tormenta",
+   "title": "Tropical Cyclone Yani",
+   "location": "Severe Storms",
+   "time": "2026-12-11T18:00:00.000Z",
+   "severity": "MEDIUM",
+   "url": "https://www.metoc.navy.mil/jtwc/products/sh0727.tcw",
+   "detail": "Evento natural clasificado como \"Severe Storms\" activo. Monitoreo continuo activo por NASA Earth Observatory. Duración estimada: 3 días en seguimiento.",
+   "impacts": {
+    "DURACIÓN": "3d",
+    "ESTADO": "ACTIVO",
+    "FUENTE": "NASA",
+    "TIPO": "Severe Storms"
+   },
+   "isNew": false,
+   "fuente": "nasa",
+   "paises": []
+  },
+  {
+   "id": "nasa_EONET_27140",
+   "source": "NASA EONET",
+   "cat": "climate",
+   "lat": 32.871133,
+   "lng": -114.455283,
+   "familia": "incendio",
+   "title": "Wildfire Marsh 2, Yuma, Arizona",
+   "location": "Wildfires",
+   "time": "2026-12-11T07:03:00.000Z",
+   "severity": "MEDIUM",
+   "url": "https://irwin.doi.gov/observer/incidents/2026-AZCRD-001093",
+   "detail": "Evento natural clasificado como \"Wildfires\" activo. 17 Miles N from Yuma, AZ Duración estimada: 4 días en seguimiento.",
+   "impacts": {
+    "DURACIÓN": "4d",
+    "ESTADO": "ACTIVO",
+    "FUENTE": "NASA",
+    "TIPO": "Wildfires"
+   },
+   "isNew": false,
+   "fuente": "nasa",
+   "paises": [
+    "USA"
+   ]
+  },
+  {
+   "id": "gdacs_DR_1027450_15",
+   "source": "GDACS",
+   "cat": "humanitarian",
+   "title": "Sequía East Africa, Central Sahel-2026 — Burundi y 15 más",
+   "location": "Burundi, Democratic Republic of Congo, Central African Republic, Cameroon, Djibouti, Eritrea, Ethiopia, Kenya, Nigeria, Rwanda, Sudan, Somalia, South Sudan, Chad, Tanzania, Uganda",
+   "time": "2026-05-21T00:00:00.000Z",
+   "severity": "HIGH",
+   "url": "https://www.gdacs.org/report.aspx?eventid=1027450&episodeid=15&eventtype=DR",
+   "lat": 8.791,
+   "lng": 30.392,
+   "familia": "sequia",
+   "alerta": "Orange",
+   "detail": "Orange Drought in Burundi, Democratic Republic of Congo, Central African Republic, Cameroon, Djibouti, Eritrea, Ethiopia, Kenya, Nigeria, Rwanda, Sudan, Somalia, South Sudan, Chad, Tanzania, Uganda from: 21 May 2026  to: 12 Dec 2026 . Alerta NARANJA de GDACS. Medium impact for agricultural drought in 1394167 km2. Alerta automática, sin revisión humana previa.",
+   "impacts": {
+    "ALERTA": "NARANJA",
+    "TIPO": "SEQUÍA",
+    "PAÍS": "Burundi y 15 más",
+    "FUENTE": "GDACS"
+   },
+   "isNew": false,
+   "fuente": "gdacs",
+   "paises": [
+    "BDI",
+    "COD",
+    "CAF",
+    "CMR",
+    "DJI",
+    "ERI",
+    "ETH",
+    "KEN",
+    "NGA",
+    "RWA",
+    "SDN",
+    "SOM",
+    "SSD",
+    "TCD",
+    "TZA",
+    "UGA"
+   ]
+  },
+  {
+   "id": "gdacs_DR_1027449_16",
+   "source": "GDACS",
+   "cat": "humanitarian",
+   "title": "Sequía Central America-2026 — Belize y 9 más",
+   "location": "Belize, Costa Rica, Cuba, Dominican Republic, Guatemala, Honduras, Mexico, Nicaragua, El Salvador, United States",
+   "time": "2026-04-21T00:00:00.000Z",
+   "severity": "HIGH",
+   "url": "https://www.gdacs.org/report.aspx?eventid=1027449&episodeid=16&eventtype=DR",
+   "lat": 17.822,
+   "lng": -95.014,
+   "familia": "sequia",
+   "alerta": "Orange",
+   "detail": "Orange Drought in Belize, Costa Rica, Cuba, Dominican Republic, Guatemala, Honduras, Mexico, Nicaragua, El Salvador, United States from: 21 Apr 2026  to: 12 Dec 2026 . Alerta NARANJA de GDACS. Medium impact for agricultural drought in 667282 km2. Alerta automática, sin revisión humana previa.",
+   "impacts": {
+    "ALERTA": "NARANJA",
+    "TIPO": "SEQUÍA",
+    "PAÍS": "Belize y 9 más",
+    "FUENTE": "GDACS"
+   },
+   "isNew": false,
+   "fuente": "gdacs",
+   "paises": [
+    "BLZ",
+    "CRI",
+    "CUB",
+    "DOM",
+    "GTM",
+    "HND",
+    "MEX",
+    "NIC",
+    "SLV",
+    "USA"
+   ]
+  }
+ ],
+ "ioda": {
+  "paises": [
+   {
+    "iso2": "TN",
+    "iso3": "TUN",
+    "nombre": "Tunisia",
+    "fuentes": [
+     "BGP",
+     "Sondeo activo"
+    ],
+    "aLaVez": 2,
+    "eventos": 2,
+    "inicio": 1796772000000,
+    "duracion": 519420000,
+    "abierta": true,
+    "url": "https://ioda.inetintel.cc.gatech.edu/country/TN",
+    "concurrente": 517320000,
+    "caidas": [
+     {
+      "fuente": "ping-slash24",
+      "nombre": "Sondeo activo",
+      "caida": 0.367
+     },
+     {
+      "fuente": "bgp",
+      "nombre": "BGP",
+      "caida": 0.034
+     }
+    ],
+    "concordante": 0.68,
+    "nivel": 1
+   }
+  ]
+ }
+}

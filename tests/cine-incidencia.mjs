@@ -36,7 +36,12 @@ try {
     const r = window.__AETHER_GLOBE_DIAG__.cine.reserva;
     return [r.find((c) => String(c.id).startsWith('gdeltgeo')).id, r.find((c) => c.grupo === 'sismo').id];
   });
+  // Nombre TAU’RI: ningún texto visible del globo dice AETHER.
+  const sinAether = await p.evaluate(() => !/AETHER/.test(document.body.innerText));
+  if (sinAether) ok('globo: ningún texto visible dice «AETHER»'); else mal('globo: queda «AETHER» en el texto visible');
   await p.evaluate(() => window.__AETHER_CINE__.entrar());
+  const marca = await p.evaluate(() => { const el = document.querySelector('#hdr .brand-cine'); return { t: el && el.textContent, ve: !!el && getComputedStyle(el).display !== 'none' }; });
+  if (marca.ve && marca.t === 'TAU\u2019RI') ok('CINE: el logotipo pequeño dice «TAU’RI» (U+2019)'); else mal('CINE: logotipo ' + JSON.stringify(marca));
 
   for (let k = 0; k < ids.length; k++) {
     const id = ids[k];
@@ -86,6 +91,16 @@ try {
     if (e.vivo.includes(e.cab) && e.vivo.length > 40) ok(`${n}: la región aria-live lleva el texto completo`);
     else mal(`${n}: aria-live incompleto`);
   }
+  // Plano de país: el rótulo dice «Índice TAU’RI».
+  const iso = await p.evaluate(() => { const c = window.__AETHER_GLOBE_DIAG__.cine.reserva.find((x) => x.grupo === 'pais'); return c && c.id; });
+  if (iso) {
+    await p.evaluate((i) => window.__AETHER_CINE__.siguiente(i), iso);
+    await p.waitForFunction((i) => window.__AETHER_CINE__.plano && window.__AETHER_CINE__.plano.id === i && window.__AETHER_CINE__.plano.asentado, iso, { timeout: 30000 });
+    await p.waitForTimeout(400);
+    const ro = await p.evaluate(() => document.querySelector('#cine-rotulo .cr-capa:not(.sale)').textContent);
+    if (ro.includes('Índice TAU\u2019RI') && !/AETHER/.test(ro)) ok(`plano de país (${iso}): el rótulo dice «Índice TAU’RI»`);
+    else mal('plano de país: rótulo ' + JSON.stringify(ro));
+  } else mal('no hay planos de país en la reserva');
   if (!errores.length) ok('sin errores de página'); else mal('errores de página: ' + errores.join(' | '));
   await ctx.close();
 
