@@ -50,7 +50,8 @@ describe('CINE · mazo de grupos', () => {
 
   it('con dos grupos alterna; con uno solo, repite grupo', () => {
     const s = crearSorteo({ azar: conSemilla(3) });
-    s.fijarReserva(reservaDe(6, ['sismo', 'pais']));
+    // Dos grupos de sucesos (los países tienen su propia regla: uno de cada seis).
+    s.fijarReserva(reservaDe(6, ['sismo', 'ciber']));
     const gs = sorteos(s, 40).map((c) => c.grupo);
     for (let i = 1; i < gs.length; i++) expect(gs[i]).not.toBe(gs[i - 1]);
     const u = crearSorteo({ azar: conSemilla(3) });
@@ -73,7 +74,8 @@ describe('CINE · sin repetición y distancia', () => {
 
   it('con una reserva menor que la ventana, recorre toda la reserva antes de repetir', () => {
     const s = crearSorteo({ azar: conSemilla(23) });
-    const r = reservaDe(1, ['sismo', 'pais', 'ciber', 'incendio', 'natural']); // 5 < 12
+    // Sin países (uno de cada seis planos como mucho: cine-actualidad.test.mjs).
+    const r = reservaDe(1, ['sismo', 'conflicto', 'ciber', 'incendio', 'natural']); // 5 < 12
     s.fijarReserva(r);
     const ids = sorteos(s, 100).map((c) => c.id);
     for (let i = 0; i + r.length <= ids.length; i += r.length) {
@@ -92,7 +94,7 @@ describe('CINE · sin repetición y distancia', () => {
     const s = crearSorteo({ azar: conSemilla(5) });
     s.fijarReserva([
       { id: 'a', grupo: 'sismo', severity: 'HIGH', lat: 10, lng: 10 },
-      { id: 'b', grupo: 'pais', severity: 'HIGH', lat: 10.5, lng: 10.5 },
+      { id: 'b', grupo: 'ciber', severity: 'HIGH', lat: 10.5, lng: 10.5 },
     ]);
     const ids = sorteos(s, 10).map((c) => c.id);
     expect(ids.every(Boolean)).toBe(true);
@@ -152,7 +154,8 @@ describe('CINE · reserva y duración', () => {
     const s = crearSorteo({ azar: conSemilla(8) });
     s.fijarReserva(reservaDe(4));
     const gs = sorteos(s, 5).map((c) => c.grupo);
-    s.fijarReserva(reservaDe(4, ['sismo', 'pais', gs[4]]));
+    const otros = ['sismo', 'natural', 'ciber'].filter((g) => g !== gs[4]).slice(0, 2);
+    s.fijarReserva(reservaDe(4, [...otros, gs[4]]));
     const mas = sorteos(s, 20).map((c) => c.grupo);
     expect(mas[0]).not.toBe(gs[4]);
     for (let i = 1; i < mas.length; i++) expect(mas[i]).not.toBe(mas[i - 1]);

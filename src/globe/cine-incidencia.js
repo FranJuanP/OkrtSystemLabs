@@ -17,7 +17,7 @@
  *
  * Lo prueba tests/unit/cine-incidencia.test.mjs con JSON publicados reales.
  */
-import { haceCuanto } from '../core/eventos-pais.js';
+import { antiguedad, esViejo } from './cine-actualidad.js';
 import { formatearLugarUSGS } from '../core/lugares.js';
 
 export const RETRASO_APERTURA_MS = 800;
@@ -177,16 +177,17 @@ function generico(ev) {
   return { fuente: String(ev.source || ev.fuente || 'fuente'), lineas, resumen: 'Datos tal como los publica la fuente.' };
 }
 
-function pais(c) {
+function pais(c, recientes = [], ahora = Date.now()) {
   const ind = Array.isArray(c.destacados) ? c.destacados : [];
+  // El riesgo y, además, sus sucesos más recientes (de menos de 72 h) con su antigüedad.
+  const rec = (recientes || []).slice(0, 3).filter((x) => x && x.titulo && Number.isFinite(x.t));
   const lineas = limpiar([
-    ['PAÍS', c.nombreCompleto || c.name],
     ['NIVEL DE RIESGO', GRAVEDAD[c.risk] || ''],
     ['ÍNDICE TAU’RI', Number.isFinite(c.score) ? num(c.score) + ' / 100' : ''],
     ['PUESTO', Number.isFinite(c.puesto) && Number.isFinite(c.deTotal) ? `${num(c.puesto)} de ${num(c.deTotal)}` : ''],
     ...ind.slice(0, 3).map((d) => [String(d.etiqueta || '').toUpperCase(),
       Number.isFinite(Number(d.value)) ? `${num(Number(d.value), Number.isFinite(d.decimales) ? d.decimales : 1)}${d.unit ? ' ' + d.unit : ''}${d.year ? ' (' + d.year + ')' : ''}` : '']),
-    ['CONFIANZA', c.confianza && typeof c.confianza === 'object' ? c.confianza.etiqueta || c.confianza.nivel : c.confianza],
+    ...rec.map((x) => ['RECIENTE', `${antiguedad(x.t, ahora)} · ${x.titulo}`]),
   ]);
   const resumen = ind.length
     ? `Lo que más pesa en su índice: ${ind.slice(0, 3).map((d) => String(d.etiqueta || '').toLowerCase()).join(', ')}.`
@@ -210,14 +211,19 @@ export function incidencia(parada, ctx = {}) {
   } else if (parada && parada.grupo === 'sismo' && parada.dato) r = sismo(parada.dato);
   else if (parada && parada.grupo === 'incendio' && parada.dato) r = incendio(parada.dato);
   else if (parada && parada.grupo === 'ciber' && parada.dato) r = ciber(parada.dato, parada.pais);
-  else if (parada && parada.grupo === 'pais' && parada.pais) r = pais(parada.pais);
+  else if (parada && parada.grupo === 'pais' && parada.pais) r = pais(parada.pais, parada.recientes, ahora);
   else r = { fuente: 'TAU’RI', lineas: [], resumen: '' };
   const lectura = ctx.lectura || {};
-  const cuando = lectura.t ? haceCuanto(lectura.t, ahora) : '';
+  const cuando = lectura.t ? antiguedad(lectura.t, ahora) : '';
+  // Antigüedad del suceso (su último dato): relativa y absoluta; en ámbar si pasa de 72 h.
+  const t = parada && parada.actualidad;
+  const edad = Number.isFinite(t) && parada.grupo !== 'pais'
+    ? { texto: `${antiguedad(t, ahora)} · ${fechaUTC(t)}`, viejo: esViejo(t, ahora) } : null;
   const vieja = lectura.t && ahora - new Date(lectura.t).getTime() > LECTURA_VIEJA_MS;
   return {
     cabecera: `// INCIDENCIA · ${CATEGORIA[parada && parada.grupo] || 'SUCESO'} · ${GRAVEDAD[parada && parada.severity] || 'SIN NIVEL'}`,
     lineas: r.lineas,
+    edad,
     resumen: r.resumen,
     pie: `FUENTE · ${r.fuente}${cuando ? ' · lectura ' + cuando : ''}`,
     aviso: lectura.aviso ? String(lectura.aviso) : vieja ? `la fuente no está al día (última lectura ${cuando})` : '',
@@ -226,7 +232,7 @@ export function incidencia(parada, ctx = {}) {
 
 /** El texto entero, en el orden en que se escribe (y para aria-live). */
 export function textoPlano(c) {
-  return [c.cabecera, ...c.lineas.map(([k, v]) => `${k} ··· ${v}`), c.resumen, c.pie, c.aviso].filter(Boolean).join('\n');
+  return [c.cabecera, ...c.lineas.map(([k, v]) => `${k} ··· ${v}`), c.edad ? `ÚLTIMO DATO ··· ${c.edad.texto}` : '', c.resumen, c.pie, c.aviso].filter(Boolean).join('\n');
 }
 
 // ── Escritura ──────────────────────────────────────────────────────────

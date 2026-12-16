@@ -731,6 +731,9 @@ body.modo-cine #cine-incidencia, body.modo-cine #cine-incidencia-linea { display
 #cine-incidencia .ci-resumen { margin-top: 6px; white-space: normal; color: rgba(236, 240, 244, .82); }
 #cine-incidencia .ci-pie { margin-top: 6px; font-size: 9.5px; letter-spacing: .12em; color: rgba(236, 240, 244, .45); }
 #cine-incidencia .ci-aviso { margin-top: 2px; color: #FFB020; }
+#cine-incidencia .ci-edad { margin-top: 4px; }
+#cine-incidencia .ci-viejo .ci-v, #cine-rotulo .cr-viejo { color: #FFB020; }
+#cine-rotulo .cr-ampliado { margin-top: 2px; }
 #cine-incidencia .ci-cursor { color: var(--ci-color, #00FFC8); animation: ci-parpadeo 1s steps(1) infinite; }
 @keyframes ci-parpadeo { 50% { opacity: 0; } }
 #cine-incidencia-linea {

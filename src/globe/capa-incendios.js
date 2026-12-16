@@ -27,6 +27,7 @@ import { CATEGORIAS, distintivo } from './categorias.js';
 import { geometria, materialHalo, orientacion } from './formas3d.js';
 import { estadoIncendio, datosIncendio, metaIncendio } from './textos-capas.js';
 import { gravedadIncendio, fechaUTC, categoriaRotulo } from './cine-sorteo.js';
+import { esViejo } from './cine-actualidad.js';
 
 const CLAVE = 'aether_vivo_wfigs_v1';
 const RADIO = 1.02;
@@ -119,9 +120,12 @@ function construir() {
     _m.compose(pos, _q, _s);
     conos.setMatrixAt(i, _m);
     halos.setMatrixAt(i, _m);
-    color.set(COLOR);
+    // Perímetro de más de 72 h: atenuado a la mitad (sobre el fondo oscuro,
+    // como una opacidad del 50 %) y sin halo; el halo sigue para el clic.
+    const viejo = esViejo(f.actualizado, Date.now());
+    color.set(COLOR).multiplyScalar(viejo ? 0.5 : 1);
     conos.setColorAt(i, color);
-    color.multiplyScalar(f.contencion === 100 ? HALO_CONTENIDO : HALO_ACTIVO);
+    color.set(COLOR).multiplyScalar(viejo ? 0 : f.contencion === 100 ? HALO_CONTENIDO : HALO_ACTIVO);
     halos.setColorAt(i, color);
   });
   for (const im of [conos, halos]) {

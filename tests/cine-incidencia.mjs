@@ -9,7 +9,7 @@
  * Uso: node tests/cine-incidencia.mjs --base http://localhost:8080/OkrtSystemLabs
  */
 import { chromium } from 'playwright';
-import { readFileSync } from 'node:fs';
+import { relojCine, usgsAlDia } from './reloj-cine.mjs';
 
 const BASE = (process.argv.includes('--base') ? process.argv[process.argv.indexOf('--base') + 1] : 'http://localhost:8080/OkrtSystemLabs').replace(/\/$/, '');
 let fallos = 0;
@@ -22,7 +22,8 @@ try {
   console.log('--- panel de incidencia de CINE (Chromium) ---');
   const ctx = await b.newContext({ viewport: { width: 1366, height: 768 } });
   await ctx.addInitScript(() => { try { sessionStorage.setItem('aether.globo.intro', '1'); } catch (_e) { /* */ } });
-  const usgs = readFileSync(new URL('./fixtures/usgs.json', import.meta.url), 'utf8');
+  const usgs = usgsAlDia();
+  await relojCine(ctx);
   await ctx.route(/earthquake\.usgs\.gov/i, (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: usgs }));
   await ctx.route(/^https?:\/\/(?!localhost)(?!earthquake\.usgs\.gov)/i, (r) => r.abort('connectionrefused'));
   const p = await ctx.newPage();
@@ -74,6 +75,8 @@ try {
         cab: el.querySelector('.ci-cab') && el.querySelector('.ci-cab').textContent,
         franja: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cine-franja')) || 0,
         vivo: document.getElementById('cine-incidencia-vivo').textContent,
+        edadRotulo: (document.querySelector('#cine-rotulo .cr-capa:not(.sale) .cr-edad') || {}).textContent || '',
+        edadPanel: (el.querySelector('.ci-edad') || {}).textContent || '',
       };
     });
     const n = `plano ${k + 1} (${id})`;
@@ -88,6 +91,9 @@ try {
     if (!corta(e.rect, e.rotulo)) ok(`${n}: no se corta con el rótulo`); else mal(`${n}: se corta con el rótulo`);
     if (e.rect.y >= e.franja && e.rect.y + e.rect.h <= 768 - e.franja && e.rect.x >= 0 && e.rect.x + e.rect.w <= 1366) ok(`${n}: dentro de la zona segura entre franjas`);
     else mal(`${n}: fuera de la zona segura ${JSON.stringify({ rect: e.rect, franja: e.franja })}`);
+    const formato = /^hace \d+ (min|h|días?)$/;
+    if (formato.test(e.edadRotulo) && /^ÚLTIMO DATO ···\s*hace \d+ (min|h|días?) · \d\d\/\d\d\/\d{4} · \d\d:\d\d UTC$/.test(e.edadPanel)) ok(`${n}: antigüedad en el rótulo («${e.edadRotulo}») y en el panel, con la fecha absoluta`);
+    else mal(`${n}: antigüedad ${JSON.stringify({ r: e.edadRotulo, p: e.edadPanel })}`);
     if (e.vivo.includes(e.cab) && e.vivo.length > 40) ok(`${n}: la región aria-live lleva el texto completo`);
     else mal(`${n}: aria-live incompleto`);
   }
@@ -100,12 +106,20 @@ try {
     const ro = await p.evaluate(() => document.querySelector('#cine-rotulo .cr-capa:not(.sale)').textContent);
     if (ro.includes('Índice TAU\u2019RI') && !/AETHER/.test(ro)) ok(`plano de país (${iso}): el rótulo dice «Índice TAU’RI»`);
     else mal('plano de país: rótulo ' + JSON.stringify(ro));
+    if (/último suceso hace \d+ (min|h|días?)/.test(ro)) ok(`plano de país: el rótulo dice la antigüedad de su último suceso`);
+    else mal('plano de país: sin antigüedad en el rótulo ' + JSON.stringify(ro));
+    await p.waitForFunction(() => window.__AETHER_INCIDENCIA__.estado.abierto, null, { timeout: 5000 });
+    await p.waitForTimeout(3200);
+    const rec = await p.evaluate(() => [...document.querySelectorAll('#cine-incidencia .ci-linea')].map((x) => x.textContent).filter((t) => t.startsWith('RECIENTE')));
+    if (rec.length >= 1 && rec.length <= 3 && rec.every((t) => /RECIENTE ···\s*hace \d+ (min|h|días?) · \S/.test(t))) ok(`plano de país: el panel muestra ${rec.length === 1 ? 'su suceso más reciente' : `sus ${rec.length} sucesos más recientes`} con su antigüedad`);
+    else mal('plano de país: sucesos recientes ' + JSON.stringify(rec));
   } else mal('no hay planos de país en la reserva');
   if (!errores.length) ok('sin errores de página'); else mal('errores de página: ' + errores.join(' | '));
   await ctx.close();
 
   // prefers-reduced-motion: el texto sale entero, sin cursor.
   const ctx2 = await b.newContext({ viewport: { width: 1366, height: 768 }, reducedMotion: 'reduce' });
+  await relojCine(ctx2);
   await ctx2.addInitScript(() => { try { sessionStorage.setItem('aether.globo.intro', '1'); } catch (_e) { /* */ } });
   await ctx2.route(/^https?:\/\/(?!localhost)/i, (r) => r.abort('connectionrefused'));
   const q = await ctx2.newPage();
@@ -122,6 +136,33 @@ try {
   if (r.completo && !r.cursor) ok('prefers-reduced-motion: el texto sale entero, sin escritura ni cursor');
   else mal('prefers-reduced-motion: ' + JSON.stringify(r));
   await ctx2.close();
+
+  // Sin novedades recientes (reloj 80 h después de los datos): la reserva se
+  // amplía, el rótulo lo dice y la antigüedad de más de 72 h sale en ámbar.
+  const ctx3 = await b.newContext({ viewport: { width: 1366, height: 768 } });
+  await relojCine(ctx3, 80 * 3600e3);
+  await ctx3.route(/^https?:\/\/(?!localhost)/i, (r) => r.abort('connectionrefused'));
+  const v = await ctx3.newPage();
+  await v.goto(`${BASE}/aether-globe-v3.html`, { waitUntil: 'load', timeout: 90000 });
+  await v.waitForFunction(() => window.__AETHER_CINE__ && window.__AETHER_GLOBE_DIAG__ && window.__AETHER_GLOBE_DIAG__.cine.reserva.some((c) => c.ampliado), null, { timeout: 60000 });
+  const amp = await v.evaluate(() => {
+    const d = window.__AETHER_GLOBE_DIAG__.cine;
+    const viejo = d.reserva.filter((c) => c.ampliado && c.actualidad && d.ahora - c.actualidad > 72 * 3600e3).sort((a, b) => a.actualidad - b.actualidad)[0];
+    return { ampliacion: d.ampliacion, id: viejo && viejo.id };
+  });
+  await v.evaluate((i) => { window.__AETHER_CINE__.entrar(); window.__AETHER_CINE__.siguiente(i); }, amp.id);
+  await v.waitForFunction((i) => window.__AETHER_CINE__.plano && window.__AETHER_CINE__.plano.id === i && window.__AETHER_CINE__.plano.asentado, amp.id, { timeout: 30000 });
+  await v.waitForTimeout(400);
+  const ro = await v.evaluate(() => {
+    const c = document.querySelector('#cine-rotulo .cr-capa:not(.sale)');
+    const e = c.querySelector('.cr-edad');
+    return { amp: (c.querySelector('.cr-ampliado') || {}).textContent || '', viejo: !!(e && e.classList.contains('cr-viejo')), color: e ? getComputedStyle(e).color : '' };
+  });
+  if (amp.ampliacion > 1 && /^sin novedades recientes; último dato hace \d+ (h|días?)$/.test(ro.amp)) ok(`sin novedades: reserva ampliada ×${amp.ampliacion} y el rótulo dice «${ro.amp}»`);
+  else mal('ampliación: ' + JSON.stringify({ amp, ro }));
+  if (ro.viejo && ro.color === 'rgb(255, 176, 32)') ok('más de 72 h: la antigüedad del rótulo sale en ámbar');
+  else mal('ámbar: ' + JSON.stringify(ro));
+  await ctx3.close();
 } catch (err) {
   mal(err.message.split('\n')[0]);
 } finally {

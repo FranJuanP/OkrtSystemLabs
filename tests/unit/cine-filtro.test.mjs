@@ -70,8 +70,9 @@ describe('CINE · el mazo según la selección', () => {
   });
 
   it('con varias, el mazo solo lleva las elegidas, todas en cada vuelta y sin repetir seguidas', () => {
-    const gs = planos(['sismo', 'incendio', 'pais'], reservaDe(), 300).map((c) => c.grupo);
-    expect(new Set(gs)).toEqual(new Set(['sismo', 'incendio', 'pais']));
+    // Sin países: esos van como mucho uno de cada seis planos (cine-actualidad.test.mjs).
+    const gs = planos(['sismo', 'incendio', 'ciber'], reservaDe(), 300).map((c) => c.grupo);
+    expect(new Set(gs)).toEqual(new Set(['sismo', 'incendio', 'ciber']));
     for (let i = 0; i + 3 <= gs.length; i += 3) expect(new Set(gs.slice(i, i + 3)).size).toBe(3);
     for (let i = 1; i < gs.length; i++) expect(gs[i]).not.toBe(gs[i - 1]);
   });

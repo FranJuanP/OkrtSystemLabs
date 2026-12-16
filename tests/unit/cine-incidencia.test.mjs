@@ -42,7 +42,7 @@ describe('panel de incidencia · plantillas con datos publicados', () => {
       expect(t).toMatch(/CAMEO ··· \d+ · /);
       expect(t).toMatch(/GOLDSTEIN \(TEÓRICA\)/);
       expect(t).toMatch(/ORIGEN ··· [a-z0-9.-]+\.[a-z]{2,}/);
-      expect(c.pie).toBe('FUENTE · GDELT · lectura hace 60 min');
+      expect(c.pie).toBe('FUENTE · GDELT · lectura hace 1 h');
       // Plurales: «1 fuente», nunca «1 fuentes».
       expect(t).not.toMatch(/\b1 (fuentes|artículos)\b/);
     }

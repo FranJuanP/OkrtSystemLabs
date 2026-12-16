@@ -172,6 +172,9 @@ export function normalizarEONET(d, ahora = Date.now()) {
     const titulo = ev.categories && ev.categories[0] && ev.categories[0].title;
     const cat = CAT_EONET[titulo] || 'climate';
     const geo = ev.geometry && ev.geometry[0];
+    // El último punto de la geometría: la fecha del último dato de EONET.
+    const ultimo = ev.geometry && ev.geometry.length ? ev.geometry[ev.geometry.length - 1] : null;
+    const tUltimo = ultimo ? new Date(ultimo.date) : null;
     const days = geo ? Math.round((ahora - new Date(geo.date).getTime()) / 86400000) : 0;
     const coords = (geo && geo.coordinates) || [];
     const tipo = CATEGORIAS_EONET_ES[titulo] || titulo || '';
@@ -188,6 +191,8 @@ export function normalizarEONET(d, ahora = Date.now()) {
       tituloOriginal: ev.title,
       location: tipo || 'Evento natural',
       time: geo ? new Date(geo.date) : new Date(ahora),
+      // Último dato (CINE solo enseña lo reciente; `time` es el primero).
+      actualizado: tUltimo && Number.isFinite(tUltimo.getTime()) ? tUltimo : null,
       severity: days < 2 ? 'HIGH' : 'MEDIUM',
       url: (ev.sources && ev.sources[0] && ev.sources[0].url) || '',
       detail: `Evento natural activo, de tipo «${tipo || SIN_DATO}». ${ev.description || 'NASA EONET lo sigue mientras esté abierto.'} ${textoSeguimiento(days)}`,
@@ -524,6 +529,9 @@ export function normalizarGDACS(d, ahora = Date.now(), limite = 25) {
         location: pais,
         lugarOriginal: originales.join(', '),
         time: cuando,
+        // Última actualización del episodio (CINE): `time` es su inicio.
+        // Sin fecha válida, null (no «ahora»: lo haría parecer reciente).
+        actualizado: p.datemodified && !isNaN(fechaGDACS(p.datemodified, NaN)) ? fechaGDACS(p.datemodified, NaN) : null,
         severity: SEVERIDAD_GDACS[nivel] || 'LOW',
         url: enlace,
         lat: coords[1] != null ? Number(coords[1]) : null,
@@ -550,6 +558,31 @@ export function normalizarGDACS(d, ahora = Date.now(), limite = 25) {
     })
     .sort((a, b) => b.time - a.time)
     .slice(0, limite);
+}
+
+/**
+ * Desde cuándo tiene cada evento de GDACS su nivel de alerta actual
+ * (`alertaDesde`, ISO), comparando con la copia publicada anterior: CINE
+ * solo enseña una sequía si su alerta ha cambiado hace poco. El mismo
+ * evento es el mismo tipo e id de GDACS, aunque cambie el episodio.
+ *   - alerta distinta de la anterior: cambió ahora;
+ *   - la misma: se conserva la fecha anterior (null si no se sabía);
+ *   - evento nuevo en la lista: su inicio (`time`).
+ * @param {object[]} eventos  los de esta descarga (se modifican)
+ * @param {object[]} previos  los de la copia publicada (o [])
+ */
+export function fecharCambiosAlerta(eventos, previos, ahora = Date.now()) {
+  const clave = (e) => String(e.id || '').replace(/_\d+$/, '');
+  const antes = new Map();
+  for (const e of previos || []) if (e && e.fuente === 'gdacs') antes.set(clave(e), e);
+  for (const e of eventos) {
+    if (e.fuente !== 'gdacs') continue;
+    const p = antes.get(clave(e));
+    if (!p) e.alertaDesde = new Date(e.time).toISOString();
+    else if (p.alerta !== e.alerta) e.alertaDesde = new Date(ahora).toISOString();
+    else e.alertaDesde = p.alertaDesde || null;
+  }
+  return eventos;
 }
 
 /* ── Duplicados entre fuentes ──────────────────────────────────────────── */

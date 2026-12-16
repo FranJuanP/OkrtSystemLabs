@@ -20,6 +20,8 @@
  * relaja primero la distancia y luego la ventana (el menos reciente).
  */
 
+import { pesoActualidad } from './cine-actualidad.js';
+
 export const GRUPOS = ['conflicto', 'seguridad', 'sinatribuir', 'sismo', 'ciber', 'incendio', 'natural', 'pais'];
 export const PESOS = { CRITICAL: 4, HIGH: 2, MEDIUM: 1, LOW: 0.3 };
 export const VENTANA = 12;
@@ -92,13 +94,22 @@ export function gravedadCiber(nivel) {
 }
 
 /** Elección ponderada por gravedad. */
-export function elegirPonderado(lista, azar) {
+/** Peso de un candidato: el de su gravedad por el de su actualidad (cine-actualidad.js). */
+export function pesoCandidato(c, ahora) {
+  const edad = Number.isFinite(c.actualidad) && Number.isFinite(ahora) ? ahora - c.actualidad : NaN;
+  return peso(c.severity) * pesoActualidad(edad);
+}
+
+export function elegirPonderado(lista, azar, ahora = NaN) {
   let total = 0;
-  for (const c of lista) total += peso(c.severity);
+  for (const c of lista) total += pesoCandidato(c, ahora);
   let x = azar() * total;
-  for (const c of lista) { x -= peso(c.severity); if (x < 0) return c; }
+  for (const c of lista) { x -= pesoCandidato(c, ahora); if (x < 0) return c; }
   return lista[lista.length - 1];
 }
+
+/** Planos de país: como mucho uno de cada PLANOS_POR_PAIS. */
+export const PLANOS_POR_PAIS = 6;
 
 function barajar(xs, azar) {
   const a = xs.slice();
@@ -113,8 +124,9 @@ function barajar(xs, azar) {
  * Un sorteo con su estado (mazo, historial, último plano).
  * @param {{azar?: () => number}} [op]
  */
-export function crearSorteo({ azar = Math.random } = {}) {
+export function crearSorteo({ azar = Math.random, ahora = Date.now } = {}) {
   let reserva = [];
+  let grupos = [];      // grupos elegidos, el más reciente al final
   let mazo = [];
   let historial = [];   // ids, el más reciente al final
   let ultimo = null;    // el último candidato elegido
@@ -143,16 +155,23 @@ export function crearSorteo({ azar = Math.random } = {}) {
     const lejos = (c) => !ultimo || distanciaKm(ultimo, c) >= DISTANCIA_MIN_KM;
     const libre = (c) => !recientes.has(c.id) && (!ultimo || c.id !== ultimo.id);
     // El grupo anterior solo si es el único que hay.
-    const permitido = (g) => !ultimo || g !== ultimo.grupo || presentes.size === 1;
+    // Un país como mucho cada PLANOS_POR_PAIS planos: ninguno en los cinco anteriores.
+    const paisReciente = grupos.slice(-(PLANOS_POR_PAIS - 1)).includes('pais');
+    const permitidoBase = (g) => !ultimo || g !== ultimo.grupo || presentes.size === 1;
+    const soloPaises = presentes.size === 1 && presentes.has('pais');
+    const permitido = (g) => permitidoBase(g) && (g !== 'pais' || !paisReciente || soloPaises);
     let orden = mazo.filter(permitido);
     // Solo quedaba en el mazo el grupo anterior (la reserva ha cambiado): baraja nueva.
     if (!orden.length) { rebarajar(); orden = mazo.filter(permitido); }
+    // Solo queda repetir grupo: antes eso que un país en menos de seis planos.
+    if (!orden.length) orden = mazo.filter((g) => g !== 'pais' || !paisReciente || soloPaises);
+    if (!orden.length) orden = mazo.slice();
 
     let elegido = null, grupo = null;
     for (const filtro of [(c) => libre(c) && lejos(c), libre]) {
       for (const g of orden) {
         const cs = reserva.filter((c) => c.grupo === g && filtro(c));
-        if (cs.length) { grupo = g; elegido = elegirPonderado(cs, azar); break; }
+        if (cs.length) { grupo = g; elegido = elegirPonderado(cs, azar, ahora()); break; }
       }
       if (elegido) break;
     }
@@ -165,6 +184,8 @@ export function crearSorteo({ azar = Math.random } = {}) {
     }
     mazo.splice(mazo.indexOf(grupo), 1);
     historial.push(elegido.id);
+    grupos.push(elegido.grupo);
+    if (grupos.length > 50) grupos = grupos.slice(-PLANOS_POR_PAIS);
     if (historial.length > 200) historial = historial.slice(-100);
     ultimo = elegido;
     return elegido;

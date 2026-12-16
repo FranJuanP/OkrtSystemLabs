@@ -14,6 +14,7 @@
  */
 import { chromium } from 'playwright';
 import { createRequire } from 'node:module';
+import { relojCine } from './reloj-cine.mjs';
 
 const sharp = createRequire(import.meta.url)('sharp');
 const BASE = (process.argv.includes('--base') ? process.argv[process.argv.indexOf('--base') + 1] : 'http://localhost:8080/OkrtSystemLabs').replace(/\/$/, '');
@@ -40,6 +41,7 @@ const b = await chromium.launch();
 try {
   console.log('--- imagen del globo en calidad alta (Chromium) ---');
   const ctx = await b.newContext({ viewport: { width: 960, height: 600 } });
+  await relojCine(ctx);
   await ctx.addInitScript(() => { try { sessionStorage.setItem('aether.globo.intro', '1'); } catch (_e) { /* */ } });
   const p = await ctx.newPage();
   await p.route(/^https?:\/\/(?!localhost)/i, (r) => r.abort('connectionrefused'));

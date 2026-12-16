@@ -49,6 +49,9 @@ import { fuentesSinActualizar, textoSinActualizar } from '../signal/estado-fuent
 import {
   cargarEventos, haceCuanto, etiquetaFuente, HORAS_POR_DEFECTO,
 } from '../core/eventos-pais.js';
+import { esViejo } from './cine-actualidad.js';
+/** Opacidad de un suceso de más de 72 h en la vista normal. */
+const ATENUADO = 0.5;
 
 /* ── Estado de la capa ──────────────────────────────────────────────── */
 let puntos = [];          // [{ev, lat, lng, aproximado}]
@@ -85,7 +88,10 @@ function construir() {
   estado = puntos.map((p) => {
     const sev = p.ev.severity;
     const pos = ll2v(p.lat, p.lng, RADIO);
-    return { pos, q: orientacion(pos, new THREE.Quaternion()), base: ESCALA[sev] || 1, sev, rango: RANGO[sev] || RANGO.MEDIUM };
+    // Fecha del último dato (EONET y GDACS: su actualización): de más de
+    // 72 h, en la vista normal, atenuado y sin halo.
+    const t = new Date(p.ev.actualizado || p.ev.time).getTime();
+    return { pos, q: orientacion(pos, new THREE.Quaternion()), base: ESCALA[sev] || 1, sev, rango: RANGO[sev] || RANGO.MEDIUM, t };
   });
   for (const [forma, indices] of porForma) {
     // Geometrías propias (las de formas3d se comparten con otras capas):
@@ -121,6 +127,7 @@ function construir() {
 function actualizar() {
   const z = estadoCamara().z;
   zActual = z;
+  const ahora = Date.now();
   const kz = escalaZoom(z), bajo = alfaBajo(z);
   // CINE: un único foco (el suceso del plano); el resto, punto mínimo.
   const cine = estadoCine();
@@ -135,11 +142,12 @@ function actualizar() {
       const e = estado[ip];
       const nv = cine.activo ? (cine.evento === puntos[ip] ? FOCO_CINE : RESTO_CINE) : nivelDe(e.sev);
       const sol = cine.activo ? null : solapes.get(ip);
-      const a = (enGrupo.has(ip) && !cine.activo) || (soloFoco && nv !== FOCO_CINE) ? 0 : nv.alfa * (e.sev === 'LOW' && !cine.activo ? bajo : 1) * (sol ? sol.alfa : 1);
+      const viejo = !cine.activo && esViejo(e.t, ahora);
+      const a = (enGrupo.has(ip) && !cine.activo) || (soloFoco && nv !== FOCO_CINE) ? 0 : nv.alfa * (e.sev === 'LOW' && !cine.activo ? bajo : 1) * (sol ? sol.alfa : 1) * (viejo ? ATENUADO : 1);
       const k = a > 0.01 ? e.base * nv.escala * kz * (sol ? sol.escala : 1) : 0;
       _s.set(k, k, k);
       m.marcas.setMatrixAt(j, _m.compose(e.pos, e.q, _s));
-      const kh = nv.halo > 0 ? k : 0;
+      const kh = nv.halo > 0 && !viejo ? k : 0;
       _s.set(kh, kh, kh);
       m.halos.setMatrixAt(j, _m.compose(e.pos, e.q, _s));
       aM.aAlfa.array[j] = aH.aAlfa.array[j] = a;

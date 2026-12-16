@@ -42,7 +42,8 @@ import {
 import { encuadre, velocidadDeriva, franjas } from './cine-plano.js';
 import { rotacionPara } from './camara.js';
 import { botonCapa } from './capas-ui.js';
-import { crearSorteo } from './cine-sorteo.js';
+import { crearSorteo, fechaUTC } from './cine-sorteo.js';
+import { reservaActual, antiguedad, esViejo } from './cine-actualidad.js';
 import {
   OPCIONES, alternar, leerURL, leerGuardada, cuentas, aplicar, CLAVE_ALMACEN,
 } from './cine-filtro.js';
@@ -114,7 +115,18 @@ registerBeforeFrame(() => {
 /* ── CINE ───────────────────────────────────────────────────────────── */
 
 let cine = null;        // { i, temporizador, auto, desde, actual }
-const sorteo = crearSorteo();
+/**
+ * Reloj de la actualidad de CINE. En las e2e se fija con
+ * window.__AETHER_AHORA_CINE__ (ms) para que los datos de fixture no
+ * caduquen con los días; en la web, la hora real.
+ */
+export function ahoraCine() {
+  const t = typeof window !== 'undefined' && window.__AETHER_AHORA_CINE__;
+  return Number.isFinite(t) ? t : Date.now();
+}
+const sorteo = crearSorteo({ ahora: ahoraCine });
+/** Ampliación de la ventana de actualidad de la última reserva (1, 2 o 4). */
+let ampliacion = 1;
 
 /* Selección de contenido (cine-filtro.js): null es TODO. La URL
    (?cine=sismos,incendios) manda sobre lo guardado. */
@@ -185,12 +197,35 @@ function pintarRotulo(parada, aviso = null) {
   tit.textContent = r.titulo;
   const pie = document.createElement('div');
   pie.className = 'cr-pie';
-  pie.textContent = [r.lugar, r.fecha].filter(Boolean).join(' · ');
+  // Antigüedad: relativa («hace 3 h») junto a la absoluta del último dato;
+  // en ámbar si pasa de 72 h (solo por la ampliación de la ventana).
+  const ahora = ahoraCine();
+  const t = parada.actualidad;
+  const partes = [];
+  if (parada.grupo === 'pais') partes.push(r.lugar, r.fecha);
+  else partes.push(r.lugar);
+  pie.append(partes.filter(Boolean).join(' · '));
+  if (Number.isFinite(t)) {
+    const edad = document.createElement('span');
+    edad.className = 'cr-edad' + (esViejo(t, ahora) ? ' cr-viejo' : '');
+    edad.textContent = (parada.grupo === 'pais' ? 'último suceso ' : '') + antiguedad(t, ahora);
+    if (pie.textContent) pie.append(' · ');
+    pie.append(edad, ' · ' + fechaUTC(t));
+  } else if (parada.grupo !== 'pais' && r.fecha) {
+    pie.append((pie.textContent ? ' · ' : '') + r.fecha);
+  }
   // La selección se ha quedado sin datos: se dice en el pie de este plano.
   if (aviso) { pie.textContent = aviso; pie.classList.add('cr-aviso'); }
   const capa = document.createElement('div');
   capa.className = 'cr-capa';
   capa.append(cat, tit, pie);
+  // Solo entra por la ampliación de la ventana: se dice.
+  if (parada.ampliado && Number.isFinite(t)) {
+    const amp = document.createElement('div');
+    amp.className = 'cr-pie cr-aviso cr-ampliado';
+    amp.textContent = 'sin novedades recientes; último dato ' + antiguedad(t, ahora);
+    capa.append(amp);
+  }
   for (const vieja of el.querySelectorAll('.cr-capa:not(.sale)')) {
     vieja.classList.add('sale');
     vieja.setAttribute('aria-hidden', 'true');
@@ -215,6 +250,12 @@ function avisar(nombre, detail) {
  * recoge cada actualización de datos. Una fuente que falle no tumba el resto.
  */
 function reserva() {
+  const r = reservaActual(candidatos(), ahoraCine());
+  ampliacion = r.factor;
+  return r.reserva;
+}
+/** Todos los candidatos, antes de la actualidad (países incluidos). */
+function candidatos() {
   const out = COUNTRIES_DEDUP
     .filter((c) => c.risk === 'CRITICAL' || c.risk === 'HIGH')
     .map((c) => ({ id: c.iso, grupo: 'pais', lat: c.lat, lng: c.lng, severity: c.risk, titulo: c.name, pais: c, lectura: { t: null, aviso: '' } }));
@@ -516,7 +557,12 @@ window.__AETHER_CINE__ = Object.freeze({
   // forzada: el id de un candidato de la reserva, o un punto { lat, lng, titulo }.
   siguiente(forzada) {
     if (!cine) return;
-    if (typeof forzada === 'string') { siguiente(reserva().find((c) => c.id === forzada) || null); return; }
+    if (typeof forzada === 'string') {
+      // Primero en la reserva (con su actualidad); si no, entre todos (e2e de imagen).
+      const c = reserva().find((x) => x.id === forzada) || candidatos().find((x) => x.id === forzada) || null;
+      siguiente(c);
+      return;
+    }
     siguiente(forzada && Number.isFinite(forzada.lat) ? { grupo: 'pais', id: 'diag', titulo: 'Diagnóstico', severity: 'HIGH', ...forzada } : null);
   },
   /** Diagnóstico: el plano en curso, para saber cuándo está asentado. */
@@ -534,13 +580,16 @@ window.__AETHER_CINE__ = Object.freeze({
 
 /** Diagnóstico: el plano actual y la reserva, en __AETHER_GLOBE_DIAG__.cine. */
 function diagCine() {
-  const corto = (c) => ({ id: c.id, grupo: c.grupo, severity: c.severity, lat: c.lat, lng: c.lng });
+  const corto = (c) => ({ id: c.id, grupo: c.grupo, severity: c.severity, lat: c.lat, lng: c.lng, actualidad: c.actualidad ?? null, ampliado: !!c.ampliado });
   return {
     activo: !!cine,
     plano: cine && plano ? { ...corto(plano.parada), duracion: Math.round(plano.duracion), asentado: !!plano.base } : null,
     reserva: (cine ? sorteo.reserva : reserva()).map(corto),
     mazo: sorteo.mazo,
     seleccion: seleccion ? seleccion.slice() : null,
+    /** Ventana de actualidad de la reserva: ×1, ×2 o ×4 (cine-actualidad.js). */
+    ampliacion,
+    ahora: ahoraCine(),
     historial: sorteo.historial,
   };
 }

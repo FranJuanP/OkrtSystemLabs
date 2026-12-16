@@ -430,7 +430,7 @@ export function fusionarEPSS(kev, respuestas) {
 const CAMPOS_WFIGS = [
   'poly_IncidentName', 'poly_GISAcres', 'attr_IncidentSize', 'attr_PercentContained',
   'attr_FireDiscoveryDateTime', 'poly_DateCurrent', 'attr_POOState', 'attr_UniqueFireIdentifier',
-  'attr_FireCause',
+  'attr_FireCause', 'attr_FireOutDateTime',
 ];
 /** Causa de WFIGS en español; «Unknown» o vacía es que no consta. */
 const CAUSA_ES = { human: 'humana', natural: 'natural', undetermined: 'sin determinar' };
@@ -493,6 +493,8 @@ export function parsearWFIGS(geojson) {
       descubierto: Number(p.attr_FireDiscoveryDateTime) || null,
       causa: CAUSA_ES[String(p.attr_FireCause || '').trim().toLowerCase()] || null,
       actualizado: Number(p.poly_DateCurrent) || null,
+      // Fecha en que se dio por apagado (null mientras sigue activo).
+      apagado: Number(p.attr_FireOutDateTime) || null,
       anillos: rings,
     });
   }

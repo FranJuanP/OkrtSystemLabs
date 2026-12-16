@@ -11,6 +11,7 @@
  */
 import { registerBeforeFrame, aPantalla, sinMovimiento, RISK_HEX } from './engine.js';
 import { franjas } from './cine-plano.js';
+import { ahoraCine } from './cine.js';
 import { incidencia, textoPlano, ritmoEscritura, colocar, crearSecuencia } from './cine-incidencia.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -56,9 +57,12 @@ function pintar(c, col) {
     return el;
   };
   fila('ci-cab', c.cabecera);
-  for (const [k, v] of c.lineas) {
+  const filas = c.lineas.map(([k, v]) => [k, v, 'ci-linea']);
+  // La antigüedad del suceso, aparte de los datos; en ámbar si pasa de 72 h.
+  if (c.edad) filas.push(['ÚLTIMO DATO', c.edad.texto, 'ci-linea ci-edad' + (c.edad.viejo ? ' ci-viejo' : '')]);
+  for (const [k, v, cls] of filas) {
     const el = document.createElement('div');
-    el.className = 'ci-linea';
+    el.className = cls;
     const kk = document.createElement('span'); kk.className = 'ci-k';
     const vv = document.createElement('span'); vv.className = 'ci-v';
     const tk = document.createTextNode(''), tv = document.createTextNode('');
@@ -133,7 +137,7 @@ function situar() {
 function abrir(suceso) {
   if (!document.body.classList.contains('modo-cine') || !suceso) return;
   montar();
-  const c = incidencia(suceso, { ahora: Date.now(), lectura: suceso.lectura });
+  const c = incidencia(suceso, { ahora: ahoraCine(), lectura: suceso.lectura });
   const col = color(suceso);
   const nodos = pintar(c, col);
   linea.style.setProperty('--ci-color', col);

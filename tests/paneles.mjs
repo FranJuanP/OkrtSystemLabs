@@ -9,6 +9,7 @@
  * Uso: node tests/paneles.mjs --base http://localhost:8080/OkrtSystemLabs
  */
 import { chromium } from 'playwright';
+import { relojCine } from './reloj-cine.mjs';
 
 const argOf = (n, d) => { const i = process.argv.indexOf('--' + n); return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : d; };
 const BASE = argOf('base', 'http://localhost:8080/OkrtSystemLabs').replace(/\/$/, '');
@@ -54,6 +55,7 @@ const ESTRECHAS = [[390, 844, true], [515, 987, true], [700, 800, false], [500, 
 
 async function estrecha(b, w, h, movil) {
   const ctx = await b.newContext({ viewport: { width: w, height: h }, ...(movil ? { isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : {}) });
+  await relojCine(ctx);
   await ctx.addInitScript(() => { try { sessionStorage.setItem('aether.globo.intro', '1'); } catch (_e) { /* */ } });
   const p = await ctx.newPage();
   const n = `${w}×${h}${movil ? ' móvil' : ''}`;
@@ -121,6 +123,7 @@ async function estrecha(b, w, h, movil) {
 
 async function enTamano(b, w, h) {
   const ctx = await b.newContext({ viewport: { width: w, height: h } });
+  await relojCine(ctx);
   await ctx.addInitScript(() => { try { sessionStorage.setItem('aether.globo.intro', '1'); } catch (_e) { /* */ } });
   const p = await ctx.newPage();
   try {

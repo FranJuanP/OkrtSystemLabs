@@ -36,7 +36,7 @@ import { fileURLToPath } from 'node:url';
 import { pedir, describirError, tipoDeError } from './data/http.mjs';
 import { arrastrarFuente, ultimaBuenaDe, TTL_ARRASTRE_MS } from '../src/signal/estado-fuentes.js';
 import {
-  normalizarUSGS, normalizarEONET, normalizarGDELT, normalizarWHO, normalizarGDACS,
+  normalizarUSGS, normalizarEONET, normalizarGDELT, normalizarWHO, normalizarGDACS, fecharCambiosAlerta,
   CONSULTAS_GDELT, urlGDELT, urlGDACS, LIMITES_GDACS, URLS, FUENTES_PENDIENTES,
   fueraDuplicadosGeo, ATRIBUCION_GDACS,
 } from '../src/signal/normalizar.js';
@@ -302,6 +302,8 @@ async function main() {
      puntuación del país sin repetir la búsqueda en el navegador. El criterio
      está en src/signal/paises.js; GDELT se queda sin país a propósito. */
   const conPais = asignarPaises(unicos);
+  // Desde cuándo tiene cada aviso de GDACS su nivel (CINE: sequías solo si cambió).
+  fecharCambiosAlerta(unicos, previa ? previa.eventos : [], ahora);
   console.log(`países: ${conPais} de ${unicos.length} eventos con país reconocido`);
 
   const caidas = Object.values(fuentes).filter((f) => f.estado !== 'ok').length;

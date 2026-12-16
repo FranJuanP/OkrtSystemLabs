@@ -23,6 +23,7 @@
  */
 import { chromium, webkit, devices } from 'playwright';
 import { readFileSync } from 'node:fs';
+import { relojCine, usgsAlDia } from './reloj-cine.mjs';
 
 const argOf = (n, d) => {
   const i = process.argv.indexOf('--' + n);
@@ -279,7 +280,8 @@ async function selectorCine() {
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
   await ctx.addInitScript(() => { try { sessionStorage.setItem('aether.globo.intro', '1'); } catch (_e) { /* */ } });
-  const usgs = readFileSync(new URL('./fixtures/usgs.json', import.meta.url), 'utf8');
+  const usgs = usgsAlDia();
+  await relojCine(ctx);
   await ctx.route(/earthquake\.usgs\.gov/i, (r) => r.fulfill({ status: 200, contentType: 'application/json',
     headers: { 'access-control-allow-origin': '*' }, body: usgs }));
   const page = await ctx.newPage();
