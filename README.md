@@ -72,6 +72,8 @@ Todos los módulos se abren desde la cabecera del panel (⬡ SIGNAL · ⬡ VECTO
 Construido sobre **Three.js**:
 
 - **Textura NASA Blue Marble** con mezcla día/noche en un shader GLSL y luces de ciudades en la cara nocturna
+- **Imagen de cine**: la escena se pinta en un destino HDR (coma flotante de 16 bits) con salida sRGB. El tone mapping AgX va solo en la luz natural (planeta, atmósfera y nubes), para que los marcadores conserven el color exacto de su categoría. Bloom selectivo en las luces nocturnas, los marcadores, los arcos y las ondas; se aplica alrededor de cada marcador y no encima, así que no cambia el tono de la categoría (comprobado con simulación de deuteranopía y protanopía en `tests/unit/color-globo.test.mjs`). Atmósfera con dispersión de Rayleigh y Mie y banda crepuscular en el terminador, reflejo del sol en el mar con máscara de agua, nubes iluminadas por el sol con su sombra, y acabado con grano, viñeta y aberración cromática
+- **Calidad automática** alta, media o baja según los fps de los 3 primeros segundos, con ajuste dinámico; el móvil empieza en media. `?calidad=alto|medio|bajo` la fija
 - **Capa de nubes** animada y 5.000 estrellas de fondo
 - **217 países** con marcadores por nivel de riesgo, los mismos números que el panel
 - **Eventos de las últimas 72 horas** con color y forma por categoría (conflicto rombo, seguridad cuadrado, sismo círculo con ondas, incendio triángulo, ciber hexágono; volcán, clima, salud y otros en gris con su forma). La gravedad va en el tamaño y el brillo del halo: los colores de categoría no usan rojo, naranja, amarillo ni verde, que son la escala de riesgo de los países, y se distinguen con deuteranopía y protanopía y sobre el globo de día y de noche. Leyenda plegable abajo a la izquierda. Al pulsar uno se abre su ficha con fuente, cifras y enlace
@@ -86,6 +88,8 @@ Construido sobre **Three.js**:
   - Cada lectura se guarda en el navegador; si una fuente falla, la capa enseña la última copia de menos de 24 h, marcada como tal, o «SIN DATOS», y el resto sigue funcionando
 
 **Controles:** arrastrar para rotar · scroll para zoom · pulsar un país o un evento para ver su detalle
+
+**Texturas:** de dominio público de la NASA. Día: Blue Marble. Noche: Black Marble ([Night Lights 2012 – The Black Marble](https://www.earthobservatory.nasa.gov/images/79803/night-lights-2012-the-black-marble), [Earth at Night](https://svs.gsfc.nasa.gov/gallery/earthat-night-imagery/)). Las nubes también son de la NASA. Están autoalojadas en `assets/img` en WebP y en dos resoluciones: 4k para el nivel alto y 2k para el medio y el bajo (nubes 2k y 1k). La máscara de agua (`earth-water.webp`) se deduce del propio Blue Marble con `tools/build-texturas.mjs`, que también genera las versiones reducidas
 
 ---
 

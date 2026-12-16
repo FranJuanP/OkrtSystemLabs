@@ -65,7 +65,7 @@ const FROZEN = Date.UTC(2026, 9, 17, 12, 0, 0);
   await page.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/i, (r) => r.abort('connectionrefused'));
 
   console.log(`Abriendo ${BASE}/aether-globe-v3.html ...`);
-  await page.goto(`${BASE}/aether-globe-v3.html`, { waitUntil: 'load', timeout: 60000 });
+  await page.goto(`${BASE}/aether-globe-v3.html?calidad=alto`, { waitUntil: 'load', timeout: 60000 });
 
   // El globo construye la escena tras cargar los datos; se espera a que haya
   // WebGL pintado de verdad, no solo a que exista el canvas.

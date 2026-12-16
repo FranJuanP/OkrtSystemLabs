@@ -26,7 +26,20 @@ import { onVisibilityChange } from '../core/visibility.js';
 import earthDayUrl from '../../assets/img/earth-day.webp?url';
 import earthNightUrl from '../../assets/img/earth-night.webp?url';
 import earthCloudsUrl from '../../assets/img/earth-clouds.webp?url';
+// Fase de imagen: segunda resolución por nivel de calidad y máscara de agua
+// (tools/build-texturas.mjs las genera a partir de las de arriba).
+import earthDay2kUrl from '../../assets/img/earth-day-2k.webp?url';
+import earthNight2kUrl from '../../assets/img/earth-night-2k.webp?url';
+import earthClouds1kUrl from '../../assets/img/earth-clouds-1k.webp?url';
+import earthWaterUrl from '../../assets/img/earth-water.webp?url';
 import * as THREE from 'three';
+import { TIERRA_VERT, TIERRA_FRAG, NUBES_VERT, NUBES_FRAG, ATMOS_VERT, ATMOS_FRAG } from './shaders-tierra.js';
+import { crearPostproceso, admiteHDR } from './postproceso.js';
+import { GLSL_VISTA } from './vista-glsl.js';
+import {
+  NIVELES_CALIDAD, nivelInicial, elegirCalidad, ajustarCalidad, esMovil,
+} from './calidad.js';
+
 import { cargarDatos } from '../core/datos.js';
 // Las etiquetas de nivel salen de la misma tabla que el resto de la app.
 import { NIVELES } from '../core/scoring.js';
@@ -44,8 +57,15 @@ import { construirPaisesGlobo, ISO_DE_ARCO } from './datos-globo.js';
      que desplaza TODOS los tonos del globo. Como la regla de trabajo es no
      cambiar la estetica, se desactiva para reproducir exactamente el
      comportamiento de r128. Pasar a color gestionado es una decision
-     visible, y por tanto de John, no mia. */
-THREE.ColorManagement.enabled = false;
+     visible, y por tanto de John, no mia.
+
+   Fase de imagen (dic. 2026) · Se activa. Con la gestión de color apagada
+   los colores hexadecimales se codificaban a sRGB DOS veces al salir a
+   pantalla (un gris 0x808080 se veía como 188, medido): los marcadores no
+   tenían el color de su paleta. Con la escena en un destino HDR lineal y
+   salida sRGB, cada color sale con su hexadecimal exacto, que es el que
+   se validó en categorias.js. */
+THREE.ColorManagement.enabled = true;
 
 /* T23 · Los paises salen de data/latest.json.
 
@@ -241,8 +261,15 @@ renderer.setSize(W, H);
    Con 2,5 un movil de densidad 3 renderiza 6,25 veces los pixeles logicos; a
    partir de 1,75 la diferencia en un globo con brillos y lineas finas es
    practicamente invisible y el coste de relleno crece con el cuadrado. */
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+renderer.setPixelRatio(Math.min(devicePixelRatio, NIVELES_CALIDAD[nivelInicial()].densidadMax));
 renderer.setClearColor(0x000508, 1);
+// Salida sRGB y sin tone mapping global: el AgX va dentro de los shaders
+// del planeta, la atmósfera y las nubes (ver shaders-tierra.js).
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.NoToneMapping;
+// Con varios pases por fotograma, info se pone a cero a mano al principio
+// de cada uno; si no, solo contaría el último (el pase final).
+renderer.info.autoReset = false;
 const scene  = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(42, W/H, 0.1, 200);
 camera.position.set(0, 0, 2.9);
@@ -253,90 +280,10 @@ const globeGroup = new THREE.Group();
 scene.add(globeGroup);
 
 // ── SHADERS ──
-const VERT = `
-  varying vec2 vUv; varying vec3 vNormal,vWorldPos,vViewDir;
-  void main(){
-    vUv=uv; vec4 wp=modelMatrix*vec4(position,1.);
-    vWorldPos=wp.xyz; vNormal=normalize(normalMatrix*normal);
-    vViewDir=normalize(cameraPosition-wp.xyz);
-    gl_Position=projectionMatrix*viewMatrix*wp;
-  }`;
-
-const FRAG = `
-  uniform sampler2D uTex;
-  uniform sampler2D uTexNight;
-  uniform vec3 uSunDir;
-  uniform float uTime;
-  varying vec2 vUv; varying vec3 vNormal,vWorldPos,vViewDir;
-  float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-  void main(){
-    // ── Day / Night textures ──
-    vec3 dayCol   = texture2D(uTex,      vUv).rgb;
-    vec3 nightCol = texture2D(uTexNight, vUv).rgb;
-
-    // Sun illumination: dot product of surface normal and sun direction
-    float sunDot = dot(vNormal, normalize(uSunDir));
-
-    // Soft terminator transition (-0.18 to +0.22)
-    float dayMix = smoothstep(-0.18, 0.22, sunDot);
-
-    // Boost night lights in dark side
-    vec3 nightBoosted = nightCol * 2.8;
-
-    // Base earth color blend
-    vec3 col = mix(nightBoosted, dayCol, dayMix);
-
-    // ── Specular highlight (ocean glint on day side) ──
-    float spec = pow(max(dot(reflect(-normalize(uSunDir), vNormal), vViewDir), 0.), 48.) * 0.35 * dayMix;
-    col += vec3(1.0, 0.97, 0.9) * spec;
-
-    // ── Atmospheric rim glow ──
-    float fr = pow(1. - clamp(dot(vNormal, vViewDir), 0., 1.), 3.5);
-    // Day side: warm white rim. Night side: faint cyan
-    vec3 rimDay   = vec3(0.7, 0.85, 1.0) * 0.55;
-    vec3 rimNight = vec3(0.0, 1.0, 0.78) * 0.35;
-    col += mix(rimNight, rimDay, dayMix) * fr;
-
-    // ── Subtle AETHER holographic overlays (kept thin over real earth) ──
-    vec3 cyan = vec3(0., 1., .78);
-
-    // Fine lat/lon grid — very subtle
-    float gf = max(step(.97, fract(vUv.y*72.)), step(.97, fract(vUv.x*144.))) * 0.06;
-    float gc = max(step(.93, fract(vUv.y*12.)), step(.93, fract(vUv.x*24.)))  * 0.09;
-    col += cyan * (gf + gc) * (0.4 + 0.6 * (1. - dayMix));  // more visible on night side
-
-    // Scan sweep line
-    float sw = fract(uTime * 0.05);
-    float scan = (1. - smoothstep(0., .004, abs(vUv.y - sw))) * 0.25;
-    col += cyan * scan;
-
-    // Polar aurora shimmer
-    float lat = abs((vUv.y - .5) * 2.);
-    float aurora = smoothstep(.75, 1., lat) * (sin(uTime*.8 + vUv.x*14.) * .5 + .5) * .18;
-    col += vec3(0.2, 0.8, 1.0) * aurora * (1. - dayMix + 0.3);
-
-    // Terminator glow line (thin band at day/night boundary)
-    float termLine = (1. - smoothstep(0., 0.06, abs(sunDot))) * 0.18;
-    col += vec3(1.0, 0.6, 0.3) * termLine;
-
-    gl_FragColor = vec4(col, 1.0);
-  }`;
-
-const ATMOS_V = `varying vec3 vNormal,vWorldPos;
-  void main(){vNormal=normalize(normalMatrix*normal);vWorldPos=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
-const ATMOS_F = `uniform vec3 uColor;uniform float uPow,uOpacity,uTime;
-  varying vec3 vNormal,vWorldPos;
-  void main(){vec3 vd=normalize(cameraPosition-vWorldPos);float fr=pow(1.-clamp(dot(vNormal,vd),0.,1.),uPow);
-  float f=1.+sin(uTime*3.1+vWorldPos.y*8.)*.04;gl_FragColor=vec4(uColor,fr*uOpacity*f);}`;
-
-function makeAtmos(r, pw, op, col) {
-  const m = new THREE.ShaderMaterial({
-    uniforms:{uColor:{value:new THREE.Color(col)},uPow:{value:pw},uOpacity:{value:op},uTime:{value:0}},
-    vertexShader:ATMOS_V, fragmentShader:ATMOS_F,
-    transparent:true, side:THREE.BackSide, blending:THREE.AdditiveBlending, depthWrite:false
-  });
-  return new THREE.Mesh(new THREE.SphereGeometry(r,64,64), m);
-}
+/* El shader del planeta, el de las nubes y el de la atmósfera están en
+   shaders-tierra.js. makeAtmos (tres capas de Fresnel aditivas) no se
+   llamaba desde ningún sitio; la atmósfera es ahora una capa con
+   dispersión de Rayleigh y Mie (crearAtmosfera, más abajo). */
 
 /* buildTex() borrada: no se llamaba desde ningun sitio.
 
@@ -361,7 +308,32 @@ function buildStars() {
   const geo=new THREE.BufferGeometry();
   geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
   geo.setAttribute('color',new THREE.BufferAttribute(col,3));
-  scene.add(new THREE.Points(geo,new THREE.PointsMaterial({vertexColors:true,size:.09,transparent:true,opacity:.65,sizeAttenuation:true,blending:THREE.AdditiveBlending,depthWrite:false})));
+  estrellas = new THREE.Points(geo,new THREE.PointsMaterial({vertexColors:true,size:.09,transparent:true,opacity:.65,sizeAttenuation:true,blending:THREE.AdditiveBlending,depthWrite:false}));
+  scene.add(estrellas);
+}
+let estrellas = null;
+
+// ── ATMÓSFERA ──
+const RADIO_ATMOSFERA = 1.06;
+let atmosfera = null;
+function crearAtmosfera(){
+  const mat = new THREE.ShaderMaterial({
+    uniforms: {
+      uSunDir: { value: new THREE.Vector3(1, 0.3, 0).normalize() },
+      uCentro: { value: new THREE.Vector3(0, 0, -2.9) },
+      uRp: { value: 1.0 },
+      uRa: { value: RADIO_ATMOSFERA },
+      uMuestras: { value: NIVELES_CALIDAD[nivelInicial()].atmosfera },
+      uSol: { value: 22.0 },
+      uExposicion: { value: 1.0 },
+      uSobreDisco: { value: 0.15 },
+    },
+    vertexShader: ATMOS_VERT, fragmentShader: ATMOS_FRAG,
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+  });
+  atmosfera = new THREE.Mesh(new THREE.SphereGeometry(RADIO_ATMOSFERA, 96, 64), mat);
+  atmosfera.renderOrder = -1;
+  scene.add(atmosfera);
 }
 
 // ── GEO UTIL ──
@@ -448,6 +420,7 @@ const PULSO_FRAG = `
   varying float vAlpha;
   void main(){
     gl_FragColor = vec4(vColor, uOpacidad * vAlpha);
+    #include <colorspace_fragment>
   }`;
 
 /** Los materiales de pulso, para poder actualizar uTime en el bucle. */
@@ -577,6 +550,31 @@ const ARC_CFG = {
 };
 const ARC_CFG_DEFAULT = { convoy:3, speedBase:0.22, speedJitter:0.10, pSize:0.0045, lineOp:0.45, glowOp:0.12, trail:8, h:1.48 };
 
+/* Pulsos que recorren los arcos. En vez de añadir mallas (el globo está
+   cerca del tope de objetos de tests/rendimiento.mjs), la propia línea
+   lleva su posición a lo largo del arco (aT, de 0 a 1) y el fragment
+   shader la ilumina donde pasa el pulso. Todas comparten programa
+   (customProgramCacheKey) y el reloj (uPulsoT); cada arco, su velocidad
+   y su desfase. */
+const relojPulsos = { value: 0 };
+function conPulso(mat, velocidad, desfase){
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.uPulsoT = relojPulsos;
+    sh.uniforms.uPulsoVel = { value: velocidad };
+    sh.uniforms.uPulsoDesfase = { value: desfase };
+    sh.vertexShader = 'attribute float aT;\nvarying float vT;\n' + sh.vertexShader
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n  vT = aT;');
+    sh.fragmentShader = 'uniform float uPulsoT;\nuniform float uPulsoVel;\nuniform float uPulsoDesfase;\nvarying float vT;\n' + sh.fragmentShader
+      .replace('vec4 diffuseColor = vec4( diffuse, opacity );',
+        'float fasePulso = fract(uPulsoT * uPulsoVel + uPulsoDesfase);\n'
+        + '  float dPulso = vT - fasePulso;\n'
+        + '  float pulso = exp(-dPulso * dPulso * 1400.0);\n'
+        + '  vec4 diffuseColor = vec4( diffuse * (1.0 + 1.6 * pulso), min(1.0, opacity * (1.0 + 2.2 * pulso)) );');
+  };
+  mat.customProgramCacheKey = () => 'arco-pulso';
+  return mat;
+}
+
 function buildArcs(){
   TENSION_ARCS.forEach((arc,idx)=>{
     const from = COUNTRIES_DEDUP.find(c=>c.iso===isoDeExtremo(arc.a));
@@ -594,8 +592,10 @@ function buildArcs(){
     const makeLine = (opacity) => {
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(pts.flatMap(p=>[p.x,p.y,p.z])),3));
+      geo.setAttribute('aT',new THREE.BufferAttribute(new Float32Array(pts.map((_p,i)=>i/(pts.length-1))),1));
       geo.setDrawRange(0,0);
-      const mat = new THREE.LineBasicMaterial({color:arc.col,transparent:true,opacity,blending:THREE.AdditiveBlending,depthWrite:false});
+      const mat = conPulso(new THREE.LineBasicMaterial({color:arc.col,transparent:true,opacity,blending:THREE.AdditiveBlending,depthWrite:false}),
+        0.18 + cfg.speedBase * 0.4, (idx * 0.618) % 1);
       const line = new THREE.Line(geo,mat); line.visible=false; globeGroup.add(line); return line;
     };
     const line = makeLine(0);
@@ -923,6 +923,10 @@ let isDrag=false, autoRot=true, prevX=0, prevY=0;
 let rotY=0.4, rotX=0.15, tRotY=0.4, tRotX=0.15;
 let resumeTimer=null, didDrag=false;
 
+const consultaMovimiento = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+/** prefers-reduced-motion: sin grano (y, más adelante, sin intro ni vuelos). */
+export function sinMovimiento(){ return !!(consultaMovimiento && consultaMovimiento.matches); }
+
 window.addEventListener('mousemove',e=>{
   mouse.x=(e.clientX/innerWidth)*2-1;
   mouse.y=-(e.clientY/innerHeight)*2+1;
@@ -987,14 +991,138 @@ function capaBajoElPuntero(){
 }
 
 // ── ANIMATE ──
-let globeMat;
-const clock3=new THREE.Clock();
-// Sun direction rotates slowly (full orbit ~120s)
+let globeMat, nubesMat = null, nubesMalla = null;
+const clock3=new THREE.Timer();
+// El sol gira despacio: una vuelta cada 120 s.
 const sunDir = new THREE.Vector3(1, 0.3, 0).normalize();
 
 /** Pase de render alternativo, o null para el render normal (ver animate). */
 let renderPass = null;
 
+/* ── Calidad ──────────────────────────────────────────────────────────────
+   Arranca en «medio». Durante los primeros 3 s se guardan las duraciones de
+   fotograma y se elige el nivel (calidad.js: mediana, descartando los
+   primeros); después se mide en ventanas de 2 s y se ajusta con
+   histéresis. ?calidad=alto|medio|bajo lo fija (pruebas y capturas). */
+const calidadForzada = (() => {
+  try { const q = new URLSearchParams(location.search).get('calidad'); return NIVELES_CALIDAD[q] ? q : null; }
+  catch (_e) { return null; }
+})();
+const calidad = {
+  nombre: calidadForzada || nivelInicial(),
+  forzada: calidadForzada,
+  movil: esMovil({ ancho: Math.min(innerWidth, innerHeight) < 500 ? 500 : innerWidth,
+    punteroGrueso: typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches }),
+  muestras: [], sumaMs: 0, elegida: !!calidadForzada,
+  ventana: { n: 0, ms: 0 }, estado: null,
+  fpsInicial: null, cambios: [],
+};
+let postRoto = false;
+let post = null;
+let vista = 0;
+/** Modo de vista (modo-vista.js): 0 normal, 1 FLIR, 2 nocturna. */
+export function fijarVista(n){ vista = n | 0; }
+
+function nivelActual(){
+  const n = NIVELES_CALIDAD[calidad.nombre];
+  // Sin coma flotante de 16 bits no hay bloom (UnrealBloomPass la usa).
+  return post && !post.hdr ? { ...n, bloom: false } : n;
+}
+
+function medirCalidad(dtMs){
+  if (calidad.forzada || !(dtMs > 0) || dtMs > 1000) return;
+  if (!calidad.elegida) {
+    calidad.muestras.push(dtMs);
+    calidad.sumaMs += dtMs;
+    if (calidad.sumaMs >= 3000) {
+      calidad.elegida = true;
+      const med = calidad.muestras.slice(10).sort((a, b) => a - b);
+      calidad.fpsInicial = med.length ? Math.round(1000 / med[med.length >> 1]) : null;
+      aplicarCalidad(elegirCalidad(calidad.muestras, { movil: calidad.movil }), 'medida inicial');
+      calidad.estado = { nivel: calidad.nombre, lentas: 0, rapidas: 0, techo: calidad.movil ? 'medio' : 'alto' };
+    }
+    return;
+  }
+  calidad.ventana.n += 1;
+  calidad.ventana.ms += dtMs;
+  if (calidad.ventana.ms >= 2000) {
+    const fps = calidad.ventana.n * 1000 / calidad.ventana.ms;
+    calidad.ventana = { n: 0, ms: 0 };
+    calidad.estado = ajustarCalidad({ ...calidad.estado, nivel: calidad.nombre }, fps, { movil: calidad.movil });
+    if (calidad.estado.nivel !== calidad.nombre) aplicarCalidad(calidad.estado.nivel, `ajuste (${fps.toFixed(0)} fps)`);
+  }
+}
+
+const texturas = { dia: {}, noche: {}, nubes: {}, agua: null };
+const cargadorTex = new THREE.TextureLoader();
+function cargarTex(url, srgb){
+  return new Promise((res, rej) => {
+    cargadorTex.load(url, (t) => {
+      t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+      res(t);
+    }, undefined, rej);
+  });
+}
+const URL_TEX = {
+  dia: { '4k': earthDayUrl, '2k': earthDay2kUrl },
+  noche: { '4k': earthNightUrl, '2k': earthNight2kUrl },
+  nubes: { hd: earthCloudsUrl, '1k': earthClouds1kUrl },
+};
+/** Pone las texturas del nivel; las que faltan se cargan y entran al llegar. */
+async function texturasDeNivel(n){
+  if (!globeMat) return;
+  const poner = async (tipo, res, alCargar) => {
+    try {
+      if (!texturas[tipo][res]) texturas[tipo][res] = await cargarTex(URL_TEX[tipo][res], true);
+      if (calidad.nombre && NIVELES_CALIDAD[calidad.nombre] === n) alCargar(texturas[tipo][res]);
+    } catch (err) { console.warn('AETHER Globe: textura no disponible', tipo, res, err); }
+  };
+  await Promise.all([
+    poner('dia', n.texturas, (t) => { globeMat.uniforms.uTex.value = t; }),
+    poner('noche', n.texturas, (t) => { globeMat.uniforms.uTexNight.value = t; }),
+    nubesMat ? poner('nubes', n.nubes, (t) => { nubesMat.uniforms.uNubes.value = t; globeMat.uniforms.uNubes.value = t; }) : null,
+  ]);
+}
+
+function aplicarCalidad(nombre, motivo){
+  if (!NIVELES_CALIDAD[nombre]) return;
+  const cambia = nombre !== calidad.nombre;
+  calidad.nombre = nombre;
+  if (cambia || motivo) calidad.cambios.push({ nivel: nombre, motivo: motivo || '', t: Math.round(performance.now()) });
+  const n = NIVELES_CALIDAD[nombre];
+  renderer.setPixelRatio(Math.min(devicePixelRatio, n.densidadMax));
+  renderer.setSize(innerWidth, innerHeight);
+  if (atmosfera) atmosfera.material.uniforms.uMuestras.value = n.atmosfera;
+  texturasDeNivel(n);
+}
+
+/* Un shader que no compila no lanza: three lo registra y pinta en negro.
+   Se engancha aquí para soltar el post-proceso y bajar a «bajo», que es el
+   render directo de siempre. */
+renderer.debug.onShaderError = (gl, programa, vs, fs) => {
+  console.warn('AETHER Globe: un shader no compila; se vuelve al render directo.',
+    gl.getProgramInfoLog(programa), gl.getShaderInfoLog(vs), gl.getShaderInfoLog(fs));
+  postRoto = true;
+  calidad.forzada = 'bajo';
+  aplicarCalidad('bajo', 'shader con error');
+};
+
+function crearPost(){
+  if (post || postRoto) return;
+  try {
+    const hdr = admiteHDR(renderer);
+    post = crearPostproceso(renderer, { glslVista: GLSL_VISTA, hdr });
+  } catch (err) {
+    console.warn('AETHER Globe: sin post-proceso:', err);
+    postRoto = true;
+  }
+}
+
+function renderDirecto(){
+  renderer.setRenderTarget(null);
+  renderer.render(scene, camera);
+}
 
 /**
  * Un fotograma del globo.
@@ -1005,26 +1133,38 @@ let renderPass = null;
  * admite setAnimationLoop(null) para soltarlo de verdad cuando la pestana
  * deja de verse.
  */
-function animate(){
+function animate(marca){
+  renderer.info.reset();
   for (const hook of beforeFrameHooks) {
     try { hook(); } catch (err) { /* un hook no debe tumbar el bucle */ }
   }
-  const dt=clock3.getDelta(), t=clock3.elapsedTime;
+  clock3.update(marca);
+  const dt = Math.min(clock3.getDelta(), 0.25), t = clock3.getElapsed();
+  medirCalidad(dt * 1000);
+  const f60 = dt * 60;
+  const sa = t * (Math.PI * 2 / 120);
+  sunDir.set(Math.cos(sa), 0.28, Math.sin(sa)).normalize();
+  const nubesRot = t * 0.004;
   if(globeMat) {
     globeMat.uniforms.uTime.value=t;
-    // Rotate sun slowly — full orbit every 120s
-    const sa = t * (Math.PI * 2 / 120);
-    sunDir.set(Math.cos(sa), 0.28, Math.sin(sa)).normalize();
     globeMat.uniforms.uSunDir.value.copy(sunDir);
+    globeMat.uniforms.uNubesRot.value = nubesRot;
   }
-  globeGroup.children.forEach(c=>{ if(c.userData.isCloud) c.rotation.y = t*0.00018; });
-  if(autoRot) tRotY+=.00065;
-  rotY+=(tRotY-rotY)*.055; rotX+=(tRotX-rotX)*.055;
+  if (nubesMalla) { nubesMalla.rotation.y = nubesRot; nubesMat.uniforms.uSunDir.value.copy(sunDir); }
+  if (atmosfera) {
+    atmosfera.material.uniforms.uSunDir.value.copy(sunDir);
+    atmosfera.material.uniforms.uCentro.value.set(0, 0, -camera.position.z);
+  }
+
+  if(autoRot) tRotY += .00065 * f60;
+  const k = 1 - Math.pow(1 - .055, f60);
+  rotY += (tRotY - rotY) * k; rotX += (tRotX - rotX) * k;
   globeGroup.rotation.y=rotY; globeGroup.rotation.x=rotX;
   /* T30 · El latido de los anillos lo calcula el shader con la fase de cada
      instancia. Aqui solo se mueve el reloj: tres asignaciones por fotograma
      en vez de 633 escalas y 633 opacidades. */
   for(const mat of materialesPulso) mat.uniforms.uTime.value = t;
+  relojPulsos.value = t;
 
   /* T30 · Un raycast por fotograma como maximo, y solo si el puntero se ha
      movido desde el ultimo. */
@@ -1036,13 +1176,28 @@ function animate(){
   updateArcs(dt);
   drawLabels();
   drawReticle(dt);
+
+  const nivel = nivelActual();
   if(renderPass){
-    // Modo de vista (FLIR / visión nocturna, ver modo-vista.js). Si el pase
-    // falla, se suelta y se vuelve al render normal en este mismo fotograma.
+    // Pase externo (setRenderPass). Si falla, se suelta.
     try { renderPass(renderer, scene, camera, t); }
-    catch (err) { console.warn('AETHER Globe: modo de vista desactivado:', err); renderPass = null; renderer.render(scene,camera); }
+    catch (err) { console.warn('AETHER Globe: pase externo desactivado:', err); renderPass = null; renderDirecto(); }
+    return;
+  }
+  if ((nivel.post || vista > 0) && !postRoto) crearPost();
+  if (post && !postRoto && (nivel.post || vista > 0)) {
+    // Si el post-proceso falla, se suelta y se vuelve al render directo en
+    // este mismo fotograma, como hacía el modo de vista.
+    try {
+      post.render({ escena: scene, camara: camera, t, nivel, modo: vista, sinMovimiento: sinMovimiento(),
+        brillo: { ocultar: [estrellas, atmosfera, nubesMalla], globeMat } });
+    } catch (err) {
+      console.warn('AETHER Globe: post-proceso desactivado:', err);
+      postRoto = true;
+      renderDirecto();
+    }
   } else {
-    renderer.render(scene,camera);
+    renderDirecto();
   }
 }
 
@@ -1051,73 +1206,72 @@ async function init(){
   prog(5,'Inicializando motor 3D...');
   updateStats();
   buildStars();
+  crearAtmosfera();
   prog(18,'Cargando texturas NASA Blue Marble...');
 
-  // Load NASA Day + Night textures via Three.js TextureLoader
-  const loader = new THREE.TextureLoader();
-  loader.crossOrigin = 'anonymous';
-
-  const loadTex = (url) => new Promise((res, rej) => {
-    loader.load(url, t => {
-      t.anisotropy = renderer.capabilities.getMaxAnisotropy();
-      res(t);
-    }, undefined, rej);
-  });
-
-  // T16: texturas autoalojadas. Venian de unpkg.com, que ademas de ser una
-  // dependencia de terceros en el camino critico del render obligaba a abrir
-  // img-src a ese dominio. WebP: dia 1.428 -> 584 KB, noche 698 -> 264 KB.
-  const DAY_URL   = earthDayUrl;
-  const NIGHT_URL = earthNightUrl;
-  // T15: la textura de nubes iba aqui en base64, 479 kB de texto dentro del
-  // JavaScript, duplicando byte a byte assets/img/earth-clouds.png, que ya
-  // estaba en el repositorio y en el precache. Ahora se carga del fichero.
-  const CLOUDS_URL = earthCloudsUrl;
-
-  let texDay, texNight, texClouds;
+  // T16: texturas autoalojadas (antes venían de unpkg.com). Fase de imagen:
+  // dos resoluciones, 4k para el nivel alto y 2k para medio y bajo; se
+  // carga la del nivel de arranque y la otra solo si el nivel cambia.
+  const n0 = NIVELES_CALIDAD[calidad.nombre];
+  const negro = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1);
+  negro.needsUpdate = true;
+  let texDay, texNight, texClouds = null, texAgua = negro;
   try {
     prog(30, 'Descargando textura diurna NASA...');
-    texDay = await loadTex(DAY_URL);
+    texDay = texturas.dia[n0.texturas] = await cargarTex(URL_TEX.dia[n0.texturas], true);
     prog(50, 'Descargando textura nocturna NASA...');
-    texNight = await loadTex(NIGHT_URL);
+    texNight = texturas.noche[n0.texturas] = await cargarTex(URL_TEX.noche[n0.texturas], true);
     prog(62, 'Descargando capa de nubes...');
-    try { texClouds = await loadTex(CLOUDS_URL); }
+    try { texClouds = texturas.nubes[n0.nubes] = await cargarTex(URL_TEX.nubes[n0.nubes], true); }
     catch(e){ texClouds = null; console.warn('AETHER Globe: no se pudo cargar la textura de nubes', e); }
+    try { texAgua = texturas.agua = await cargarTex(earthWaterUrl, false); }
+    catch(e){ console.warn('AETHER Globe: sin máscara de agua; sin reflejo del sol', e); }
   } catch(e){
     // Fallback: procedural canvas texture
     prog(45, 'Fallback: textura procedural...');
     const fc=document.createElement('canvas'); fc.width=2048; fc.height=1024;
     const fx=fc.getContext('2d'); fx.fillStyle='#001418'; fx.fillRect(0,0,2048,1024);
     texDay   = new THREE.CanvasTexture(fc);
+    texDay.colorSpace = THREE.SRGBColorSpace;
     texNight = texDay;
     texClouds = null;
   }
   prog(65,'Compilando shaders Day/Night...');
   globeMat=new THREE.ShaderMaterial({
     uniforms:{
-      uTex:     { value: texDay },
-      uTexNight:{ value: texNight },
-      uSunDir:  { value: sunDir.clone() },
-      uTime:    { value: 0 }
+      uTex:        { value: texDay },
+      uTexNight:   { value: texNight },
+      uAgua:       { value: texAgua },
+      uNubes:      { value: texClouds || negro },
+      uHayNubes:   { value: texClouds ? 1 : 0 },
+      uSunDir:     { value: sunDir.clone() },
+      uTime:       { value: 0 },
+      uNubesRot:   { value: 0 },
+      uExposicion: { value: 1.35 },
+      uLuces:      { value: 1.0 },
+      uModoBrillo: { value: 0 },
     },
-    vertexShader:VERT, fragmentShader:FRAG, transparent:false
+    vertexShader:TIERRA_VERT, fragmentShader:TIERRA_FRAG, transparent:false
   });
   const globe=new THREE.Mesh(new THREE.SphereGeometry(1.,128,128),globeMat);
   globeGroup.add(globe);
 
-  // Cloud layer (semi-transparent sphere slightly larger)
+  // Nubes: una esfera algo mayor, iluminada por el sol, que deriva despacio.
+  // El planeta lee la misma textura con el mismo giro para su sombra.
   if(texClouds){
-    const cloudMat = new THREE.MeshPhongMaterial({
-      map: texClouds,
-      transparent: true,
-      opacity: 0.38,
-      depthWrite: false,
-      blending: THREE.NormalBlending,
+    nubesMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uNubes: { value: texClouds },
+        uSunDir: { value: sunDir.clone() },
+        uExposicion: { value: 1.35 },
+        uOpacidad: { value: 0.5 },
+      },
+      vertexShader: NUBES_VERT, fragmentShader: NUBES_FRAG,
+      transparent: true, depthWrite: false,
     });
-    const cloudMesh = new THREE.Mesh(new THREE.SphereGeometry(1.008, 64, 64), cloudMat);
-    globeGroup.add(cloudMesh);
-    // animate clouds slightly slower than globe
-    cloudMesh.userData.isCloud = true;
+    nubesMalla = new THREE.Mesh(new THREE.SphereGeometry(1.008, 64, 64), nubesMat);
+    nubesMalla.userData.isCloud = true;
+    globeGroup.add(nubesMalla);
   }
 
   prog(88,'Posicionando marcadores de riesgo...');
@@ -1125,16 +1279,22 @@ async function init(){
   prog(93,'Construyendo red de tensiones...');
   buildArcs();
   prog(100,'Sistema AETHER en línea.');
+  if (calidadForzada) aplicarCalidad(calidadForzada, 'forzada por la URL');
   setTimeout(()=>{
     document.getElementById('loading').classList.add('fade');
     setTimeout(()=>{ document.getElementById('loading').style.display='none'; },900);
     startRenderLoop();
+    for (const fn of alArrancar) { try { fn(); } catch (err) { console.warn('AETHER Globe: arranque', err); } }
   },600);
 }
+/** Funciones que corren cuando el globo empieza a pintarse (la intro). */
+const alArrancar = [];
+export function registerOnStart(fn){ if (typeof fn === 'function') alArrancar.push(fn); }
 
 window.addEventListener('resize',()=>{
   const w=innerWidth,h=innerHeight;
   camera.aspect=w/h; camera.updateProjectionMatrix();
+  // Los destinos del post-proceso se ajustan solos al tamaño del lienzo.
   renderer.setSize(w,h);
   lblCanvas.width=w; lblCanvas.height=h;
 });
@@ -1559,7 +1719,7 @@ export function stopRenderLoop(){ renderer.setAnimationLoop(null); }
 
 onVisibilityChange((hidden) => {
   if (hidden) { stopRenderLoop(); return; }
-  clock3.getDelta();
+  clock3.reset();
   startRenderLoop();
 });
 
@@ -1573,7 +1733,17 @@ window.__AETHER_GLOBE_DIAG__ = { renderer, scene, camera, globeGroup, dotMeshes,
   get dotInstances(){ return dotInstances; },
   get info(){ return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
                        geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures,
-                       hijos: globeGroup.children.length }; } };
+                       hijos: globeGroup.children.length }; },
+  /* Fase de imagen · nivel de calidad y estado del post-proceso. */
+  get calidad(){ return calidad.nombre; },
+  get calidadDetalle(){
+    return { nivel: calidad.nombre, forzada: calidad.forzada, movil: calidad.movil, fpsInicial: calidad.fpsInicial,
+             cambios: calidad.cambios.slice(), post: !!post && !postRoto && (NIVELES_CALIDAD[calidad.nombre].post || vista > 0),
+             postRoto, hdr: post ? post.hdr : null, densidad: renderer.getPixelRatio(), vista };
+  },
+  get post(){ return post; },
+  fijarCalidad(n){ if (NIVELES_CALIDAD[n]) { calidad.forzada = n; aplicarCalidad(n, 'forzada desde diagnóstico'); } },
+};
 
 window.__AETHER_GLOBE__ = Object.freeze({
   COUNTRIES: COUNTRIES_DEDUP,

@@ -1,0 +1,246 @@
+/**
+ * AETHER Globe · post-proceso de cine.
+ *
+ * Cadena, por fotograma:
+ *
+ *   1. Pase de brillo, a media resolución: la escena sin estrellas,
+ *      atmósfera ni nubes, con el planeta en «solo luces» (luces de ciudad,
+ *      y tapa lo de detrás). Quedan las luces nocturnas, los marcadores,
+ *      los arcos y las ondas: es el bloom SELECTIVO.
+ *   2. UnrealBloomPass de three sobre ese pase. Se usa solo su difuminado:
+ *      el resultado limpio queda en renderTargetsHorizontal[0] antes de que
+ *      lo mezcle con la entrada.
+ *   3. La escena completa en un destino HDR (HalfFloat), con multimuestreo
+ *      en el nivel alto (antialias: true no se aplica a un render target).
+ *   4. Un único pase final a pantalla: escena + bloom, codificación sRGB,
+ *      y después el modo de vista (FLIR / nocturna, modo-vista.js) o, en
+ *      NORMAL, el acabado de cine: aberración cromática, viñeta y grano.
+ *
+ * No se usa EffectComposer ni OutputPass: con un solo pase final se ahorra
+ * una copia a pantalla completa por cada efecto, y la conversión a sRGB es
+ * la misma línea que haría OutputPass (sin tone mapping, que va en los
+ * shaders del planeta; ver shaders-tierra.js).
+ *
+ * El bloom va ALREDEDOR de lo que brilla, no encima. Sumado sobre el propio
+ * marcador recortaba los canales (INCENDIO ya tiene el rojo casi a 1) y
+ * cambiaba el tono hasta 9°; con deuteranopía juntaba SISMO e INCENDIO.
+ * Por eso el pase final lo multiplica por (1 − máscara), y la máscara es
+ * el propio pase de brillo: donde hay marcador, arco u onda, el píxel
+ * queda con su color exacto y el resplandor solo se ve fuera.
+ * tests/unit/color-globo.test.mjs lo comprueba con la simulación de
+ * deuteranopía y protanopía.
+ */
+import * as THREE from 'three';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+
+/** Ajustes del acabado, a mano desde la consola: __AETHER_GLOBE_DIAG__.post.ajustes */
+export const AJUSTES_POR_DEFECTO = {
+  bloomFuerza: 0.55,
+  bloomRadio: 0.35,
+  grano: 0.035,
+  vineta: 0.35,
+  aberracion: 0.0035,
+};
+
+/** La máscara del bloom: de nada a todo entre estos dos niveles del pase de brillo (lineal). */
+export const MASCARA_BRILLO = [0.02, 0.15];
+
+const VERT = `
+  varying vec2 vUv;
+  void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+
+function fragFinal(glslVista) {
+  return `
+  uniform sampler2D tEscena;
+  uniform sampler2D tBrillo;
+  uniform sampler2D tFuente;
+  uniform vec2 uRes;
+  uniform float uTiempo;
+  uniform float uFuerzaBrillo;
+  uniform float uGrano;
+  uniform float uVineta;
+  uniform float uAberracion;
+  uniform int uModo;
+  varying vec2 vUv;
+
+  float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+  vec3 aSrgb(vec3 c){
+    c = clamp(c, 0.0, 1.0);
+    return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
+  }
+  vec3 lineal(vec2 uv){
+    vec3 f = texture2D(tFuente, uv).rgb;
+    float m = smoothstep(${MASCARA_BRILLO[0].toFixed(3)}, ${MASCARA_BRILLO[1].toFixed(3)}, max(f.r, max(f.g, f.b)));
+    vec3 b = texture2D(tBrillo, uv).rgb;
+    // FLIR y nocturna amplifican las sombras: el velo tenue que deja el
+    // bloom en todo el cielo se vería como un fondo violeta o verde. En
+    // esos modos solo cuenta el resplandor de verdad.
+    if (uModo > 0) b = max(b - 0.008, 0.0) * 0.7;
+    return texture2D(tEscena, uv).rgb + b * uFuerzaBrillo * (1.0 - m);
+  }
+  /* Lo que se vería en pantalla en ese punto, ya en sRGB: es lo que leen
+     los modos de vista, igual que antes leían el render normal. */
+  vec3 muestra(vec2 uv){ return aSrgb(lineal(uv)); }
+
+  ${glslVista}
+
+  void main(){
+    if (uModo > 0) { gl_FragColor = vec4(aplicarVista(vUv, uModo), 1.0); return; }
+    vec2 dir = vUv - 0.5;
+    float k = uAberracion * dot(dir, dir) * 4.0;
+    vec3 c;
+    if (k > 0.0) {
+      c = vec3(lineal(vUv + dir * k).r, lineal(vUv).g, lineal(vUv - dir * k).b);
+    } else {
+      c = lineal(vUv);
+    }
+    c = aSrgb(c);
+    float r = length(dir * vec2(uRes.x / uRes.y, 1.0));
+    c *= mix(1.0, smoothstep(1.05, 0.30, r), uVineta);
+    c += (hash(vUv * uRes + fract(uTiempo * 7.0) * 113.0) - 0.5) * uGrano;
+    gl_FragColor = vec4(c, 1.0);
+  }`;
+}
+
+/**
+ * renderer      el WebGLRenderer del globo
+ * glslVista     GLSL que define vec3 aplicarVista(vec2 uv, int modo), con
+ *               muestra(uv), uRes y uTiempo disponibles
+ */
+export function crearPostproceso(renderer, { glslVista, hdr = true }) {
+  // Sin coma flotante de 16 bits se usa 8 bits y no hay bloom.
+  const tipo = hdr ? THREE.HalfFloatType : THREE.UnsignedByteType;
+  const tam = new THREE.Vector2();
+  const ajustes = { ...AJUSTES_POR_DEFECTO };
+  let rtEscena = null, rtBrillo = null, bloom = null, msaa = -1;
+  const negro = new THREE.Color(0, 0, 0);
+  const fondo = new THREE.Color();
+
+  const material = new THREE.ShaderMaterial({
+    uniforms: {
+      tEscena: { value: null },
+      tBrillo: { value: null },
+      tFuente: { value: null },
+      uRes: { value: new THREE.Vector2(1, 1) },
+      uTiempo: { value: 0 },
+      uFuerzaBrillo: { value: 0 },
+      uGrano: { value: 0 },
+      uVineta: { value: 0 },
+      uAberracion: { value: 0 },
+      uModo: { value: 0 },
+    },
+    vertexShader: VERT,
+    fragmentShader: fragFinal(glslVista),
+    depthTest: false,
+    depthWrite: false,
+  });
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
+  quad.frustumCulled = false;
+  const escenaQuad = new THREE.Scene();
+  escenaQuad.add(quad);
+  const camQuad = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  // Textura negra de 1×1 para cuando no hay bloom.
+  const sinBrillo = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
+  sinBrillo.needsUpdate = true;
+
+  function preparar(nivel) {
+    renderer.getDrawingBufferSize(tam);
+    const w = Math.max(1, tam.x), h = Math.max(1, tam.y);
+    const muestras = nivel.msaa || 0;
+    if (!rtEscena || muestras !== msaa) {
+      if (rtEscena) rtEscena.dispose();
+      rtEscena = new THREE.WebGLRenderTarget(w, h, { type: tipo, samples: muestras, depthBuffer: true });
+      msaa = muestras;
+    } else if (rtEscena.width !== w || rtEscena.height !== h) {
+      rtEscena.setSize(w, h);
+    }
+    if (nivel.bloom && hdr) {
+      const bw = Math.max(1, Math.round(w / 2)), bh = Math.max(1, Math.round(h / 2));
+      if (!rtBrillo) {
+        rtBrillo = new THREE.WebGLRenderTarget(bw, bh, { type: THREE.HalfFloatType, depthBuffer: true });
+        bloom = new UnrealBloomPass(new THREE.Vector2(bw, bh), ajustes.bloomFuerza, ajustes.bloomRadio, 0);
+        // Que no sume el resultado sobre la entrada: rtBrillo se queda con
+        // el pase de brillo limpio, que es la máscara del pase final.
+        bloom.copyUniforms.opacity.value = 0;
+      } else if (rtBrillo.width !== bw || rtBrillo.height !== bh) {
+        rtBrillo.setSize(bw, bh);
+        bloom.setSize(bw, bh);
+      }
+    }
+    material.uniforms.uRes.value.set(w, h);
+  }
+
+  /**
+   * escena, camara      los del globo
+   * t                   segundos
+   * nivel               NIVELES_CALIDAD[...]
+   * modo                0 normal, 1 FLIR, 2 nocturna
+   * brillo              { ocultar: [objetos], globeMat }  para el pase de brillo
+   * sinMovimiento       prefers-reduced-motion: sin grano
+   */
+  function render({ escena, camara, t, nivel, modo, brillo, sinMovimiento }) {
+    preparar(nivel);
+    const autoClear = renderer.autoClear;
+    renderer.autoClear = true;
+    renderer.getClearColor(fondo);
+    const alfa = renderer.getClearAlpha();
+
+    let texBrillo = sinBrillo;
+    let texFuente = sinBrillo;
+    if (nivel.bloom && hdr && bloom) {
+      const visibles = brillo.ocultar.map((o) => o && o.visible);
+      brillo.ocultar.forEach((o) => { if (o) o.visible = false; });
+      if (brillo.globeMat) brillo.globeMat.uniforms.uModoBrillo.value = 1;
+      renderer.setClearColor(negro, 1);
+      renderer.setRenderTarget(rtBrillo);
+      renderer.clear();
+      renderer.render(escena, camara);
+      if (brillo.globeMat) brillo.globeMat.uniforms.uModoBrillo.value = 0;
+      brillo.ocultar.forEach((o, i) => { if (o) o.visible = visibles[i]; });
+      renderer.setClearColor(fondo, alfa);
+      bloom.strength = ajustes.bloomFuerza;
+      bloom.radius = ajustes.bloomRadio;
+      bloom.threshold = 0;
+      bloom.render(renderer, null, rtBrillo, 0, false);
+      texBrillo = bloom.renderTargetsHorizontal[0].texture;
+      texFuente = rtBrillo.texture;
+    }
+
+    renderer.setRenderTarget(rtEscena);
+    renderer.clear();
+    renderer.render(escena, camara);
+
+    const u = material.uniforms;
+    u.tEscena.value = rtEscena.texture;
+    u.tBrillo.value = texBrillo;
+    u.tFuente.value = texFuente;
+    u.uTiempo.value = t || 0;
+    u.uModo.value = modo || 0;
+    u.uFuerzaBrillo.value = nivel.bloom && hdr ? 1 : 0;
+    u.uGrano.value = nivel.grano && !sinMovimiento ? ajustes.grano : 0;
+    u.uVineta.value = nivel.vineta ? ajustes.vineta : 0;
+    u.uAberracion.value = nivel.aberracion ? ajustes.aberracion : 0;
+    renderer.setRenderTarget(null);
+    renderer.render(escenaQuad, camQuad);
+    renderer.autoClear = autoClear;
+  }
+
+  function liberar() {
+    if (rtEscena) rtEscena.dispose();
+    if (rtBrillo) rtBrillo.dispose();
+    if (bloom) bloom.dispose();
+    material.dispose();
+    quad.geometry.dispose();
+    sinBrillo.dispose();
+    rtEscena = rtBrillo = bloom = null;
+  }
+
+  return { render, liberar, ajustes, hdr };
+}
+
+/** ¿Se puede renderizar a coma flotante de 16 bits en este contexto? */
+export function admiteHDR(renderer) {
+  const ext = renderer.extensions;
+  if (!renderer.capabilities.isWebGL2) return false;
+  return ext.has('EXT_color_buffer_half_float') || ext.has('EXT_color_buffer_float');
+}
