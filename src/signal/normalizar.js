@@ -222,13 +222,33 @@ export function normalizarGDELT(d, indiceConsulta, ahora = Date.now()) {
 }
 
 /**
- * El lugar de un brote, del título de la OMS («Avian Influenza A(H5N1) -
- * Cambodia» → «Camboya»; «Mpox - Multi-country» → «Varios países»).
+ * El lugar de un brote tal como lo escribe la OMS, tras el guion del
+ * título: «Avian Influenza A(H5N1) - Cambodia», «MERS – Qatar», «Ebola
+ * disease caused by Bundibugyo virus- Democratic Republic of the Congo».
+ * Vacío si no hay o si no es un lugar («… Activities – 2026»).
+ */
+export function lugarOMSOriginal(titulo) {
+  const partes = String(titulo || '').split(/\s*[–—]\s*|\s+-\s+|-\s+/);
+  const t = partes.slice(1).join(' - ').trim();
+  return /[A-Za-z]/.test(t) ? t : '';
+}
+
+const REGIONES_OMS = {
+  african: 'África', americas: 'las Américas', 'eastern mediterranean': 'el Mediterráneo Oriental',
+  european: 'Europa', 'south east asia': 'Asia Sudoriental', 'western pacific': 'el Pacífico Occidental',
+};
+
+/**
+ * El lugar de un brote en español: «Camboya», «Varios países», «Región de
+ * África de la OMS», o «Global» si el título no nombra ninguno.
  */
 export function lugarOMS(titulo) {
-  const t = String(titulo || '').split(' - ').slice(1).join(' - ').trim();
+  const t = lugarOMSOriginal(titulo);
   if (!t) return 'Global';
   if (/^multi[- ]?countr(y|ies)$/i.test(t)) return 'Varios países';
+  const r = /^WHO\s+(.+?)\s+Region$/i.exec(t);
+  const reg = r && REGIONES_OMS[r[1].toLowerCase().replace(/-/g, ' ')];
+  if (reg) return `Región de ${reg} de la OMS`;
   return t.split(',').map((x) => traducirPais(x.trim())).join(', ');
 }
 
@@ -270,7 +290,7 @@ export function normalizarWHO(d, ahora = Date.now()) {
       cat: 'health',
       title: ev.Title || 'Brote notificado por la OMS',
       location: lugarOMS(ev.Title),
-      lugarOriginal: String(ev.Title || '').split(' - ').slice(1).join(' - '),
+      lugarOriginal: lugarOMSOriginal(ev.Title),
       time: fecha,
       // Un brote notificado esta semana pesa más que uno de hace dos meses.
       severity: dias <= 7 ? 'HIGH' : dias <= 30 ? 'MEDIUM' : 'LOW',

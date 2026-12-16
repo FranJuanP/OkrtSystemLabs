@@ -11,6 +11,11 @@
  */
 import { safeUrl } from '../core/escape.js';
 
+import { haceCuanto } from '../core/eventos-pais.js';
+
+/** «hace un momento», «hace 5 min», «hace 3 h»: la misma en todo el globo. */
+export { haceCuanto };
+
 /**
  * El globo escucha el ratón y el táctil en `window` y solo ignora sus
  * propios paneles. Sin esto, un clic en un hueco de un panel nuestro
@@ -60,17 +65,6 @@ export function botonCapa({ id, texto, titulo, orden = 0, alPulsar }) {
   const despues = [...fila.children].find((c) => Number(c.dataset.orden) > orden);
   fila.insertBefore(b, despues || null);
   return b;
-}
-
-/** «hace 5 min», «hace 3 h»… */
-export function haceCuanto(t, ahora = Date.now()) {
-  const s = Math.max(0, Math.round((ahora - t) / 1000));
-  if (s < 90) return 'hace un momento';
-  const m = Math.round(s / 60);
-  if (m < 90) return `hace ${m} min`;
-  const h = Math.round(m / 60);
-  if (h < 36) return `hace ${h} h`;
-  return `hace ${Math.round(h / 24)} d`;
 }
 
 /** Duración legible: «45 min», «7 h», «3 d». */

@@ -25,6 +25,7 @@ import {
 } from '../../src/signal/normalizar.js';
 import { crearDiccionario, paisesDeEvento } from '../../src/signal/paises.js';
 import { CATEGORIAS } from '../../src/globe/categorias.js';
+import { haceCuanto as capasHaceCuanto } from '../../src/globe/capas-ui.js';
 import { TIPOS } from '../../src/globe/eventos-situar.js';
 
 const dato = (pares, k) => (pares.find((p) => p[0] === k) || [])[1];
@@ -71,11 +72,24 @@ describe('lugares de USGS', () => {
     expect(formatearLugarUSGS('12.5 km SSW of Mendi, Papua New Guinea')).toBe('12,5 km al SSO de Mendi, Papúa Nueva Guinea');
   });
 
+  it('zonas oceánicas sin país, como las da el resumen de USGS', () => {
+    expect(formatearLugarUSGS('South Sandwich Islands region')).toBe('Región de las islas Sandwich del Sur');
+    expect(formatearLugarUSGS('Mariana Islands region')).toBe('Región de las islas Marianas');
+    expect(formatearLugarUSGS('east of the Kuril Islands')).toBe('Al este de las islas Kuriles');
+    expect(formatearLugarUSGS('Mid-Indian Ridge')).toBe('Dorsal Índica Central');
+    expect(formatearLugarUSGS('off the coast of Chile')).toBe('Frente a la costa de Chile');
+    // Lo que no se reconoce se queda como lo da la fuente.
+    expect(formatearLugarUSGS('Somewhere Unknown region')).toBe('Somewhere Unknown region');
+  });
+
   it('el lugar dentro de una frase', () => {
     expect(lugarUSGSEnFrase('28 km al SSO de Mendi')).toBe('a 28 km al SSO de Mendi');
     expect(lugarUSGSEnFrase('Región de Fiyi')).toBe('en la región de Fiyi');
     expect(lugarUSGSEnFrase('Mendi, Papúa Nueva Guinea')).toBe('en Mendi, Papúa Nueva Guinea');
     expect(lugarUSGSEnFrase('')).toBe('en un lugar sin dato');
+    expect(lugarUSGSEnFrase('Al este de las islas Kuriles')).toBe('al este de las islas Kuriles');
+    expect(lugarUSGSEnFrase('Frente a la costa de Chile')).toBe('frente a la costa de Chile');
+    expect(lugarUSGSEnFrase('Dorsal Índica Central')).toBe('en la Dorsal Índica Central');
   });
 });
 
@@ -138,10 +152,14 @@ describe('panel por país', () => {
     expect(pieLecturaPais('no es una fecha')).toBe('');
   });
 
-  it('no dice «hace 0 min»', () => {
+  it('no dice «hace 0 min» y corta igual que las capas en vivo', () => {
     const ahora = Date.UTC(2026, 11, 16, 10);
     expect(haceCuanto(ahora - 20000, ahora)).toBe('hace un momento');
     expect(haceCuanto(ahora - 5 * 60000, ahora)).toBe('hace 5 min');
+    expect(haceCuanto(ahora - 70 * 60000, ahora)).toBe('hace 70 min');
+    expect(haceCuanto(ahora - 30 * 3600000, ahora)).toBe('hace 30 h');
+    expect(haceCuanto(ahora - 40 * 3600000, ahora)).toBe('hace 2 d');
+    expect(capasHaceCuanto).toBe(haceCuanto);
   });
 });
 
@@ -250,6 +268,25 @@ describe('EVENTOS', () => {
     expect(paisesDeEvento(ev, dic)).toEqual(['KHM']);
     expect(lugarOMS('Mpox - Multi-country')).toBe('Varios países');
     expect(lugarOMS('Sin guion')).toBe('Global');
+  });
+
+  it('OMS: títulos reales con guion largo, sin espacio o sin lugar', () => {
+    expect(lugarOMS('Middle East respiratory syndrome (MERS) – Qatar')).toBe('Catar');
+    expect(lugarOMS('Ebola disease caused by Bundibugyo virus- Democratic Republic of the Congo')).toBe('RD del Congo');
+    expect(lugarOMS('Pneumonia of undetermined etiology - the Russian Federation')).toBe('Rusia');
+    expect(lugarOMS('Middle East respiratory syndrome coronavirus - Kingdom of Saudi Arabia')).toBe('Arabia Saudí');
+    expect(lugarOMS('Yellow fever - WHO African Region')).toBe('Región de África de la OMS');
+    expect(lugarOMS('WHO’s Global Public Health Intelligence Activities – 2026')).toBe('Global');
+    expect(lugarOMS('Circulating vaccine-derived poliovirus type 1 – Syrian Arab Republic')).toBe('Siria');
+    for (const [titulo, iso] of [
+      ['Middle East respiratory syndrome (MERS) – Qatar', 'QAT'],
+      ['Ebola disease caused by Bundibugyo virus- Democratic Republic of the Congo', 'COD'],
+      ['Pneumonia of undetermined etiology - the Russian Federation', 'RUS'],
+      ['Circulating vaccine-derived poliovirus type 1 – Syrian Arab Republic', 'SYR'],
+    ]) {
+      const [ev] = normalizarWHO({ value: [{ Id: 1, Title: titulo, PublicationDate: '2026-12-01T00:00:00Z' }] });
+      expect(paisesDeEvento(ev, dic)).toEqual([iso]);
+    }
   });
 
   it('GDACS: magnitud con coma y alerta en minúscula dentro de la frase', () => {

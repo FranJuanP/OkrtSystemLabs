@@ -49,11 +49,13 @@ const ALIAS_EN = {
   'fiji islands': 'FJ', 'kosovo': 'XK', 'hong kong': 'HK', 'macau': 'MO', 'macao': 'MO',
   'vatican city': 'VA', 'holy see': 'VA', 'brunei': 'BN', 'iran': 'IR', 'bolivia': 'BO',
   'venezuela': 'VE', 'tanzania': 'TZ', 'moldova': 'MD',
+  'kingdom of saudi arabia': 'SA', 'kingdom of the netherlands': 'NL',
 };
 
 /** Nombre inglés de país → ISO2, o null. */
 export function iso2DeNombreIngles(nombre) {
-  const k = clave(nombre);
+  // «the Russian Federation» (OMS) es «Russian Federation».
+  const k = clave(nombre).replace(/^the /, '');
   if (!k) return null;
   if (ALIAS_EN[k]) return ALIAS_EN[k];
   if (!_inverso) {
@@ -188,6 +190,9 @@ export function lugarUSGSEnFrase(lugar) {
   if (!s) return 'en un lugar sin dato';
   if (/^\d/.test(s)) return 'a ' + s;
   if (/^Región de /.test(s)) return 'en la r' + s.slice(1);
+  if (/^Al /.test(s)) return 'a' + s.slice(1);
+  if (/^(Frente|Cerca) /.test(s)) return s[0].toLowerCase() + s.slice(1);
+  if (/^Dorsal /.test(s)) return 'en la ' + s;
   return 'en ' + s;
 }
 
@@ -200,10 +205,62 @@ export const RUMBOS = {
 };
 
 /**
+ * Zonas de USGS (regiones de Flinn-Engdahl) que no son un país y salen a
+ * menudo en el resumen M4,5+. La clave va normalizada (clave()).
+ */
+export const ZONAS_USGS = {
+  'south sandwich islands': 'las islas Sandwich del Sur', 'mariana islands': 'las islas Marianas',
+  'kuril islands': 'las islas Kuriles', 'kermadec islands': 'las islas Kermadec',
+  'aleutian islands': 'las islas Aleutianas', 'andaman islands': 'las islas Andamán',
+  'nicobar islands': 'las islas Nicobar', 'loyalty islands': 'las islas de la Lealtad',
+  'south shetland islands': 'las islas Shetland del Sur', 'balleny islands': 'las islas Balleny',
+  'bonin islands': 'las islas Bonin', 'ryukyu islands': 'las islas Ryukyu', 'izu islands': 'las islas Izu',
+  'santa cruz islands': 'las islas Santa Cruz', 'macquarie island': 'la isla Macquarie',
+  'easter island': 'la isla de Pascua', 'banda sea': 'el mar de Banda', 'molucca sea': 'el mar de las Molucas',
+  'celebes sea': 'el mar de Célebes', 'fiji islands': 'Fiyi', 'tonga islands': 'Tonga',
+  'vanuatu islands': 'Vanuatu', 'philippine islands': 'Filipinas',
+};
+
+/** Dorsales oceánicas de USGS, con su nombre propio en español. */
+export const DORSALES_USGS = {
+  'mid indian ridge': 'Dorsal Índica Central', 'mid atlantic ridge': 'Dorsal Mesoatlántica',
+  'southwest indian ridge': 'Dorsal Índica Suroccidental', 'southeast indian ridge': 'Dorsal Índica Suroriental',
+  'east pacific rise': 'Dorsal del Pacífico Oriental', 'pacific antarctic ridge': 'Dorsal Pacífico-Antártica',
+  'reykjanes ridge': 'Dorsal de Reykjanes', 'carlsberg ridge': 'Dorsal de Carlsberg',
+};
+
+const DIRECCIONES = {
+  north: 'norte', south: 'sur', east: 'este', west: 'oeste',
+  northeast: 'nordeste', northwest: 'noroeste', southeast: 'sudeste', southwest: 'suroeste',
+};
+
+/** Una zona o un país en español, o null si no se conoce. */
+function zonaES(nombre) {
+  const k = clave(nombre).replace(/^the /, '');
+  if (ZONAS_USGS[k]) return ZONAS_USGS[k];
+  const iso2 = iso2DeNombreIngles(k);
+  return iso2 ? nombrePaisES(iso2) : null;
+}
+
+/** Los nombres de USGS sin coma ni distancia: regiones, rumbos, dorsales. */
+function zonaUSGS(s) {
+  const k = clave(s);
+  if (DORSALES_USGS[k]) return DORSALES_USGS[k];
+  let m = /^(.+?)\s+region$/i.exec(s);
+  if (m) { const z = zonaES(m[1]); return z ? 'Región de ' + z : s; }
+  m = /^(north|south|east|west|northeast|northwest|southeast|southwest)\s+of\s+(.+)$/i.exec(s);
+  if (m) { const z = zonaES(m[2]); return z ? `Al ${DIRECCIONES[m[1].toLowerCase()]} de ${z}` : s; }
+  m = /^(off|near) the coast of\s+(.+)$/i.exec(s);
+  if (m) { const z = zonaES(m[2]); return z ? `${m[1].toLowerCase() === 'off' ? 'Frente a' : 'Cerca de'} la costa de ${z}` : s; }
+  return traducirPais(s);
+}
+
+/**
  * «28 km SSW of Mendi, Papua New Guinea» → «28 km al SSO de Mendi,
- * Papúa Nueva Guinea». Lo que no sigue ese patrón («Mariana Islands
- * region») conserva el texto y solo se traduce el país final si lo hay;
- * «Fiji region» → «Región de Fiyi».
+ * Papúa Nueva Guinea». Sin distancia ni coma: «Fiji region» → «Región de
+ * Fiyi», «east of the Kuril Islands» → «Al este de las islas Kuriles»,
+ * «Mid-Indian Ridge» → «Dorsal Índica Central». Lo que no se reconoce se
+ * queda como lo da la fuente.
  */
 export function formatearLugarUSGS(place) {
   const s = String(place || '').trim();
@@ -219,11 +276,6 @@ export function formatearLugarUSGS(place) {
   }
   const partes = sitio.split(',').map((p) => p.trim());
   if (partes.length > 1) partes[partes.length - 1] = traducirPais(partes[partes.length - 1]);
-  else if (!cabeza) {
-    const r = /^(.+?)\s+region$/i.exec(partes[0]);
-    const iso2 = r && iso2DeNombreIngles(r[1]);
-    if (iso2) partes[0] = 'Región de ' + nombrePaisES(iso2);
-    else partes[0] = traducirPais(partes[0]);
-  }
+  else if (!cabeza) partes[0] = zonaUSGS(partes[0]);
   return cabeza + partes.join(', ');
 }

@@ -106,16 +106,20 @@ export function cargarEventos() {
   return promesa;
 }
 
-/** «hace 3 h», «hace 2 d»: la antigüedad de un evento, corta. */
+/**
+ * «hace un momento», «hace 45 min», «hace 3 h», «hace 2 d»: la antigüedad,
+ * corta. La misma en el panel por país, las fichas y las capas en vivo
+ * (capas-ui.js la reexporta).
+ */
 export function haceCuanto(time, ahora = Date.now()) {
   const t = new Date(time).getTime();
   if (!Number.isFinite(t)) return '';
-  const min = Math.max(0, Math.round((ahora - t) / 60000));
-  // Como las capas en vivo (capas-ui.js): no «hace 0 min».
-  if (min < 2) return 'hace un momento';
-  if (min < 60) return 'hace ' + min + ' min';
+  const s = Math.max(0, Math.round((ahora - t) / 1000));
+  if (s < 90) return 'hace un momento';
+  const min = Math.round(s / 60);
+  if (min < 90) return 'hace ' + min + ' min';
   const h = Math.round(min / 60);
-  if (h < 48) return 'hace ' + h + ' h';
+  if (h < 36) return 'hace ' + h + ' h';
   return 'hace ' + Math.round(h / 24) + ' d';
 }
 
@@ -138,8 +142,10 @@ export function etiquetaFuente(ev) {
  * resumen.
  *
  * «Conflicto material» y «verbal» son las clases QuadClass de GDELT, no la
- * categoría por actores del globo: la material incluye detenciones y
- * sanciones, y la verbal, protestas. Por eso se dice de dónde salen.
+ * categoría por actores del globo: la material son las raíces CAMEO 14 a
+ * 20, que incluyen protestas, detenciones y sanciones, y la verbal, de la
+ * 09 a la 13 (investigar, exigir, criticar, rechazar, amenazar). Por eso se
+ * dice de dónde salen.
  */
 export function textoConflicto(conflicto, iso) {
   const r = conflicto && conflicto.paises && conflicto.paises[iso];
