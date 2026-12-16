@@ -9,12 +9,21 @@ import { CATEGORIAS, iconoCategoria } from './categorias.js';
 
 const ORDEN = ['conflicto', 'seguridad', 'sismo', 'incendio', 'ciber', 'sinatribuir', 'volcan', 'clima', 'salud', 'otro'];
 
+/** Si el usuario la deja abierta, se recuerda; si no, plegada en todas las resoluciones. */
+export const CLAVE_LEYENDA = 'aether.globo.leyenda.abierta';
+function leyendaAbierta() {
+  try { return localStorage.getItem(CLAVE_LEYENDA) === '1'; } catch (_e) { return false; }
+}
+
 export function montarLeyendaCategorias() {
   if (document.getElementById('leg-eventos')) return;
   const leg = document.getElementById('leg');
   const det = document.createElement('details');
   det.id = 'leg-eventos';
-  det.open = !matchMedia('(max-width: 900px)').matches;
+  det.open = leyendaAbierta();
+  det.addEventListener('toggle', () => {
+    try { if (det.open) localStorage.setItem(CLAVE_LEYENDA, '1'); else localStorage.removeItem(CLAVE_LEYENDA); } catch (_e) { /* solo esta visita */ }
+  });
   for (const t of ['click', 'mousedown', 'touchstart', 'wheel']) det.addEventListener(t, (e) => e.stopPropagation(), { passive: true });
   const sum = document.createElement('summary');
   sum.textContent = '// LEYENDA';
@@ -34,6 +43,6 @@ export function montarLeyendaCategorias() {
   nota.className = 'leg-ev-nota';
   nota.textContent = 'Tamaño y brillo del halo = gravedad. El color de los países es su riesgo.';
   det.appendChild(nota);
-  if (leg && leg.parentNode) leg.parentNode.insertBefore(det, leg.nextSibling);
-  else document.body.appendChild(det);
+  // Abajo a la derecha, encima de las ayudas (globe.css), en el HUD.
+  (document.getElementById('hud') || (leg && leg.parentNode) || document.body).appendChild(det);
 }

@@ -396,6 +396,18 @@ function avisarFuentes(lectura) {
     aviso.appendChild(linea);
   }
   det.appendChild(aviso);
+  // Con la leyenda plegada el aviso no se ve: un indicador ámbar junto a la pestaña.
+  const sum = det.querySelector('summary');
+  if (sum && !sum.querySelector('.leg-ev-indicador')) {
+    const ind = document.createElement('span');
+    ind.className = 'leg-ev-indicador';
+    ind.textContent = '▲';
+    const texto = caidas.map(textoSinActualizar).join(' · ');
+    ind.title = texto;
+    ind.setAttribute('role', 'img');
+    ind.setAttribute('aria-label', 'Aviso: ' + texto);
+    sum.appendChild(ind);
+  }
 }
 
 async function iniciar() {

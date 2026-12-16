@@ -354,7 +354,7 @@
   }
 
   #arc-controls {
-    top: 116px;
+    top: 124px; /* bajo el bloque del título, sin tocarlo */
     left: 36px;
     width: 330px;
     gap: 8px;
@@ -740,3 +740,31 @@ body.modo-cine #cine-rotulo.visible { opacity: 1; transform: translateY(0); }
 @media (prefers-reduced-motion: reduce) {
   body::before, body::after, #cine-rotulo, #cine-velo, #hdr .brand, .cine-partido { transition: none; }
 }
+
+/* ── Paneles sin solapes (paneles.js) ───────────────────────────────── */
+/* Leyenda de categorías: abajo a la derecha, encima de las ayudas, plegada
+   por defecto. Por encima de 767 px; en pantalla estrecha va en la hoja. */
+@media (min-width: 768px) {
+  #leg-eventos {
+    left: auto !important; right: 36px; top: auto !important; bottom: var(--leyenda-abajo, 96px) !important;
+    max-width: 280px; align-items: flex-end;
+  }
+  #leg-eventos[open] { align-items: stretch; }
+}
+@media (min-width: 1440px) and (hover: hover) and (pointer: fine) { #leg-eventos { right: 40px; } }
+#leg-eventos > summary { display: flex; align-items: center; gap: 6px; }
+#leg-eventos > summary::after { order: 1; }
+#leg-eventos .leg-ev-indicador { order: 2; color: #FFB020; font-size: 8px; line-height: 1; }
+
+/* Columna izquierda: PRIORITARIOS (con EVENTOS RECIENTES dentro) se desplaza
+   por dentro si no cabe; los bloques plegados dejan solo su título. */
+#desktop-hotspots { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(0,255,200,.25) transparent; }
+#desktop-hotspots.plegado > .dh-list,
+#globe-hotspots.plegado > #globe-hotspots-list,
+#leg.plegado > .li { display: none; }
+#leg.plegado .lt { margin-bottom: 0; }
+[data-plegable] { cursor: pointer; user-select: none; }
+[data-plegable]::after { content: ' ▾'; }
+.plegado > [data-plegable]::after { content: ' ▸'; }
+[data-plegable]:focus-visible { outline: 1px solid rgba(0,255,200,.5); outline-offset: 2px; }
+#leg { pointer-events: auto; }
