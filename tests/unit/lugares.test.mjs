@@ -11,6 +11,8 @@ describe('GDELT', () => {
     expect(formatearLugarGdelt('Manchester, Manchester, United Kingdom', 4)).toBe('Mánchester, Reino Unido');
     expect(formatearLugarGdelt('Rotherham, Rotherham, United Kingdom', 4)).toBe('Rotherham, Reino Unido');
     expect(formatearLugarGdelt("Kharkiv, Kharkivs'ka Oblast', Ukraine", 4)).toBe('Járkov, Ucrania');
+    expect(formatearLugarGdelt('Sydney, New South Wales, Australia', 4)).toBe('Sídney, Australia');
+    expect(formatearLugarGdelt('Beijing, Beijing, China', 4)).toBe('Pekín, China');
   });
   it('solo país, estados y ciudades de EEUU', () => {
     expect(formatearLugarGdelt('United States', 1)).toBe('Estados Unidos');

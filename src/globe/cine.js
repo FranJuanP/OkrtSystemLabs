@@ -502,7 +502,12 @@ montarSelector();
 window.__AETHER_CINE__ = Object.freeze({
   entrar: entrarCine, salir: salirCine, enCine,
   /** Diagnóstico (capturas): salta al plano siguiente. */
-  siguiente(forzada) { if (cine) siguiente(forzada && Number.isFinite(forzada.lat) ? { grupo: 'pais', id: 'diag', titulo: 'Diagnóstico', severity: 'HIGH', ...forzada } : null); },
+  // forzada: el id de un candidato de la reserva, o un punto { lat, lng, titulo }.
+  siguiente(forzada) {
+    if (!cine) return;
+    if (typeof forzada === 'string') { siguiente(reserva().find((c) => c.id === forzada) || null); return; }
+    siguiente(forzada && Number.isFinite(forzada.lat) ? { grupo: 'pais', id: 'diag', titulo: 'Diagnóstico', severity: 'HIGH', ...forzada } : null);
+  },
   /** Diagnóstico: el plano en curso, para saber cuándo está asentado. */
   get plano() {
     if (!cine || !plano) return null;

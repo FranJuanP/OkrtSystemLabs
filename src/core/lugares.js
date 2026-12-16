@@ -125,7 +125,7 @@ export const EXONIMOS = {
   'washington': 'Washington', 'moscow': 'Moscú', 'saint petersburg': 'San Petersburgo',
   'st petersburg': 'San Petersburgo', 'kyiv': 'Kiev', 'kiev': 'Kiev', 'kharkiv': 'Járkov',
   'odesa': 'Odesa', 'odessa': 'Odesa', 'lviv': 'Leópolis', 'dnipro': 'Dnipró', 'zaporizhzhia': 'Zaporiyia',
-  'beijing': 'Pekín', 'shanghai': 'Shanghái', 'tokyo': 'Tokio', 'seoul': 'Seúl', 'taipei': 'Taipéi',
+  'sydney': 'Sídney', 'beijing': 'Pekín', 'shanghai': 'Shanghái', 'tokyo': 'Tokio', 'seoul': 'Seúl', 'taipei': 'Taipéi',
   'jakarta': 'Yakarta', 'new delhi': 'Nueva Delhi', 'delhi': 'Delhi', 'mumbai': 'Bombay',
   'jerusalem': 'Jerusalén', 'gaza city': 'Ciudad de Gaza', 'gaza': 'Gaza', 'west bank': 'Cisjordania',
   'tel aviv': 'Tel Aviv', 'cairo': 'El Cairo', 'tehran': 'Teherán', 'damascus': 'Damasco',

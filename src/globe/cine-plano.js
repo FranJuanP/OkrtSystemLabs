@@ -52,38 +52,104 @@ export function anguloDePx(d, z, focalPx) {
   return Math.asin(Math.min(1, (k * z) / Math.hypot(1, k))) - Math.atan(k);
 }
 
+const normal = (x) => Math.atan2(Math.sin(x), Math.cos(x));
+/** Punto a distancia angular α (rad) de p con rumbo θ (rad, desde el norte, al este). */
+export function destino(p, rumbo, alfa) {
+  const f1 = p.lat * RAD, l1 = p.lng * RAD;
+  const f2 = Math.asin(Math.sin(f1) * Math.cos(alfa) + Math.cos(f1) * Math.sin(alfa) * Math.cos(rumbo));
+  const l2 = l1 + Math.atan2(Math.sin(rumbo) * Math.sin(alfa) * Math.cos(f1), Math.cos(alfa) - Math.sin(f1) * Math.sin(f2));
+  return { lat: f2 / RAD, lng: normal(l2) / RAD };
+}
+/** Rumbo inicial (rad) de a hacia b. */
+export function rumboHacia(a, b) {
+  const f1 = a.lat * RAD, f2 = b.lat * RAD, dl = (b.lng - a.lng) * RAD;
+  return Math.atan2(Math.sin(dl) * Math.cos(f2), Math.cos(f1) * Math.sin(f2) - Math.sin(f1) * Math.cos(f2) * Math.cos(dl));
+}
+/**
+ * El punto c a α de p desde el que p se ve con rumbo θ: se busca el rumbo ψ
+ * de p hacia c (Newton con derivada numérica; parte del rumbo opuesto, que
+ * en el ecuador ya es la solución).
+ */
+export function centroPara(p, rumbo, alfa) {
+  const error = (psi) => normal(rumbo - rumboHacia(destino(p, psi, alfa), p));
+  let psi = rumbo + Math.PI;
+  for (let i = 0; i < 40; i++) {
+    const e = error(psi);
+    if (Math.abs(e) < 1e-12) break;
+    const h = 1e-6;
+    const de = normal(error(psi + h) - e) / h;
+    const paso = Math.abs(de) > 1e-6 ? e / de : e;
+    psi -= Math.max(-0.5, Math.min(0.5, paso));
+  }
+  return destino(p, psi, alfa);
+}
+
+/** Latitud máxima del centro del plano (rotX tope de camara.js con margen). */
+const LAT_CENTRO_MAX = 75;
+/** Distancia mínima de cámara a la que se puede bajar si a 2,4 no hay encuadre exacto. */
+export const Z_MIN_EXTREMO = 1.8;
+
+/**
+ * Dónde se ve en pantalla `p` con la cámara mirando a `centro` desde z
+ * (norte arriba): a la distancia angular δ y con el rumbo β de centro a p,
+ * en pxDeAngulo(δ) del centro con dirección (sin β, −cos β). Null si cae
+ * detrás del limbo.
+ */
+export function enPantalla(p, centro, z, { ancho, alto, fov }) {
+  const f1 = centro.lat * RAD, f2 = p.lat * RAD, dl = (p.lng - centro.lng) * RAD;
+  const cosd = Math.sin(f1) * Math.sin(f2) + Math.cos(f1) * Math.cos(f2) * Math.cos(dl);
+  const delta = Math.acos(Math.max(-1, Math.min(1, cosd)));
+  if (Math.cos(delta) <= 1 / z) return null;
+  const focal = (alto / 2) / Math.tan((fov * RAD) / 2);
+  const r = pxDeAngulo(delta, z, focal), b = rumboHacia(centro, p);
+  return { x: ancho / 2 + r * Math.sin(b), y: alto / 2 - r * Math.cos(b) };
+}
+
 /**
  * suceso    { lat, lng }
  * vista     { ancho, alto, fov (grados, vertical) }
  * lado      0 o 1: tercio izquierdo o derecho (se alterna por plano)
  * →         { lat, lng, z, inclinacion (grados), objetivo: {x, y} px }
  *
- * El suceso va al punto fuerte superior (izquierdo o derecho) del cuadro
- * visible entre franjas: el rótulo va abajo. Se busca la z de 2,4–3,2 que
- * da la inclinación más cercana a 20°.
+ * El suceso va a un punto fuerte de los tercios del cuadro visible entre
+ * franjas: el superior (izquierdo o derecho) siempre que se pueda, con la
+ * distancia de 2,4–3,2 que da la inclinación más cercana a 20°. Cada
+ * candidato se comprueba con la proyección exacta: lejos del ecuador (y
+ * más en pantallas muy anchas, que piden más ángulo) puede no haber centro
+ * que lo deje en su sitio; entonces se prueba el punto fuerte inferior del
+ * mismo lado y, si hace falta, la cámara se acerca hasta Z_MIN_EXTREMO.
  */
-export function encuadre(suceso, { ancho, alto, fov }, lado = 0) {
+export function encuadre(suceso, vista, lado = 0) {
+  const { ancho, alto, fov } = vista;
   const f = franjas(ancho, alto);
   const h = alto - 2 * f;
-  const objetivo = { x: ancho * (lado ? 2 / 3 : 1 / 3), y: f + h / 3 };
-  const dx = objetivo.x - ancho / 2, dy = objetivo.y - alto / 2;
-  const d = Math.hypot(dx, dy);
   const focal = (alto / 2) / Math.tan((fov * RAD) / 2);
   let mejor = null;
-  for (let z = Z_MIN; z <= Z_MAX + 1e-9; z += 0.02) {
-    const a = anguloDePx(d, z, focal) / RAD;
-    const fuera = a < INCLINACION_MIN ? INCLINACION_MIN - a : a > INCLINACION_MAX ? a - INCLINACION_MAX : 0;
-    const coste = fuera * 10 + Math.abs(a - 20);
-    if (!mejor || coste < mejor.coste) mejor = { z, a, coste };
+  for (const fila of [1 / 3, 2 / 3]) {
+    const objetivo = { x: ancho * (lado ? 2 / 3 : 1 / 3), y: f + h * fila };
+    const dx = objetivo.x - ancho / 2, dy = objetivo.y - alto / 2;
+    const d = Math.hypot(dx, dy);
+    // Con el norte arriba, el rumbo θ sale a la pantalla como (sin θ, −cos θ).
+    const rumbo = Math.atan2(dx, -dy);
+    for (let z = Z_MIN_EXTREMO; z <= Z_MAX + 1e-9; z += 0.02) {
+      const a = anguloDePx(d, z, focal) / RAD;
+      if (!(a > 0)) continue;
+      const centro = centroPara(suceso, rumbo, a * RAD);
+      if (Math.abs(centro.lat) > LAT_CENTRO_MAX) continue;
+      const en = enPantalla(suceso, centro, z, vista);
+      if (!en) continue;
+      const error = Math.hypot(en.x - objetivo.x, en.y - objetivo.y);
+      const fuera = a < INCLINACION_MIN ? INCLINACION_MIN - a : a > INCLINACION_MAX ? a - INCLINACION_MAX : 0;
+      const coste = (error > 1 ? 1000 + error * 10 : error) + fuera * 10 + Math.abs(a - 20)
+        + (z < Z_MIN ? 40 + (Z_MIN - z) * 100 : 0) + (fila > 0.5 ? 60 : 0);
+      if (!mejor || coste < mejor.coste) mejor = { coste, z, a, centro, objetivo };
+    }
   }
-  // El centro del plano se aparta del suceso en sentido contrario al
-  // desplazamiento en pantalla: si el suceso va a la derecha, el centro
-  // queda al oeste; si va arriba, al sur.
-  const ux = dx / d, uy = dy / d;
-  const lat = suceso.lat + mejor.a * uy;
-  const coslat = Math.max(0.2, Math.cos(suceso.lat * RAD));
-  const lng = suceso.lng - (mejor.a * ux) / coslat;
-  return { lat: Math.max(-75, Math.min(75, lat)), lng, z: +mejor.z.toFixed(2), inclinacion: mejor.a, objetivo };
+  if (!mejor) {
+    // Sin candidato (no debería pasar): de frente, como un vuelo normal.
+    return { lat: Math.max(-LAT_CENTRO_MAX, Math.min(LAT_CENTRO_MAX, suceso.lat)), lng: suceso.lng, z: Z_MAX, inclinacion: 0, objetivo: { x: ancho / 2, y: alto / 2 } };
+  }
+  return { lat: mejor.centro.lat, lng: mejor.centro.lng, z: +mejor.z.toFixed(2), inclinacion: mejor.a, objetivo: mejor.objetivo };
 }
 
 /**

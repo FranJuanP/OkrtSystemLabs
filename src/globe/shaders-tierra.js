@@ -75,9 +75,20 @@ export const TIERRA_FRAG = `
     float dia = smoothstep(-0.10, 0.22, sunDot);
 
     vec3 noche = texture2D(uTexNight, vUv).rgb;
-    // Luces de ciudad: lo brillante de la textura nocturna, solo de noche.
+    // Máscara de mar (1 = agua). El océano de la textura nocturna trae
+    // zonas de brillo en bloques (resplandor del composite de satélite) con
+    // bordes rectos que se veían como costuras en el Atlántico: en el mar no
+    // se usa la textura nocturna ni para el fondo ni para las luces.
+    float agua = texture2D(uAgua, vUv).r;
+    float tierraN = 1.0 - smoothstep(0.55, 0.95, agua);
+    // Luces de ciudad: lo brillante de la textura nocturna, solo de noche y
+    // solo en tierra (las de la costa se quedan: la máscara es suave).
     float lum = dot(noche, vec3(0.2126, 0.7152, 0.0722));
-    vec3 luces = noche * smoothstep(0.02, 0.25, lum) * (1.0 - dia) * uLuces;
+    vec3 luces = noche * smoothstep(0.02, 0.25, lum) * (1.0 - dia) * uLuces * tierraN;
+    // Fondo nocturno: tierra oscura, casi negra y sin color (la luz de la
+    // luna en la textura es azul); el océano, un azul negruzco muy tenue y
+    // uniforme.
+    vec3 fondoNoche = mix(vec3(0.050, 0.054, 0.060) * min(lum, 0.06) / 0.06, vec3(0.0016, 0.0030, 0.0062), 1.0 - tierraN);
 
     // Pase de brillo (bloom selectivo): el planeta solo aporta sus luces y,
     // al escribir profundidad, tapa lo que queda detrás.
@@ -90,41 +101,29 @@ export const TIERRA_FRAG = `
     // Nivel bajo: sin reflejo, sin sombra de nubes y sin banda (el coste
     // de este shader manda en equipos sin GPU).
     float luz = dia * (0.62 + 0.38 * sqrt(max(sunDot, 0.0)));
-    vec3 col = tierra * luz + noche * 0.55 * (1.0 - dia) + luces * 2.2;
+    vec3 col = tierra * luz + fondoNoche * (1.0 - dia) + luces * 2.2;
   #else
-    float agua = texture2D(uAgua, vUv).r;
-    vec2 uvNubes = vec2(fract(vUv.x - uNubesRot / 6.2831853), vUv.y);
+    // Sin fract: la textura se repite en u (RepeatWrapping).
+    vec2 uvNubes = vec2(vUv.x - uNubesRot / 6.2831853, vUv.y);
     float nubes = texture2D(uNubes, uvNubes).a * uHayNubes;
 
     // Iluminación casi plana para que el mapa se lea, con caída suave al
     // terminador y sombra sutil de las nubes.
     float luz = dia * (0.62 + 0.38 * sqrt(max(sunDot, 0.0)));
     vec3 col = tierra * luz * (1.0 - 0.38 * nubes * dia);
-    col += noche * 0.55 * (1.0 - dia) + luces * 2.2;
+    col += fondoNoche * (1.0 - dia) + luces * 2.2;
 
-    // Reflejo del sol en el mar. No es una mancha redonda: es un brillo
-    // especular estrecho (lóbulo gaussiano en la pendiente del semivector,
-    // como Beckmann) que se alarga en la dirección de la luz cuanto más
-    // rasante llega, con fresnel de Schlick (F0 = 0,02, agua) y más
-    // intenso cerca del terminador. El pico se queda por debajo de 1 tras
-    // el tone mapping y no entra en el pase de brillo: no dispara el bloom.
+    // Reflejo del sol en el mar: especular de Fresnel difuso, sin forma ni
+    // borde (antes era un lóbulo estrecho alargado que se veía como una
+    // píldora). Lóbulo ancho de Blinn-Phong de exponente bajo, Fresnel de
+    // Schlick (F0 = 0,02, agua) y pico bajo: un brillo cálido que se funde
+    // con el mar. Queda muy por debajo de 1 y no entra en el pase de brillo.
     vec3 H = normalize(L + V);
-    float nh = max(dot(N, H), 1e-3);
+    float nh = max(dot(N, H), 0.0);
     float nl = max(sunDot, 0.0);
-    vec3 T = L - N * sunDot;
-    T = dot(T, T) > 1e-6 ? normalize(T) : vec3(1.0, 0.0, 0.0);
-    vec3 B = cross(N, T);
-    float ht = dot(H, T) / nh, hb = dot(H, B) / nh;
-    // Siempre alargado hacia el sol (x2,2 de frente) y más cuanto más
-    // rasante: el reflejo del sol en el mar visto desde órbita es una
-    // estela, no un disco.
-    float rug = 0.016;
-    float alarga = 2.2 + 4.0 * (1.0 - nl);
-    float lobulo = exp(-(ht * ht) / (rug * rug * alarga * alarga) - (hb * hb) / (rug * rug));
     float fresnel = 0.02 + 0.98 * pow(1.0 - max(dot(V, H), 0.0), 5.0);
-    float cercaTerminador = 0.3 + 1.7 * (1.0 - smoothstep(0.05, 0.6, nl));
-    float espec = lobulo * fresnel * cercaTerminador * smoothstep(0.0, 0.05, nl) * 14.0;
-    col += vec3(1.0, 0.82, 0.58) * min(espec, 0.5) * agua * (1.0 - 0.85 * nubes);
+    float espec = pow(nh, 24.0) * (0.35 + 0.65 * fresnel * 8.0) * smoothstep(0.0, 0.25, nl);
+    col += vec3(1.0, 0.86, 0.66) * min(espec, 1.0) * 0.07 * agua * (1.0 - 0.85 * nubes);
 
     // Banda crepuscular: el borde iluminado del terminador se tiñe de
     // naranja, estrecha y tenue (la atmósfera pone el resto).

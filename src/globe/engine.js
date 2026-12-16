@@ -1254,6 +1254,8 @@ export function setAutoRotate(v){ autoRot = !!v; }
 let solDesfase = 0;
 /** Ángulo del sol fijado desde el diagnóstico (capturas comparables), o null. */
 let solFijo = null;
+/** Giro de las nubes fijado desde el diagnóstico (capturas comparables), o null. */
+let nubesFijo = null;
 export function fijarSolDesfase(r){ solDesfase = Number.isFinite(r) ? r : 0; }
 /** Opacidad de la retícula holográfica: 1 normal; el modo CINE la baja casi a 0. */
 let reticula = 1;
@@ -1415,6 +1417,11 @@ function cargarTex(url, srgb){
       // 8 basta para el globo visto de lado; 16 cuesta más sin verse.
       t.anisotropy = calidad.nombre === 'bajo' ? 1 : Math.min(8, renderer.capabilities.getMaxAnisotropy());
       if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+      // La longitud da la vuelta: el filtrado en el borde (u = 0 / 1) mezcla
+      // con el borde opuesto, y las nubes se desplazan en u sin fract (el
+      // salto de fract hacía que la GPU bajara al mip más pequeño en una
+      // línea).
+      t.wrapS = THREE.RepeatWrapping;
       res(t);
     }, undefined, rej);
   });
@@ -1519,7 +1526,7 @@ function animate(marca){
   const f60 = dt * 60;
   const sa = solFijo !== null ? solFijo : t * (Math.PI * 2 / 120) + solDesfase;
   sunDir.set(Math.cos(sa), 0.28, Math.sin(sa)).normalize();
-  const nubesRot = t * 0.004;
+  const nubesRot = nubesFijo !== null ? nubesFijo : t * 0.004;
   if(globeMat) {
     globeMat.uniforms.uTime.value=t;
     globeMat.uniforms.uSunDir.value.copy(sunDir);
@@ -2170,6 +2177,8 @@ window.__AETHER_GLOBE_DIAG__ = { renderer, scene, camera, globeGroup, dotMeshes,
   /* Para capturas comparables: el sol quieto en un ángulo y la cámara en
      un sitio, sin giro automático. null suelta el sol. */
   fijarSol(a){ solFijo = Number.isFinite(a) ? a : null; },
+  fijarNubes(r){ nubesFijo = Number.isFinite(r) ? r : null; },
+  fijarReticula(v){ fijarReticula(v); },
   fijarCamara(c){ autoRot = false; fijarCamara(c); },
   fijarCalidad(n){ if (NIVELES_CALIDAD[n]) { calidad.forzada = n; aplicarCalidad(n, 'forzada desde diagnóstico'); } },
 };
