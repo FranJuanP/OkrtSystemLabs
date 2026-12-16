@@ -30,6 +30,8 @@ import '../globe/modo-vista.js';
 import '../globe/cine.js';
 // Paneles de escritorio sin solapes (columna izquierda y leyenda).
 import '../globe/paneles.js';
+// Pantalla estrecha: los paneles en una hoja inferior plegable.
+import '../globe/hoja-movil.js';
 
 /* Los botones de filtro de arco los engancha el propio motor
    (bindArcControlButtons). Aquí se enganchaban otra vez, así que cada

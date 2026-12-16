@@ -768,3 +768,71 @@ body.modo-cine #cine-rotulo.visible { opacity: 1; transform: translateY(0); }
 .plegado > [data-plegable]::after { content: ' ▸'; }
 [data-plegable]:focus-visible { outline: 1px solid rgba(0,255,200,.5); outline-offset: 2px; }
 #leg { pointer-events: auto; }
+
+/* ── Pantalla estrecha (< 768 px): hoja inferior (hoja-movil.js) ─────── */
+#hoja-movil[hidden], #hoja-cuerpo[hidden], .hoja-panel[hidden] { display: none !important; }
+body.globo-estrecho #hoja-movil {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; flex-direction: column;
+  max-height: 74dvh; box-sizing: border-box; padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: rgba(2, 8, 14, .95); border-top: 1px solid rgba(0, 255, 200, .22);
+  box-shadow: 0 -12px 30px rgba(0, 0, 0, .45); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  font-family: 'Share Tech Mono', monospace; color: #F0EDE8; pointer-events: auto;
+}
+body.globo-estrecho #hoja-asa {
+  display: flex; flex-direction: column; align-items: stretch; width: 100%; min-height: 44px;
+  margin: 0; padding: 6px 10px 8px; background: none; border: 0; color: inherit; cursor: pointer; font: inherit;
+}
+body.globo-estrecho #hoja-asa:focus-visible { outline: 1px solid rgba(0, 255, 200, .6); outline-offset: -2px; }
+body.globo-estrecho .hoja-barra { align-self: center; width: 44px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .32); margin-bottom: 7px; }
+body.globo-estrecho #hoja-movil #stats {
+  position: static !important; inset: auto !important; transform: none !important; width: auto !important;
+  display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px !important;
+  visibility: visible !important; opacity: 1 !important; height: auto !important; min-height: 0 !important; max-height: none !important;
+  overflow: visible !important; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important;
+  box-shadow: none !important; pointer-events: none !important; backdrop-filter: none !important;
+}
+body.globo-estrecho #hoja-movil #stats .sb { min-width: 0 !important; padding: 4px 2px !important; text-align: center; }
+body.globo-estrecho #hoja-movil #stats .sv { font-size: 24px !important; line-height: 1; }
+body.globo-estrecho #hoja-movil #stats .sl { display: block !important; font-size: 8px; letter-spacing: .14em; white-space: nowrap; }
+body.globo-estrecho #hoja-cuerpo { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
+body.globo-estrecho .hoja-pestanas { display: flex; border-top: 1px solid rgba(255, 255, 255, .07); border-bottom: 1px solid rgba(255, 255, 255, .07); }
+body.globo-estrecho .hoja-pestanas [role="tab"] {
+  flex: 1 1 0; min-height: 44px; margin: 0; padding: 0 4px; background: none; border: 0; border-bottom: 2px solid transparent;
+  color: rgba(255, 255, 255, .5); font: inherit; font-size: 10px; letter-spacing: .16em; cursor: pointer;
+}
+body.globo-estrecho .hoja-pestanas [role="tab"][aria-selected="true"] { color: #00FFC8; border-bottom-color: #00FFC8; }
+body.globo-estrecho .hoja-pestanas [role="tab"]:focus-visible { outline: 1px solid rgba(0, 255, 200, .6); outline-offset: -3px; }
+body.globo-estrecho .hoja-panel { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px 12px 16px; }
+/* Las piezas, dentro de la hoja, sin la posición ni los ocultamientos de las hojas móviles antiguas. */
+body.globo-estrecho #hoja-movil #arc-controls, body.globo-estrecho #hoja-movil #capas-vivas,
+body.globo-estrecho #hoja-movil #desktop-hotspots, body.globo-estrecho #hoja-movil #globe-hotspots,
+body.globo-estrecho #hoja-movil #leg, body.globo-estrecho #hoja-movil #leg-eventos {
+  position: static !important; inset: auto !important; transform: none !important;
+  width: auto !important; max-width: none !important; height: auto !important; min-height: 0 !important; max-height: none !important;
+  display: flex !important; flex-direction: column; visibility: visible !important; opacity: 1 !important;
+  overflow: visible !important; pointer-events: auto !important; margin: 0 0 16px !important; padding: 0 !important;
+  background: none !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; z-index: auto !important;
+}
+body.globo-estrecho #hoja-movil #globe-hotspots:not(.has-data) { display: none !important; }
+body.globo-estrecho #hoja-movil #capas-vivas { align-items: stretch !important; gap: 8px; }
+body.globo-estrecho #hoja-movil #capas-vivas .arc-ctrl-label { display: block !important; text-align: left; }
+body.globo-estrecho #hoja-movil .cv-fila,
+body.globo-estrecho #hoja-movil .arc-mode-row,
+body.globo-estrecho #hoja-movil .arc-filter-row { display: flex !important; flex-wrap: wrap !important; justify-content: flex-start !important; gap: 8px !important; overflow: visible !important; }
+body.globo-estrecho #hoja-movil .arc-fbtn { min-height: 44px !important; padding: 0 12px !important; font-size: 9.5px !important; display: inline-flex; align-items: center; }
+body.globo-estrecho #hoja-movil .cine-partido .arc-fbtn { min-width: 44px; justify-content: center; }
+body.globo-estrecho #hoja-movil .dh-item, body.globo-estrecho #hoja-movil .gh-item { min-height: 44px !important; }
+body.globo-estrecho #hoja-movil #desktop-hotspots .dh-list { display: flex !important; }
+body.globo-estrecho #hoja-movil #leg { gap: 10px; }
+body.globo-estrecho #hoja-movil #leg-eventos > summary { min-height: 44px; display: flex; align-items: center; }
+body.globo-estrecho #hoja-movil .dh-title, body.globo-estrecho #hoja-movil .gh-title { text-align: left; }
+/* El globo, a pantalla completa; fuera lo que no cabe. */
+body.globo-estrecho #hint, body.globo-estrecho .corner.bl, body.globo-estrecho .corner.br { display: none !important; }
+body.globo-estrecho #ciber-panel { bottom: calc(var(--hoja-alto, 110px) + 8px) !important; max-height: calc(100dvh - var(--hoja-alto, 110px) - 150px) !important; }
+/* Con el análisis de un país o la ficha de un evento abiertos, la hoja se aparta. */
+body.globo-estrecho:has(#panel.open) #hoja-movil, body.globo-estrecho:has(#ev-ficha.open) #hoja-movil { display: none !important; }
+/* El desplegable de CINE, dentro de la hoja: hacia arriba y sin salirse. */
+body.globo-estrecho #hoja-movil #cine-menu { position: absolute; bottom: calc(100% + 5px); top: auto; right: 0; max-width: calc(100vw - 24px); }
+/* El botón «← PANEL» (volver.js, en el móvil) va arriba a la izquierda: la cabecera baja. */
+body.globo-estrecho #aether-volver { min-height: 44px !important; padding: 0 14px !important; }
+body.globo-estrecho:has(#aether-volver) #hdr { top: calc(max(10px, env(safe-area-inset-top)) + 54px) !important; }

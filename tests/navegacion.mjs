@@ -300,9 +300,11 @@ async function selectorCine() {
 
     await page.evaluate(() => window.__AETHER_CINE__.entrar());
     await page.waitForFunction(() => window.__AETHER_GLOBE_DIAG__.cine.plano, null, { timeout: 20000 });
-    const primero = await page.evaluate(() => window.__AETHER_GLOBE_DIAG__.cine.historial.length);
     await page.click('#btn-cine-menu');
     await page.click('#cine-menu [data-clave="sismo"]');
+    // La cuenta, después de elegir: con la máquina cargada, el plano natural
+    // pudo cambiar entre medias con la selección de antes.
+    const primero = await page.evaluate(() => window.__AETHER_GLOBE_DIAG__.cine.historial.length);
     const tras = await page.evaluate(() => ({ cine: window.__AETHER_CINE__.enCine(),
       sel: window.__AETHER_GLOBE_DIAG__.cine.seleccion,
       todo: document.querySelector('#cine-menu [data-clave="todo"]').getAttribute('aria-checked') }));

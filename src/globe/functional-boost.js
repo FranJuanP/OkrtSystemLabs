@@ -79,7 +79,9 @@ function buildCountrySignalMap(){
 function ensureHotspotBox(){
   const desk = document.getElementById('desktop-hotspots');
   const enEscritorio = !!(desk && desk.offsetParent !== null);
-  const host = enEscritorio ? desk : (document.getElementById('arc-controls') || document.body);
+  // En pantalla estrecha va en la pestaña EVENTOS de la hoja (hoja-movil.js).
+  const hojaEventos = document.body.classList.contains('globo-estrecho') && document.getElementById('hoja-p-eventos');
+  const host = hojaEventos || (enEscritorio ? desk : (document.getElementById('arc-controls') || document.body));
   let box = document.getElementById('globe-hotspots');
   if(!box){
     box = document.createElement('div');
@@ -87,7 +89,7 @@ function ensureHotspotBox(){
     box.innerHTML = '<div class="gh-title">// EVENTOS RECIENTES · ' + HORAS_POR_DEFECTO + ' H</div><div id="globe-hotspots-list"></div>';
   }
   if(box.parentNode !== host) host.appendChild(box);
-  box.classList.toggle('gh-en-prioritarios', enEscritorio);
+  box.classList.toggle('gh-en-prioritarios', enEscritorio && !hojaEventos);
   return box;
 }
 
