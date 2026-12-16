@@ -1,4 +1,4 @@
-// Mundo "Ajedrez" (Thiago): lecciones con un personaje por pieza y problemas de mate en 1.
+// Mundo "Ajedrez" (Trueno): lecciones con un personaje por pieza y problemas de mate en 1.
 import { T, testing, now as gnow, after, cancel, frame, cancelFrame, registerWorld, screen, load, save, celebrate, reduced, sky, sparkles, star, wait } from './nucleo.js';
 import * as E from './ajedrez-motor.js';
 import { LESSONS, PUZZLES, LEVEL_NAMES, MATE_MILESTONES } from './ajedrez-datos.js';
@@ -104,7 +104,7 @@ function home() {
   mode = null; read();
   S.title('Ajedrez'); S.extra(null);
   const solved = Object.keys(data.mates).length;
-  S.main.innerHTML = `<div class="sheet"><small>Thiago · ${Object.keys(data.lessons).length} de 6 lecciones · ${solved} de ${PUZZLES.length} mates</small>
+  S.main.innerHTML = `<div class="sheet"><small>Trueno · ${Object.keys(data.lessons).length} de 6 lecciones · ${solved} de ${PUZZLES.length} mates</small>
    <h2>El castillo del ajedrez</h2><p>Conoce a las piezas y aprende cómo se mueve cada una. Luego, ¡a dar jaque mate!</p>
    <div class="lessons">${LESSONS.map((l, i) => `<button data-l="${i}" style="--tone:${l.color}" class="${data.lessons[l.piece] ? 'ok' : ''}"><canvas width="144" height="144"></canvas><span>${l.who}</span>${data.lessons[l.piece] ? '<em>★</em>' : ''}</button>`).join('')}</div>
    <h2 style="margin-top:18px;font-size:clamp(20px,4vmin,34px)">Mate en 1</h2>
@@ -195,10 +195,10 @@ function challenge(i, guided) {
 async function lessonDone(i) {
   const l = LESSONS[i], first = !data.lessons[l.piece];
   data.lessons[l.piece] = true; write();
-  T().award('thiago', 'ajedrez', 'leccion-' + l.piece);
+  T().award('trueno', 'ajedrez', 'leccion-' + l.piece);
   mode = { kind: 'done' };
   celebrate('¡Estrellas conseguidas!');
-  say(`¡Muy bien, Thiago! Ya sabes mover ${l.piece === 'q' || l.piece === 'r' ? 'a la' : 'al'} ${E.PIECE_NAMES[l.piece]}.`);
+  say(`¡Muy bien, Trueno! Ya sabes mover ${l.piece === 'q' || l.piece === 'r' ? 'a la' : 'al'} ${E.PIECE_NAMES[l.piece]}.`);
   const side = S.main.querySelector('.sheet');
   side.insertAdjacentHTML('beforeend', `<p>${first ? '¡Has ganado una pegatina para tu álbum!' : '¡Otra vez perfecto!'}</p><div class="row"><button class="cta" data-next>${i < 5 ? 'Siguiente lección ▶' : 'Problemas de mate ▶'}</button><button data-menu>Menú</button></div>`);
   side.querySelector('[data-next]').onclick = () => (i < 5 ? lesson(i + 1) : puzzle(firstUnsolved()));
@@ -275,8 +275,8 @@ function puzzleDone(i) {
   const before = Object.keys(data.mates).length;
   data.mates[i] = true; write();
   const now = Object.keys(data.mates).length;
-  for (const n of MATE_MILESTONES) if (before < n && now >= n) T().award('thiago', 'ajedrez', 'mates-' + n);
-  const msgs = ['¡Jaque mate! ¡Eres un campeón, Thiago!', '¡Jaque mate! ¡Qué buena jugada!', '¡Jaque mate! El rey negro no puede escapar.'];
+  for (const n of MATE_MILESTONES) if (before < n && now >= n) T().award('trueno', 'ajedrez', 'mates-' + n);
+  const msgs = ['¡Jaque mate! ¡Eres un campeón, Trueno!', '¡Jaque mate! ¡Qué buena jugada!', '¡Jaque mate! El rey negro no puede escapar.'];
   celebrate('¡Jaque mate!');
   const t = msgs[i % 3];
   S.main.querySelector('[data-msg]').textContent = t + ` Llevas ${now} de ${PUZZLES.length}.`;
@@ -321,10 +321,10 @@ function launch() {
   }
   T().soundtrack.play('ajedrez');
   S.show(); home();
-  say('¡Bienvenido al castillo del ajedrez, Thiago! Empieza por las lecciones o resuelve un problema de jaque mate.');
+  say('¡Bienvenido al castillo del ajedrez, Trueno! Empieza por las lecciones o resuelve un problema de jaque mate.');
 }
 
-registerWorld({ id: 'ajedrez', order: 1, kid: 'thiago', name: 'Castillo del ajedrez', hint: 'Lecciones · Mate en 1', paint: paintCard, launch });
+registerWorld({ id: 'ajedrez', order: 1, kid: 'trueno', name: 'Castillo del ajedrez', hint: 'Lecciones · Mate en 1', paint: paintCard, launch });
 
 if (testing()) {
   window.TYO.test = window.TYO.test || {};

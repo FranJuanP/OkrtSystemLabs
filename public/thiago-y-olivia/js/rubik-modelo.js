@@ -96,7 +96,7 @@ export const isSolved = s => ok(s, () => true);
 
 /** Paso del método que le falta a un estado (para la pista del modo libre). */
 export function nextStage(s) {
-  if (!firstLayer(s)) return 0; // las dos primeras caras (lo que Thiago ya sabe)
+  if (!firstLayer(s)) return 0; // las dos primeras caras (lo que Trueno ya sabe)
   if (!twoLayers(s)) return 1;
   if (!yellowCross(s)) return 2;
   if (!yellowFace(s)) return 3;

@@ -1,4 +1,4 @@
-// Mundo "Piano" (Thiago): teclado de octava y media, notas que caen y tres modos.
+// Mundo "Piano" (Trueno): teclado de octava y media, notas que caen y tres modos.
 import { T, testing, now as gnow, after, cancel, frame, cancelFrame, registerWorld, screen, load, save, celebrate, reduced, sky, sparkles, star, rr } from './nucleo.js';
 import * as P from './piano-musica.js';
 
@@ -78,7 +78,7 @@ function home() {
   stop(); read();
   T().soundtrack.play('piano');
   S.title('Piano'); S.extra(null);
-  S.main.innerHTML = `<div class="sheet"><small>Thiago · ${Object.keys(data.songs).length} de ${P.SONGS.length} canciones aprendidas</small>
+  S.main.innerHTML = `<div class="sheet"><small>Trueno · ${Object.keys(data.songs).length} de ${P.SONGS.length} canciones aprendidas</small>
    <h2>El piano mágico</h2><p>Elige una canción y después cómo quieres jugar.</p>
    <div class="songs">${P.SONGS.map((s, i) => {
     const r = data.songs[s.id];
@@ -273,10 +273,10 @@ function finish() {
     if (R.mode === 'learn') rec.learn = true;
     else { rec.stars = Math.max(rec.stars || 0, stars); rec.best = Math.max(rec.best || 0, R.scorer.points); }
     data.songs[s.id] = rec; write();
-    T().award('thiago', 'piano', s.id);
+    T().award('trueno', 'piano', s.id);
     text = R.mode === 'play'
-      ? `¡Qué bien suena, Thiago! ${'★'.repeat(stars)} ${R.scorer.hits} de ${R.notes.length} notas.`
-      : `¡Has tocado ${s.name} entera, Thiago!`;
+      ? `¡Qué bien suena, Trueno! ${'★'.repeat(stars)} ${R.scorer.hits} de ${R.notes.length} notas.`
+      : `¡Has tocado ${s.name} entera, Trueno!`;
     if (first) text += ' ¡Pegatina nueva para tu álbum!';
     celebrate(R.mode === 'play' ? '★'.repeat(stars) : '¡Bravo!');
   }
@@ -328,10 +328,10 @@ function launch() {
     });
   }
   S.show(); home();
-  T().say('¡Bienvenido al piano mágico, Thiago! Elige una canción.');
+  T().say('¡Bienvenido al piano mágico, Trueno! Elige una canción.');
 }
 
-registerWorld({ id: 'piano', order: 2, kid: 'thiago', name: 'Piano mágico', hint: '6 canciones · Escuchar, aprender y tocar', paint: paintCard, launch });
+registerWorld({ id: 'piano', order: 2, kid: 'trueno', name: 'Piano mágico', hint: '6 canciones · Escuchar, aprender y tocar', paint: paintCard, launch });
 
 if (testing()) {
   window.TYO.test = window.TYO.test || {};

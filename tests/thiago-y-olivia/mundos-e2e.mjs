@@ -37,9 +37,9 @@ const shot = (page, h, n) => h.shots && page.screenshot({ path: path.join(h.shot
 
 export default [
   {
-    kid: 'thiago',
+    kid: 'trueno',
     async run(page, h) {
-      await openWorld(page, h, 'thiago', 'Castillo del ajedrez', '#chess');
+      await openWorld(page, h, 'trueno', 'Castillo del ajedrez', '#chess');
       await shot(page, h, 'ajedrez-menu');
       await page.evaluate(() => window.TYO.test.ajedrez.lesson(0));
       await page.waitForTimeout(300);
@@ -69,9 +69,9 @@ export default [
     },
   },
   {
-    kid: 'thiago',
+    kid: 'trueno',
     async run(page, h) {
-      await openWorld(page, h, 'thiago', 'Piano mágico', '#piano');
+      await openWorld(page, h, 'trueno', 'Piano mágico', '#piano');
       await shot(page, h, 'piano-menu');
       await page.evaluate(() => { window.TYO.test.piano.start(0, 'learn'); window.TYO.test.piano.auto(10); });
       await page.waitForFunction(() => !window.TYO.test.piano.state() || window.TYO.test.piano.state().ended, null, { timeout: 30000 });
@@ -97,9 +97,9 @@ export default [
     },
   },
   {
-    kid: 'thiago',
+    kid: 'trueno',
     async run(page, h) {
-      await openWorld(page, h, 'thiago', 'Entrenador del cubo', '#rubik');
+      await openWorld(page, h, 'trueno', 'Entrenador del cubo', '#rubik');
       await shot(page, h, 'rubik-menu');
       await page.evaluate(() => window.TYO.test.rubik.step(2));
       await page.waitForTimeout(400);
@@ -132,9 +132,9 @@ export default [
     },
   },
   {
-    kid: 'olivia',
+    kid: 'ola',
     async run(page, h) {
-      await openWorld(page, h, 'olivia', 'La escuela de Olivia', '#school');
+      await openWorld(page, h, 'ola', 'La escuela de Ola', '#school');
       await page.waitForTimeout(300);
       await shot(page, h, 'escuela-menu');
       const E = 'window.TYO.test.escuela';
@@ -173,12 +173,12 @@ export default [
       await page.waitForSelector('#scrLevels:not(.hide)');
     },
   },
-  ...['thiago', 'olivia'].map(kid => ({
+  ...['trueno', 'ola'].map(kid => ({
     kid: null,
     async run(page, h) {
       await h.pickKid(page, kid);
       await page.waitForTimeout(1500); // sorpresa diaria
-      const want = kid === 'thiago' ? ['ajedrez:leccion-r', 'piano:estrellita', 'piano:boton', 'rubik:cruz', 'rubik:libre'] : ['escuela:colores'];
+      const want = kid === 'trueno' ? ['ajedrez:leccion-r', 'piano:estrellita', 'piano:boton', 'rubik:cruz', 'rubik:libre'] : ['escuela:colores'];
       const have = await page.evaluate(k => Object.keys(window.TYO.test.album.data().kids[k].have), kid);
       for (const id of want) h.ok(have.includes(id), `álbum de ${kid}: pegatina ${id}`);
       h.ok(have.some(id => id.startsWith('sorpresa:')), `álbum de ${kid}: sorpresa del día`);
@@ -188,7 +188,7 @@ export default [
       await page.waitForTimeout(2500);
       await page.click('#albumBtn');
       await page.waitForSelector('#album:not(.hide)');
-      const pageIdx = kid === 'thiago' ? 3 : 3;
+      const pageIdx = kid === 'trueno' ? 3 : 3;
       await page.evaluate(n => window.TYO.test.album.page(n), pageIdx);
       await page.waitForTimeout(300);
       await shot(page, h, 'album-' + kid);

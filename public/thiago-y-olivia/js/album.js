@@ -131,7 +131,7 @@ function deliver(st, label, speech) {
 
 /* ---------- API para el juego y los mundos ---------- */
 function award(kid, page, key) {
-  if (kid !== 'thiago' && kid !== 'olivia') return false;
+  if (kid !== 'trueno' && kid !== 'ola') return false;
   const r = A.award(read(), kid, page, key);
   if (!r.isNew) return false;
   write(r.data);
@@ -167,7 +167,7 @@ function levelsHook(kid) {
     b.onclick = () => { T().sfx.star(); open(T().kid); };
   }
   const g = b.querySelector('canvas').getContext('2d'); g.clearRect(0, 0, 88, 88);
-  drawSticker(g, { shape: 'star', bg: ['#ffe27a', '#ff8a1f'], motif: kid === 'olivia' ? 'heart' : 'star' }, 44, 44, 80);
+  drawSticker(g, { shape: 'star', bg: ['#ffe27a', '#ff8a1f'], motif: kid === 'ola' ? 'heart' : 'star' }, 44, 44, 80);
   refreshButton(kid);
   setTimeout(() => daily(kid), 900);
 }
@@ -179,12 +179,12 @@ function open(kid) {
   if (!S) S = screen({ id: 'album', title: 'Mi álbum', accent: '#ffd23f', bg: 'radial-gradient(circle at 50% 0,#6b3fa0,#1c0f3a 75%)' });
   T().enter();
   T().soundtrack.play(6);
-  S.title('Álbum de ' + (kid === 'olivia' ? 'Olivia' : 'Thiago'));
+  S.title('Álbum de ' + (kid === 'ola' ? 'Ola' : 'Trueno'));
   S.show();
   page = 0;
   render(kid);
   const c = A.counts(read(), kid);
-  T().say(`Tu álbum, ${kid === 'olivia' ? 'Olivia' : 'Thiago'}. Tienes ${c.have} de ${c.total} pegatinas.`);
+  T().say(`Tu álbum, ${kid === 'ola' ? 'Ola' : 'Trueno'}. Tienes ${c.have} de ${c.total} pegatinas.`);
 }
 
 function render(kid) {
