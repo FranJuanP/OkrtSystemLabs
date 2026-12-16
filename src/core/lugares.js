@@ -95,6 +95,21 @@ export function nombrePaisES(iso2) {
   } catch (_e) { return null; }
 }
 
+/**
+ * El país del final de un título («Volcán Etna, Italy» → «Volcán Etna,
+ * Italia»). Solo el último tramo tras la última coma, y solo si es un país
+ * reconocido; el resto (el nombre propio del evento) no se toca.
+ */
+export function traducirPaisFinal(titulo) {
+  const s = String(titulo || '');
+  const i = s.lastIndexOf(',');
+  if (i < 0) return s;
+  const ultimo = s.slice(i + 1).trim();
+  const iso2 = iso2DeNombreIngles(ultimo);
+  const es = iso2 && nombrePaisES(iso2);
+  return es ? s.slice(0, i + 1) + ' ' + es : s;
+}
+
 /** Un nombre de país en inglés, traducido; si no se reconoce, tal cual. */
 export function traducirPais(nombre) {
   const iso2 = iso2DeNombreIngles(nombre);

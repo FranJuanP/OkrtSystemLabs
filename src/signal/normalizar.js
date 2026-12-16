@@ -36,7 +36,7 @@
  * zona oceánica, haya o no tsunami, y no es un aviso. Se enseña en la
  * ficha como «POSIBLE», con su ayuda, pero no sube la gravedad.
  */
-import { formatearLugarUSGS, lugarUSGSEnFrase, traducirPais } from '../core/lugares.js';
+import { formatearLugarUSGS, lugarUSGSEnFrase, traducirPais, traducirPaisFinal } from '../core/lugares.js';
 import { SIN_DATO, contar, decimal, entero, fechaCorta, textoTsunami, AYUDA_TSUNAMI } from '../core/textos.js';
 import { catSignalDeEvento } from './gdelt-geo.js';
 
@@ -150,13 +150,13 @@ export function tituloEONET(titulo, categoria) {
   const tabla = PREFIJOS_EONET[categoria] || [];
   if (categoria === 'Volcanoes') {
     const v = /^(.+?)\s+Volcano\b(.*)$/.exec(t);
-    if (v) return `Volcán ${v[1]}${v[2]}`;
+    if (v) return traducirPaisFinal(`Volcán ${v[1]}${v[2]}`);
   }
   for (const [en, es] of tabla) {
     if (t.slice(0, en.length).toLowerCase() !== en.toLowerCase()) continue;
     const resto = t.slice(en.length);
     if (resto && !/^[\s,:–-]/.test(resto)) continue; // «Floodplain» no es «Flood»
-    return es + resto.replace(/^\s+in\s+/i, ' en ');
+    return traducirPaisFinal(es + resto.replace(/^\s+in\s+/i, ' en '));
   }
   return t;
 }
@@ -238,9 +238,9 @@ export function normalizarReliefWeb(d, ahora = Date.now()) {
 
 /** Las tres consultas que se le hacen a GDELT, con su categoría y gravedad. */
 export const CONSULTAS_GDELT = [
-  // Artículos de prensa, sin actores: no son la categoría Conflicto del
-  // globo (categoriaPorActores), así que van a GEOPOLÍTICA.
-  { q: 'conflict+war+military', cat: 'geo', sev: 'HIGH' },
+  // Artículos de prensa, sin actores ni lugar: no son la categoría
+  // Conflicto del globo (categoriaPorActores). Van a PRENSA.
+  { q: 'conflict+war+military', cat: 'prensa', sev: 'HIGH' },
   { q: 'sanctions+geopolitical+crisis', cat: 'geo', sev: 'MEDIUM' },
   { q: 'economic+recession+market+crash', cat: 'eco', sev: 'MEDIUM' },
 ];

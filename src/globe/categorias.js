@@ -41,6 +41,9 @@ export const CATEGORIAS = {
   otro: { nombre: 'OTROS', color: GRIS, forma: 'punto' },
   // Violencia de GDELT sin actores que la atribuyan (ver gdelt-geo.js).
   sinatribuir: { nombre: 'VIOLENCIA SIN ATRIBUIR', color: GRIS, forma: 'aspa' },
+  // Artículos de la búsqueda de GDELT: solo en Signal, el globo no los pinta
+  // (no tienen lugar). Gris azulado claro, fuera de la escala de gravedad.
+  prensa: { nombre: 'PRENSA', color: '#A0A8B8', forma: 'punto' },
 };
 
 /** Tipo de evento (eventos-situar.js) → categoría visual. */

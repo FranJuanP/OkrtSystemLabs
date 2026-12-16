@@ -14,6 +14,7 @@ import {
   tituloEONET, descripcionGDACS, rehidratar,
 } from '../../src/signal/normalizar.js';
 import { crearDiccionario, paisesDeEvento } from '../../src/signal/paises.js';
+import { traducirPaisFinal } from '../../src/core/lugares.js';
 
 const RAIZ = path.join(import.meta.dirname, '..', '..');
 const dic = crearDiccionario(JSON.parse(fs.readFileSync(path.join(RAIZ, 'data/latest.json'), 'utf8')).paises);
@@ -64,10 +65,25 @@ describe('Signal y el globo: sucesos de GDELT', () => {
     expect(catSignalDeEvento({ fuente: 'gdeltgeo', cat: 'conflict' })).toBe('other');
     // Artículos de la búsqueda de GDELT: sin país, el globo no los pinta.
     const [art] = normalizarGDELT({ articles: [{ title: 'War', seendate: '20261017T120000Z' }] }, 0);
-    expect(categoriaSignal(art)).toBe('geo');
-    expect(categoriaSignal({ source: 'GDELT', cat: 'conflict' })).toBe('geo');
+    expect(categoriaSignal(art)).toBe('prensa');
+    expect(categoriaSignal({ source: 'GDELT', cat: 'conflict' })).toBe('prensa');
+    // events.json del despliegue anterior: la consulta de conflicto iba a «geo».
+    expect(categoriaSignal({ id: 'gdelt_0_3', source: 'GDELT', cat: 'geo' })).toBe('prensa');
+    // Las otras consultas conservan la suya.
+    expect(categoriaSignal({ id: 'gdelt_1_0', source: 'GDELT', cat: 'geo' })).toBe('geo');
+    expect(categoriaSignal({ id: 'gdelt_2_0', source: 'GDELT', cat: 'eco' })).toBe('eco');
     // El resto de fuentes conserva su categoría.
     expect(categoriaSignal({ source: 'USGS', cat: 'seismic' })).toBe('seismic');
+  });
+
+  it('PRENSA: nombre y color de la fuente común, y el globo no la pinta', () => {
+    expect(CAT_LABEL.prensa).toBe(CATEGORIAS.prensa.nombre);
+    expect(CAT_COLOR.prensa).toBe(CATEGORIAS.prensa.color);
+    expect(CATS_FILTRO).toContain('prensa');
+    expect(Object.values(TIPOS).map((t) => t.categoria)).not.toContain('prensa');
+    const [art] = normalizarGDELT({ articles: [{ title: 'War', seendate: '20261017T120000Z' }] }, 0);
+    expect(art.paises).toBeUndefined();
+    expect(paisesDeEvento(art, dic)).toEqual([]);
   });
 
   it('cada categoría con filtro tiene nombre y color, y el HTML de Signal usa los mismos', () => {
@@ -77,7 +93,7 @@ describe('Signal y el globo: sucesos de GDELT', () => {
       const m = new RegExp(`data-cat="${cat}">\\s*<div class="cat-dot" style="background:(#[0-9A-Fa-f]{6})[^"]*"></div>\\s*<span>([^<]+)</span>`).exec(html);
       expect(m, cat).not.toBeNull();
       expect(m[1].toUpperCase()).toBe(CAT_COLOR[cat].toUpperCase());
-      if (['conflict', 'seguridad', 'sinatribuir'].includes(cat)) expect(m[2]).toBe(CAT_LABEL[cat]);
+      if (['conflict', 'seguridad', 'sinatribuir', 'prensa'].includes(cat)) expect(m[2]).toBe(CAT_LABEL[cat]);
       expect(html).toContain(`id="cnt-${cat}"`);
     }
   });
@@ -108,10 +124,14 @@ describe('EONET: tipo del título en español', () => {
     expect(tituloEONET('Wildfire Bunker Fire, Lake, California', 'Wildfires')).toBe('Incendio forestal Bunker Fire, Lake, California');
     expect(tituloEONET('Wildfire in Hinds County, Mississippi', 'Wildfires')).toBe('Incendio forestal en Hinds County, Mississippi');
     expect(tituloEONET('Prescribed Fire RX-123', 'Wildfires')).toBe('Quema prescrita RX-123');
-    expect(tituloEONET('Etna Volcano, Italy', 'Volcanoes')).toBe('Volcán Etna, Italy');
-    expect(tituloEONET('Whakaari/White Island Volcano, New Zealand', 'Volcanoes')).toBe('Volcán Whakaari/White Island, New Zealand');
+    expect(tituloEONET('Etna Volcano, Italy', 'Volcanoes')).toBe('Volcán Etna, Italia');
+    expect(tituloEONET('Whakaari/White Island Volcano, New Zealand', 'Volcanoes')).toBe('Volcán Whakaari/White Island, Nueva Zelanda');
     expect(tituloEONET('Iceberg B52', 'Sea and Lake Ice')).toBe('Iceberg B52');
     expect(tituloEONET('Flood - Bihar, India', 'Floods')).toBe('Inundación - Bihar, India');
+    expect(tituloEONET('Wildfire Hawk, Washoe, Nevada', 'Wildfires')).toBe('Incendio forestal Hawk, Washoe, Nevada');
+    expect(tituloEONET('Krakatau Volcano, Indonesia', 'Volcanoes')).toBe('Volcán Krakatau, Indonesia');
+    expect(tituloEONET('Sheveluch Volcano, Russia', 'Volcanoes')).toBe('Volcán Sheveluch, Rusia');
+    expect(tituloEONET('Flood - Tamil Nadu, Sri Lanka', 'Floods')).toBe('Inundación - Tamil Nadu, Sri Lanka');
   });
 
   it('lo que no está en la tabla se deja como viene', () => {
@@ -119,13 +139,32 @@ describe('EONET: tipo del título en español', () => {
     expect(tituloEONET('Wildfire Smoke', 'Severe Storms')).toBe('Wildfire Smoke');   // la tabla es por categoría
     expect(tituloEONET('Floodplain X', 'Floods')).toBe('Floodplain X');
     expect(tituloEONET('Anything', 'Categoría desconocida')).toBe('Anything');
+    // Sin traducir el tipo, tampoco se toca el país.
+    expect(tituloEONET('Something Else, Italy', 'Severe Storms')).toBe('Something Else, Italy');
   });
 
   it('el país se sigue asignando con el título original', () => {
     const [ev] = normalizarEONET({ events: [{ id: 'v', title: 'Etna Volcano, Italy', categories: [{ title: 'Volcanoes' }], geometry: [{ date: '2026-12-15T00:00:00Z', type: 'Point', coordinates: [15, 37.7] }] }] }, Date.UTC(2026, 11, 16));
-    expect(ev.title).toBe('Volcán Etna, Italy');
+    expect(ev.title).toBe('Volcán Etna, Italia');
     expect(ev.tituloOriginal).toBe('Etna Volcano, Italy');
     expect(paisesDeEvento({ ...ev, source: 'NASA EONET' }, dic)).toEqual(['ITA']);
+  });
+});
+
+describe('País del final de los títulos', () => {
+  it('se traduce si es un país, y el resto no se toca', () => {
+    expect(traducirPaisFinal('Volcán Etna, Italy')).toBe('Volcán Etna, Italia');
+    expect(traducirPaisFinal('Sequía Central America-2026, Mexico')).toBe('Sequía Central America-2026, México');
+    expect(traducirPaisFinal('Incendio forestal X, Washoe, Nevada')).toBe('Incendio forestal X, Washoe, Nevada');
+    expect(traducirPaisFinal('Ciclón tropical Yani')).toBe('Ciclón tropical Yani');
+    expect(traducirPaisFinal('Algo, Atlantis')).toBe('Algo, Atlantis');
+  });
+
+  it('GDACS: el país del título en español, el nombre propio intacto, y el original para asignar', () => {
+    const [ev] = normalizarGDACS({ features: [{ properties: { eventid: 9, eventtype: 'DR', alertlevel: 'Orange', eventname: 'Central America-2026', country: 'Mexico' }, geometry: { coordinates: [0, 0] } }] });
+    expect(ev.title).toBe('Sequía Central America-2026 — México');
+    expect(ev.lugarOriginal).toBe('Mexico');
+    expect(paisesDeEvento(ev, dic)).toEqual(['MEX']);
   });
 });
 

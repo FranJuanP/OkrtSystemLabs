@@ -200,9 +200,10 @@ export const CAT_SIGNAL_DE_FAMILIA = { conflicto: 'conflict', seguridad: 'seguri
  * La categoría con que Signal muestra un evento. Los sucesos de GDELT
  * geolocalizados van por su categoría por actores (`familia`, que pone
  * eventosDestacados con categoriaPorActores); uno sin ella, que el globo no
- * pinta, va a «otros». Los artículos de la búsqueda de GDELT, que tampoco
- * se pintan, no son Conflicto: van a GEOPOLÍTICA. Sirve también para los
- * events.json anteriores, que traían `cat: 'conflict'` en todos.
+ * pinta, va a «otros». Los artículos de la consulta de conflicto de la
+ * búsqueda de GDELT, que tampoco se pintan, no son Conflicto: van a PRENSA.
+ * Sirve también para los events.json anteriores, que los traían como
+ * `conflict` o `geo`.
  */
 export function catSignalDeEvento(ev) {
   if (!ev) return null;
@@ -210,7 +211,8 @@ export function catSignalDeEvento(ev) {
   if (fuente === 'gdeltgeo' || String(ev.id || '').startsWith('gdeltgeo_')) {
     return CAT_SIGNAL_DE_FAMILIA[ev.familia] || 'other';
   }
-  if (ev.cat === 'conflict' && String(ev.source || '').toUpperCase() === 'GDELT') return 'geo';
+  if (String(ev.source || '').toUpperCase() === 'GDELT'
+    && (ev.cat === 'conflict' || String(ev.id || '').startsWith('gdelt_0_'))) return 'prensa';
   return ev.cat || null;
 }
 

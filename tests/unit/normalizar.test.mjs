@@ -166,7 +166,7 @@ describe('GDELT', () => {
   it('da a cada consulta su categoría', () => {
     const art = { articles: [{ title: 'T', seendate: '20261017T120000Z', domain: 'x.com' }] };
     // Artículos de prensa sin actores: no son la categoría Conflicto del globo.
-    expect(normalizarGDELT(art, 0, AHORA)[0].cat).toBe('geo');
+    expect(normalizarGDELT(art, 0, AHORA)[0].cat).toBe('prensa');
     expect(normalizarGDELT(art, 1, AHORA)[0].cat).toBe('geo');
     expect(normalizarGDELT(art, 2, AHORA)[0].cat).toBe('eco');
   });
