@@ -38,6 +38,10 @@ import { crearPostproceso, admiteHDR } from './postproceso.js';
 import { GLSL_VISTA } from './vista-glsl.js';
 import { elegirEtiquetas, maxEtiquetas, prioridadEtiqueta, INTERVALO_ETIQUETAS_MS } from './etiquetas.js';
 import {
+  NIVELES as NIVELES_MARCADOR, nivelDe, RANGO, escalaZoom, alfaBajo, resolverSolapes, TOQUE_PX,
+  conJerarquia, GLSL_JERARQUIA_VERT_DECL, GLSL_JERARQUIA_VERT, GLSL_JERARQUIA_FRAG_DECL,
+} from './jerarquia.js';
+import {
   NIVELES_CALIDAD, nivelInicial, elegirCalidad, ajustarCalidad, esMovil,
 } from './calidad.js';
 import {
@@ -274,7 +278,9 @@ renderer.toneMapping = THREE.NoToneMapping;
 // de cada uno; si no, solo contaría el último (el pase final).
 renderer.info.autoReset = false;
 const scene  = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(42, W/H, 0.1, 200);
+/** Campo de visión vertical de la cámara (grados): lo usa el radio de toque de las capas. */
+export const FOV_CAMARA = 42;
+const camera = new THREE.PerspectiveCamera(FOV_CAMARA, W/H, 0.1, 200);
 camera.position.set(0, 0, 2.9);
 const lctx   = lblCanvas.getContext('2d');
 /* Las etiquetas se pintan en su propio lienzo, encima del WebGL y después
@@ -419,11 +425,13 @@ const PULSO_VERT = `
   uniform float uTime;
   varying vec3 vColor;
   varying float vAlpha;
+  ${GLSL_JERARQUIA_VERT_DECL}
   void main(){
     float s = 1.0 + 0.65 * (sin(uTime * 1.75 + fase) * 0.5 + 0.5);
     vColor = instanceColorA;
     vAlpha = 1.0 - (s - 1.0) / 0.65;
     vec3 p = position * s;
+    ${GLSL_JERARQUIA_VERT}
     gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(p, 1.0);
   }`;
 
@@ -431,74 +439,96 @@ const PULSO_FRAG = `
   uniform float uOpacidad;
   varying vec3 vColor;
   varying float vAlpha;
+  ${GLSL_JERARQUIA_FRAG_DECL}
   void main(){
-    gl_FragColor = vec4(vColor, uOpacidad * vAlpha);
+    gl_FragColor = vec4(vColor, uOpacidad * vAlpha * vAlfaK);
+    if (uModoBrillo > 0.5) { if (vBrilloK <= 0.0) discard; gl_FragColor.rgb *= vBrilloK; }
     #include <colorspace_fragment>
   }`;
 
 /** Los materiales de pulso, para poder actualizar uTime en el bucle. */
 const materialesPulso = [];
 
+/* ── Jerarquía de marcadores (jerarquia.js) ─────────────────────────────
+   Cada malla de marcador lleva por instancia aBrillo (aportación al bloom:
+   solo CRÍTICO, a la mitad) y aAlfa (opacidad del nivel y del solape). El
+   tamaño sale del nivel, del zoom (escalaZoom) y de los solapes en
+   pantalla; actualizarMarcadores lo recoloca cuando cambia el zoom y cada
+   150 ms con los solapes. La opacidad baja además de noche y cerca del
+   limbo, en el shader. */
+const uniformesMarcadores = {
+  uModoBrillo: { value: 0 },
+  uSolDir: { value: new THREE.Vector3(1, 0.3, 0).normalize() },
+};
+/** [{ im, parte(c, nivel) → factor de tamaño (0 = no se dibuja) }] */
+const mallasMarcador = [];
+const posMarcador = [], upMarcador = [];
+const espigas = [];                 // [{ m, i }]
+let solapesMarcador = new Map();    // índice → PERDEDOR
+let zMarcadores = -1;
+let ultimoSolapes = -1e9;
+
 function buildMarkers(){
   const n = COUNTRIES_DEDUP.length;
   if (!n) return;
 
-  const pos = [];
-  const ups = [];
   const colores = [];
   COUNTRIES_DEDUP.forEach((c) => {
     const v = ll2v(c.lat, c.lng, 1.018);
-    pos.push(v);
-    ups.push(v.clone().normalize());
+    posMarcador.push(v);
+    upMarcador.push(v.clone().normalize());
     colores.push(new THREE.Color(RISK_INT[c.risk]));
     markerData.push(c);
   });
 
-  /** Crea una InstancedMesh colocada en los 211 puntos. */
-  const instanciar = (geo, mat, escala) => {
+  /** InstancedMesh en los n puntos, con aBrillo y aAlfa. colorK atenúa el color (halos aditivos). */
+  const instanciar = (geo, mat, parte, colorK = null) => {
+    geo.setAttribute('aBrillo', new THREE.InstancedBufferAttribute(new Float32Array(n), 1));
+    geo.setAttribute('aAlfa', new THREE.InstancedBufferAttribute(new Float32Array(n).fill(1), 1));
     const im = new THREE.InstancedMesh(geo, mat, n);
-    for (let i = 0; i < n; i++) {
-      im.setMatrixAt(i, matrizDeMarcador(pos[i], ups[i], escala));
-      im.setColorAt(i, colores[i]);
+    if (colorK) {
+      const col = new THREE.Color();
+      for (let i = 0; i < n; i++) im.setColorAt(i, col.copy(colores[i]).multiplyScalar(colorK(COUNTRIES_DEDUP[i])));
+      im.instanceColor.needsUpdate = true;
     }
-    im.instanceMatrix.needsUpdate = true;
-    if (im.instanceColor) im.instanceColor.needsUpdate = true;
-    // Los marcadores no se mueven respecto del globo: no hace falta
-    // recalcular su matriz en cada fotograma.
+    // Los marcadores no se mueven respecto del globo: la matriz del objeto
+    // no se recalcula en cada fotograma (las de instancia, solo al cambiar).
     im.matrixAutoUpdate = false;
     globeGroup.add(im);
+    mallasMarcador.push({ im, parte });
     return im;
   };
+  const jer = (mat) => conJerarquia(mat, uniformesMarcadores);
 
-  // El punto. Es lo que se puede pulsar, asi que se guarda para el raycast.
-  // 10x10 segmentos por esfera eran 160 triangulos; 8x6 bastan a este tamano.
+  // El punto. Lo que se pulsa se busca en pantalla (paisBajoElPuntero), no
+  // por raycast: el área de toque no encoge con el marcador.
   dotInstances = instanciar(
     new THREE.SphereGeometry(0.011, 8, 6),
-    new THREE.MeshBasicMaterial({}),
-    1,
+    jer(new THREE.MeshBasicMaterial({})),
+    (c, nv) => nv.escala,
+    () => 1,
   );
 
-  // Halos. Mismo centro, radios mayores, aditivos.
+  // Halos: solo CRÍTICO (moderado) y ALTO (tenue). Aditivos: oscurecer el
+  // color es atenuarlos.
   [{ r: 0.018, op: 0.16 }, { r: 0.028, op: 0.06 }].forEach(({ r, op }) => {
     instanciar(
       new THREE.SphereGeometry(r, 8, 6),
-      new THREE.MeshBasicMaterial({ transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false }),
-      1,
+      jer(new THREE.MeshBasicMaterial({ transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false })),
+      (c, nv) => (nv.halo > 0 ? nv.escala : 0),
+      (c) => nivelDe(c.risk).halo,
     );
   });
 
-  // Anillo de base. El toro pasa de 8x36 a 6x24 segmentos: a 20 pixeles de
-  // diametro en pantalla la diferencia no se ve y son 576 triangulos menos
-  // por pais.
+  // Anillo de base: solo CRÍTICO y ALTO.
   instanciar(
     new THREE.TorusGeometry(0.02, 0.002, 6, 24),
-    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.55 }),
-    1,
+    jer(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.55 })),
+    (c, nv) => ((RANGO[c.risk] || 0) >= RANGO.HIGH ? nv.escala : 0),
+    () => 1,
   );
 
-  // Anillos que laten, uno por nivel. Cada nivel incluye a los paises cuyo
-  // riesgo le da derecho a ese anillo; los demas se colocan con escala 0,
-  // que es la forma de "no dibujar" una instancia sin romper el indice.
+  // Anillos que laten: NIVELES_MARCADOR[g].anillos por país (CRÍTICO 2, ALTO 1).
   const tamanos = [0.022, 0.034, 0.05];
   const opacidades = [0.48, 0.26, 0.13];
   for (let ri = 0; ri < 3; ri++) {
@@ -506,23 +536,8 @@ function buildMarkers(){
     const fases = new Float32Array(n);
     const colorA = new Float32Array(n * 3);
     let cuantos = 0;
-    const im = new THREE.InstancedMesh(
-      geo,
-      new THREE.ShaderMaterial({
-        uniforms: { uTime: { value: 0 }, uOpacidad: { value: opacidades[ri] } },
-        vertexShader: PULSO_VERT,
-        fragmentShader: PULSO_FRAG,
-        transparent: true,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-      }),
-      n,
-    );
     COUNTRIES_DEDUP.forEach((c, i) => {
-      const maximo = c.risk === 'CRITICAL' ? 3 : c.risk === 'HIGH' ? 2 : 1;
-      const visible = ri < maximo;
-      if (visible) cuantos++;
-      im.setMatrixAt(i, matrizDeMarcador(pos[i], ups[i], visible ? 1 : 0));
+      if (ri < nivelDe(c.risk).anillos) cuantos++;
       fases[i] = (i / n) * Math.PI * 2 + ri * 1.2;
       colorA[i * 3] = colores[i].r;
       colorA[i * 3 + 1] = colores[i].g;
@@ -530,24 +545,81 @@ function buildMarkers(){
     });
     geo.setAttribute('fase', new THREE.InstancedBufferAttribute(fases, 1));
     geo.setAttribute('instanceColorA', new THREE.InstancedBufferAttribute(colorA, 3));
-    im.instanceMatrix.needsUpdate = true;
-    im.matrixAutoUpdate = false;
-    globeGroup.add(im);
+    const im = instanciar(
+      geo,
+      new THREE.ShaderMaterial({
+        uniforms: {
+          uTime: { value: 0 }, uOpacidad: { value: opacidades[ri] },
+          uModoBrillo: uniformesMarcadores.uModoBrillo, uSolDir: uniformesMarcadores.uSolDir,
+        },
+        vertexShader: PULSO_VERT,
+        fragmentShader: PULSO_FRAG,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      }),
+      (c, nv) => (ri < nv.anillos ? nv.escala : 0),
+    );
     materialesPulso.push(im.material);
     if (!cuantos) im.visible = false;
   }
 
-  // Espigas de los paises criticos: pocas, siguen sueltas.
+  // Espigas de los paises criticos: pocas, siguen sueltas. En el pase de
+  // brillo se ocultan (el bloom de CRÍTICO ya lo dan el punto y el halo).
   COUNTRIES_DEDUP.forEach((c, i) => {
     if (c.risk !== 'CRITICAL') return;
     const spike = new THREE.Mesh(
       new THREE.CylinderGeometry(0.0004, 0.0025, 0.09, 6),
       new THREE.MeshBasicMaterial({ color: RISK_INT[c.risk], transparent: true, opacity: 0.45 }),
     );
-    spike.position.copy(pos[i]).addScaledVector(ups[i], 0.045);
-    spike.quaternion.setFromUnitVectors(_ARRIBA, ups[i]);
+    spike.quaternion.setFromUnitVectors(_ARRIBA, upMarcador[i]);
     globeGroup.add(spike);
+    espigas.push({ m: spike, i });
   });
+  actualizarMarcadores();
+}
+
+/** Tamaño y opacidad de cada instancia, según nivel, zoom y solapes. */
+function actualizarMarcadores(){
+  const z = camera.position.z;
+  zMarcadores = z;
+  const kz = escalaZoom(z);
+  const bajo = alfaBajo(z);
+  const n = posMarcador.length;
+  for (const { im, parte } of mallasMarcador) {
+    const alfa = im.geometry.attributes.aAlfa, brillo = im.geometry.attributes.aBrillo;
+    for (let i = 0; i < n; i++) {
+      const c = COUNTRIES_DEDUP[i], nv = nivelDe(c.risk), sol = solapesMarcador.get(i);
+      const a = nv.alfa * (c.risk === 'LOW' ? bajo : 1) * (sol ? sol.alfa : 1);
+      const k = a > 0.01 ? parte(c, nv) * kz * (sol ? sol.escala : 1) : 0;
+      im.setMatrixAt(i, matrizDeMarcador(posMarcador[i], upMarcador[i], k));
+      alfa.array[i] = a;
+      brillo.array[i] = nv.bloom;
+    }
+    im.instanceMatrix.needsUpdate = true;
+    alfa.needsUpdate = true;
+    brillo.needsUpdate = true;
+  }
+  const ke = NIVELES_MARCADOR.CRITICAL.escala * kz;
+  for (const { m, i } of espigas) {
+    m.scale.setScalar(ke);
+    m.position.copy(posMarcador[i]).addScaledVector(upMarcador[i], 0.045 * ke);
+  }
+}
+
+/** Solapes en pantalla: el de menor gravedad se reduce y se atenúa. */
+function recalcularSolapes(){
+  const z = camera.position.z, kz = escalaZoom(z), bajo = alfaBajo(z);
+  const pxPorUnidad = innerHeight / (2 * Math.max(0.05, z - 1) * Math.tan(camera.fov * Math.PI / 360));
+  const items = [];
+  COUNTRIES_DEDUP.forEach((c, i) => {
+    if (c.risk === 'LOW' && bajo <= 0) return;
+    const sc = w2s(posMarcador[i]); if (!sc) return;
+    const nv = nivelDe(c.risk);
+    const radio = (nv.halo > 0 ? 0.018 : 0.011) * nv.escala * kz;
+    items.push({ id: i, x: sc.x, y: sc.y, r: radio * pxPorUnidad, rango: RANGO[c.risk] || 0 });
+  });
+  solapesMarcador = resolverSolapes(items);
 }
 
 // ── BUILD ARCS ──
@@ -810,7 +882,7 @@ let ultimoCalculoEtiquetas = -1e9;
 const anchoEtiqueta = new Map();
 const posEtiqueta = COUNTRIES_DEDUP.map((c) => ll2v(c.lat, c.lng, 1.025));
 /** Etiquetas candidatas: gravedades que llevan etiqueta siempre (las demás, al pasar el ratón o pulsar). */
-const GRAVEDAD_CON_ETIQUETA = new Set(['CRITICAL', 'HIGH', 'MEDIUM', 'LOW']);
+const GRAVEDAD_CON_ETIQUETA = new Set(['CRITICAL', 'HIGH']);
 function paisBajoRaton(){
   if (isDrag || Math.abs(mouse.x) > 1 || Math.abs(mouse.y) > 1) return null;
   const mx = (mouse.x * .5 + .5) * innerWidth, my = (-mouse.y * .5 + .5) * innerHeight;
@@ -840,6 +912,10 @@ function recalcularEtiquetas(){
   etiquetasVisibles = elegirEtiquetas(cands, { max: maxEtiquetas(camera.position.z), previas: etiquetasVisibles, fijas });
 }
 
+/** Capas que pintan en el lienzo de etiquetas (los grupos de eventos). */
+const pintoresEtiquetas = [];
+export function registerLabelPainter(fn){ if (typeof fn === 'function') pintoresEtiquetas.push(fn); }
+
 function drawLabels(){
   lctx.clearRect(0,0,innerWidth,innerHeight);
 
@@ -848,6 +924,9 @@ function drawLabels(){
 
   const ahora = performance.now();
   if (ahora - ultimoCalculoEtiquetas >= INTERVALO_ETIQUETAS_MS) { ultimoCalculoEtiquetas = ahora; recalcularEtiquetas(); }
+  for (const pintar of pintoresEtiquetas) {
+    try { pintar(lctx, w2s); } catch (_e) { /* una capa rota no debe tumbar las etiquetas */ }
+  }
 
   COUNTRIES_DEDUP.forEach((c, i)=>{
     if (!etiquetasVisibles.has(c.iso)) return;
@@ -1125,11 +1204,17 @@ window.addEventListener('click',e=>{
    Con InstancedMesh el raycast devuelve instanceId, que es directamente el
    indice del pais en COUNTRIES_DEDUP y en markerData. */
 function paisBajoElPuntero(){
-  if(!dotInstances) return -1;
-  const hits = raycaster.intersectObject(dotInstances);
-  if(!hits.length) return -1;
-  const id = hits[0].instanceId;
-  return (typeof id === 'number') ? id : -1;
+  if(!dotInstances || Math.abs(mouse.x) > 1 || Math.abs(mouse.y) > 1) return -1;
+  // Jerarquía: los puntos pequeños se pulsan igual que los grandes. Se
+  // busca el marcador más cercano en pantalla a menos de TOQUE_PX.
+  const mx = (mouse.x * .5 + .5) * innerWidth, my = (-mouse.y * .5 + .5) * innerHeight;
+  let mejor = -1, dMin = TOQUE_PX;
+  for (let i = 0; i < posMarcador.length; i++) {
+    const sc = w2s(posMarcador[i]); if (!sc) continue;
+    const d = Math.hypot(sc.x - mx, sc.y - my);
+    if (d < dMin) { dMin = d; mejor = i; }
+  }
+  return mejor;
 }
 
 let hayQueRaycast = false;
@@ -1330,6 +1415,7 @@ function animate(marca){
     globeMat.uniforms.uNubesRot.value = nubesRot;
   }
   if (nubesMalla) { nubesMalla.rotation.y = nubesRot; nubesMat.uniforms.uSunDir.value.copy(sunDir); }
+  uniformesMarcadores.uSolDir.value.copy(sunDir);
   if (atmosfera) {
     atmosfera.material.uniforms.uSunDir.value.copy(sunDir);
     atmosfera.material.uniforms.uCentro.value.set(0, 0, -camera.position.z);
@@ -1370,6 +1456,11 @@ function animate(marca){
     document.body.style.cursor = (capaBajoElPuntero() || paisBajoElPuntero() >= 0) ? 'pointer' : 'crosshair';
   }
   updateArcs(dt);
+  if (posMarcador.length) {
+    const ahoraM = performance.now();
+    if (ahoraM - ultimoSolapes >= INTERVALO_ETIQUETAS_MS) { ultimoSolapes = ahoraM; recalcularSolapes(); actualizarMarcadores(); }
+    else if (Math.abs(camera.position.z - zMarcadores) > 0.002) actualizarMarcadores();
+  }
   drawLabels();
   drawReticle(dt);
 
@@ -1386,7 +1477,7 @@ function animate(marca){
     // este mismo fotograma, como hacía el modo de vista.
     try {
       post.render({ escena: scene, camara: camera, t, nivel, modo: vista, sinMovimiento: sinMovimiento(),
-        brillo: { ocultar: [estrellas, atmosfera, nubesMalla], globeMat } });
+        brillo: { ocultar: [estrellas, atmosfera, nubesMalla, ...espigas.map((e) => e.m)], globeMat, marcas: uniformesMarcadores.uModoBrillo } });
     } catch (err) {
       console.warn('AETHER Globe: post-proceso desactivado:', err);
       postRoto = true;
@@ -1900,7 +1991,7 @@ export {
   arcObjects, pulseMeshes, markerData, activationTimers,
   animate, showPanel, showGlobalArcs, deactivateAllArcs,
   setArcFilter, toggleGlobalMode,
-  currentArcFilter,
+  currentArcFilter, RISK_HEX, uniformesMarcadores,
 };
 
 

@@ -20,11 +20,24 @@
  *
  * Los sismos no van aquí: tienen su propia capa (capa-sismos.js), con USGS
  * directo y refresco cada 5 minutos.
+ *
+ * Jerarquía (jerarquia.js): el tamaño, el halo, el bloom y la opacidad
+ * salen de la gravedad y del zoom; si dos eventos se solapan en pantalla,
+ * el menos grave se reduce y se atenúa; con zoom lejano los cercanos van
+ * en un único marcador con su número, en el color de su mayor gravedad,
+ * que se abre al acercarse o al pulsarlo. Se pulsan por distancia en
+ * pantalla: el área de toque no encoge con el marcador.
  */
 import * as THREE from 'three';
 import {
   globeGroup, ll2v, COUNTRIES_DEDUP, showPanel, registerPickLayer, flyTo,
+  registerLabelPainter, estadoCamara, RISK_HEX, uniformesMarcadores, FOV_CAMARA,
 } from './engine.js';
+import {
+  nivelDe, RANGO, escalaZoom, alfaBajo, resolverSolapes, agrupar, Z_AGRUPAR,
+  gravedadDeRango, radioToque, conJerarquia,
+} from './jerarquia.js';
+import { INTERVALO_ETIQUETAS_MS } from './etiquetas.js';
 import { safeUrl } from '../core/escape.js';
 import { TIPOS, ESCALA, SEV_ES, tipoDe, situarEventos } from './eventos-situar.js';
 import { metaEvento } from './textos-capas.js';
@@ -44,8 +57,18 @@ let visible = true;
 const RADIO = 1.032;
 
 const _m = new THREE.Matrix4();
-const _q = new THREE.Quaternion();
 const _s = new THREE.Vector3();
+const _w = new THREE.Vector3();
+
+/* Por punto: posición local, orientación, escala de su gravedad y rango. */
+let estado = [];
+let solapes = new Map();      // índice de punto → PERDEDOR
+let grupos = [];              // [{ids, pos, lat, lng, rango}]
+let enGrupo = new Set();
+let zActual = -1;
+let ultimoCalculo = -1e9;
+/** Radio del marcador de evento a escala 1 (formas3d: placas de 0,015–0,017). */
+const RADIO_MARCA = 0.016;
 
 function construir() {
   if (!puntos.length) return;
@@ -56,28 +79,33 @@ function construir() {
     porForma.get(forma).push(i);
   });
   const color = new THREE.Color();
-  const matMarca = new THREE.MeshBasicMaterial({});
-  const matHalo = materialHalo();
+  const matMarca = conJerarquia(new THREE.MeshBasicMaterial({}), uniformesMarcadores);
+  const matHalo = conJerarquia(materialHalo(), uniformesMarcadores);
+  estado = puntos.map((p) => {
+    const sev = p.ev.severity;
+    const pos = ll2v(p.lat, p.lng, RADIO);
+    return { pos, q: orientacion(pos, new THREE.Quaternion()), base: ESCALA[sev] || 1, sev, rango: RANGO[sev] || RANGO.MEDIUM };
+  });
   for (const [forma, indices] of porForma) {
-    const marcas = new THREE.InstancedMesh(geometria(forma), matMarca, indices.length);
-    const halos = new THREE.InstancedMesh(geometria(forma, true), matHalo, indices.length);
+    // Geometrías propias (las de formas3d se comparten con otras capas):
+    // llevan los atributos por instancia de la jerarquía.
+    const gm = geometria(forma).clone(), gh = geometria(forma, true).clone();
+    for (const g of [gm, gh]) {
+      g.setAttribute('aBrillo', new THREE.InstancedBufferAttribute(new Float32Array(indices.length), 1));
+      g.setAttribute('aAlfa', new THREE.InstancedBufferAttribute(new Float32Array(indices.length).fill(1), 1));
+    }
+    const marcas = new THREE.InstancedMesh(gm, matMarca, indices.length);
+    const halos = new THREE.InstancedMesh(gh, matHalo, indices.length);
     indices.forEach((ip, j) => {
       const p = puntos[ip];
-      const pos = ll2v(p.lat, p.lng, RADIO);
-      orientacion(pos, _q);
-      const k = ESCALA[p.ev.severity] || 1;
-      _s.set(k, k, k);
-      _m.compose(pos, _q, _s);
-      marcas.setMatrixAt(j, _m);
-      halos.setMatrixAt(j, _m);
       color.set(TIPOS[tipoDe(p.ev)].color);
       marcas.setColorAt(j, color);
-      // Con mezcla aditiva, oscurecer el color es atenuar el halo.
-      color.multiplyScalar((GRAVEDAD[p.ev.severity] || GRAVEDAD.MEDIUM).halo);
+      // Con mezcla aditiva, oscurecer el color es atenuar el halo: el de
+      // su gravedad por el de la jerarquía (CRÍTICO moderado, ALTO tenue).
+      color.multiplyScalar((GRAVEDAD[p.ev.severity] || GRAVEDAD.MEDIUM).halo * nivelDe(p.ev.severity).halo);
       halos.setColorAt(j, color);
     });
     for (const im of [marcas, halos]) {
-      im.instanceMatrix.needsUpdate = true;
       if (im.instanceColor) im.instanceColor.needsUpdate = true;
       im.matrixAutoUpdate = false;
       im.visible = visible;
@@ -85,6 +113,86 @@ function construir() {
     }
     mallas.push({ forma, marcas, halos, indices });
   }
+  actualizar();
+}
+
+/** Tamaño y opacidad de cada evento según gravedad, zoom, solapes y grupos. */
+function actualizar() {
+  const z = estadoCamara().z;
+  zActual = z;
+  const kz = escalaZoom(z), bajo = alfaBajo(z);
+  for (const m of mallas) {
+    const aM = m.marcas.geometry.attributes, aH = m.halos.geometry.attributes;
+    m.indices.forEach((ip, j) => {
+      const e = estado[ip], nv = nivelDe(e.sev), sol = solapes.get(ip);
+      const a = enGrupo.has(ip) ? 0 : nv.alfa * (e.sev === 'LOW' ? bajo : 1) * (sol ? sol.alfa : 1);
+      const k = a > 0.01 ? e.base * nv.escala * kz * (sol ? sol.escala : 1) : 0;
+      _s.set(k, k, k);
+      m.marcas.setMatrixAt(j, _m.compose(e.pos, e.q, _s));
+      const kh = nv.halo > 0 ? k : 0;
+      _s.set(kh, kh, kh);
+      m.halos.setMatrixAt(j, _m.compose(e.pos, e.q, _s));
+      aM.aAlfa.array[j] = aH.aAlfa.array[j] = a;
+      aM.aBrillo.array[j] = aH.aBrillo.array[j] = nv.bloom;
+    });
+    for (const im of [m.marcas, m.halos]) {
+      im.instanceMatrix.needsUpdate = true;
+      im.geometry.attributes.aAlfa.needsUpdate = true;
+      im.geometry.attributes.aBrillo.needsUpdate = true;
+    }
+  }
+}
+
+/** Solapes y grupos en pantalla (cada INTERVALO_ETIQUETAS_MS). */
+function recalcular(w2s) {
+  const z = estadoCamara().z, kz = escalaZoom(z), bajo = alfaBajo(z);
+  const pxPorUnidad = innerHeight / (2 * Math.max(0.05, z - 1) * Math.tan(FOV_CAMARA * Math.PI / 360));
+  const enPantalla = [];
+  estado.forEach((e, ip) => {
+    if (e.sev === 'LOW' && bajo <= 0) return;
+    const sc = w2s(e.pos); if (!sc) return;
+    const nv = nivelDe(e.sev);
+    const r = RADIO_MARCA * e.base * nv.escala * kz * (nv.halo > 0 ? 1.4 : 1) * pxPorUnidad;
+    enPantalla.push({ id: ip, x: sc.x, y: sc.y, r, rango: e.rango });
+  });
+  grupos = [];
+  enGrupo = new Set();
+  if (z >= Z_AGRUPAR) {
+    for (const g of agrupar(enPantalla)) {
+      const pos = new THREE.Vector3();
+      let lat = 0, lng = 0;
+      for (const ip of g.ids) { pos.add(estado[ip].pos); lat += puntos[ip].lat; lng += puntos[ip].lng; enGrupo.add(ip); }
+      pos.normalize().multiplyScalar(RADIO);
+      grupos.push({ ids: g.ids, rango: g.rango, pos, lat: lat / g.ids.length, lng: lng / g.ids.length });
+    }
+  }
+  solapes = resolverSolapes(enPantalla.filter((it) => !enGrupo.has(it.id)));
+  actualizar();
+}
+
+/** Los grupos: un círculo con el número, en el color de su mayor gravedad. */
+function pintarGrupos(ctx, w2s) {
+  if (!mallas.length) return;
+  const ahora = performance.now();
+  if (ahora - ultimoCalculo >= INTERVALO_ETIQUETAS_MS) { ultimoCalculo = ahora; recalcular(w2s); }
+  else if (Math.abs(estadoCamara().z - zActual) > 0.002) actualizar();
+  if (!visible || !grupos.length) return;
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = 'bold 8px "Space Mono",monospace';
+  for (const g of grupos) {
+    const sc = w2s(g.pos); if (!sc) continue;
+    const col = RISK_HEX[gravedadDeRango(g.rango)];
+    const r = g.ids.length > 9 ? 9 : 7.5;
+    ctx.globalAlpha = Math.min(1, (sc.f - 0.1) / 0.35);
+    ctx.beginPath(); ctx.arc(sc.x, sc.y, r, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(4,10,16,0.78)'; ctx.fill();
+    ctx.strokeStyle = col; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.fillStyle = col;
+    ctx.fillText(String(g.ids.length), sc.x, sc.y + 0.5);
+  }
+  ctx.restore();
 }
 
 /* ── Ficha del evento ───────────────────────────────────────────────── */
@@ -213,6 +321,7 @@ function montarBoton() {
     e.preventDefault(); e.stopPropagation();
     visible = !visible;
     for (const m of mallas) { m.marcas.visible = visible; m.halos.visible = visible; }
+    // Los grupos se pintan en el lienzo de etiquetas: pintarGrupos mira visible.
     if (!visible) document.getElementById('ev-ficha')?.classList.remove('open');
     pintar();
   });
@@ -259,24 +368,33 @@ async function iniciar() {
   construir();
   montarBoton();
 
+  registerLabelPainter(pintarGrupos);
   registerPickLayer({
     tocar(raycaster) {
       if (!mallas.length || !visible) return null;
-      // Los halos son más grandes y más fáciles de acertar con el dedo.
-      // Solo la cara visible: el rayo también atraviesa el globo y tocaría
-      // los eventos del otro lado. Un punto está de cara a la cámara si su
-      // producto con el origen del rayo supera su radio al cuadrado.
-      const o = raycaster.ray.origin;
+      // Por distancia del rayo a cada evento, con un radio de toque fijo en
+      // píxeles: los puntos pequeños se aciertan igual que los grandes. Solo
+      // la cara visible: un punto está de cara a la cámara si su producto
+      // con el origen del rayo supera su radio al cuadrado.
+      const ray = raycaster.ray, o = ray.origin;
       let mejor = null;
-      for (const m of mallas) {
-        const hit = raycaster.intersectObject(m.halos).find((h) => h.point.dot(o) > h.point.lengthSq());
-        if (hit && typeof hit.instanceId === 'number' && (!mejor || hit.distance < mejor.d)) {
-          mejor = { d: hit.distance, p: puntos[m.indices[hit.instanceId]] };
-        }
-      }
-      return mejor ? mejor.p : null;
+      const probar = (local, item, holgura) => {
+        _w.copy(local).applyMatrix4(globeGroup.matrixWorld);
+        if (_w.dot(o) <= _w.lengthSq()) return;
+        const tol = radioToque(_w.distanceTo(o), FOV_CAMARA, innerHeight) * holgura;
+        const r = ray.distanceToPoint(_w) / tol;
+        if (r < 1 && (!mejor || r < mejor.r)) mejor = { r, item };
+      };
+      for (const g of grupos) probar(g.pos, { grupo: g }, 1.4);
+      if (mejor) return mejor.item;
+      estado.forEach((e, ip) => { if (!enGrupo.has(ip)) probar(e.pos, puntos[ip], 1); });
+      return mejor ? mejor.item : null;
     },
-    abrir: abrirFicha,
+    abrir(item, evento) {
+      // Un grupo se abre acercándose a él: por debajo de Z_AGRUPAR se separa.
+      if (item && item.grupo) { flyTo(item.grupo.lat, item.grupo.lng, Math.min(estadoCamara().z, Z_AGRUPAR - 0.8)); return; }
+      abrirFicha(item, evento);
+    },
   });
 }
 

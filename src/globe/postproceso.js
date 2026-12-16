@@ -189,7 +189,9 @@ export function crearPostproceso(renderer, { glslVista, hdr = true }) {
    * t                   segundos
    * nivel               NIVELES_CALIDAD[...]
    * modo                0 normal, 1 FLIR, 2 nocturna
-   * brillo              { ocultar: [objetos], globeMat }  para el pase de brillo
+   * brillo              { ocultar: [objetos], globeMat, marcas }  para el pase de brillo;
+   *                     marcas es el uniforme uModoBrillo de los marcadores
+   *                     (jerarquia.js): a 1, solo aportan los CRÍTICOS
    * sinMovimiento       prefers-reduced-motion: sin grano
    */
   function render({ escena, camara, t, nivel, modo, brillo, sinMovimiento }) {
@@ -205,11 +207,13 @@ export function crearPostproceso(renderer, { glslVista, hdr = true }) {
       const visibles = brillo.ocultar.map((o) => o && o.visible);
       brillo.ocultar.forEach((o) => { if (o) o.visible = false; });
       if (brillo.globeMat) brillo.globeMat.uniforms.uModoBrillo.value = 1;
+      if (brillo.marcas) brillo.marcas.value = 1;
       renderer.setClearColor(negro, 1);
       renderer.setRenderTarget(rtBrillo);
       renderer.clear();
       renderer.render(escena, camara);
       if (brillo.globeMat) brillo.globeMat.uniforms.uModoBrillo.value = 0;
+      if (brillo.marcas) brillo.marcas.value = 0;
       brillo.ocultar.forEach((o, i) => { if (o) o.visible = visibles[i]; });
       renderer.setClearColor(fondo, alfa);
       bloom.strength = ajustes.bloomFuerza;
