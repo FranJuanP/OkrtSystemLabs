@@ -224,22 +224,22 @@ function pintarRotulo(parada, aviso = null) {
   tit.textContent = r.titulo;
   const pie = document.createElement('div');
   pie.className = 'cr-pie';
-  // Antigüedad: relativa («hace 3 h») junto a la absoluta del último dato;
-  // en ámbar si pasa de 72 h (solo por la ampliación de la ventana).
+  // Antigüedad delante, en todos los formatos: «hace 1 h · Lugar · fecha»
+  // (si no cabe, la elipsis corta el final, nunca la antigüedad); en ámbar
+  // si pasa de 72 h (solo por la ampliación de la ventana).
   const ahora = ahoraCine();
   const t = parada.actualidad;
   const partes = [];
   if (parada.grupo === 'pais') partes.push(r.lugar, r.fecha);
   else partes.push(r.lugar);
-  pie.append(partes.filter(Boolean).join(' · '));
   if (Number.isFinite(t)) {
     const edad = document.createElement('span');
     edad.className = 'cr-edad' + (esViejo(t, ahora) ? ' cr-viejo' : '');
     edad.textContent = (parada.grupo === 'pais' ? 'último suceso ' : '') + antiguedad(t, ahora);
-    if (pie.textContent) pie.append(' · ');
-    pie.append(edad, ' · ' + fechaUTC(t));
-  } else if (parada.grupo !== 'pais' && r.fecha) {
-    pie.append((pie.textContent ? ' · ' : '') + r.fecha);
+    pie.append(edad, [...partes, fechaUTC(t)].filter(Boolean).map((x) => ' · ' + x).join(''));
+  } else {
+    if (parada.grupo !== 'pais' && r.fecha) partes.push(r.fecha);
+    pie.append(partes.filter(Boolean).join(' · '));
   }
   // La selección se ha quedado sin datos: se dice en el pie de este plano.
   if (aviso) { pie.textContent = aviso; pie.classList.add('cr-aviso'); }

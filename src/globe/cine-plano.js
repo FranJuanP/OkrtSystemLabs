@@ -162,8 +162,15 @@ function encuadreEscritorio(suceso, vista, lado) {
   return { lat: mejor.centro.lat, lng: mejor.centro.lng, z: +mejor.z.toFixed(2), inclinacion: mejor.a, objetivo: mejor.objetivo };
 }
 
-/** Tercio del cuadro visible en que va el suceso en vertical (algo dentro de la línea). */
-export const FILA_VERTICAL = 0.3;
+/**
+ * Altura del suceso en vertical, en fracción de la pantalla: algo por encima
+ * del centro (del 40 al 45 %), con el panel debajo. Cerca del centro del
+ * disco se ve de frente: ángulo de visión (inclinación más el ángulo con
+ * que lo ve la cámara) por debajo de 25°. Si no hay encuadre exacto (lejos
+ * del ecuador), en el centro y, si tampoco, algo por debajo.
+ */
+export const FILA_VERTICAL = 0.425;
+export const FILAS_VERTICAL_RESERVA = [0.5, 0.56];
 
 /**
  * Encuadre en móvil y tableta (cine-formato.js). La distancia sale de la
@@ -172,11 +179,9 @@ export const FILA_VERTICAL = 0.3;
  * F_PLANO_EXTREMO.
  *   horizontal  como en escritorio: punto fuerte de los tercios, el
  *               superior si se puede, inclinación cerca de 20°.
- *   vertical    en el tercio central horizontal (en el centro) y en el
- *               tercio superior, con el panel debajo; si no cabe (lejos
- *               del ecuador), en el inferior, con el panel encima. El
- *               disco, en vertical, apenas pasa de los tercios: el suceso
- *               se ve más en oblicuo (35–50°) que en escritorio.
+ *   vertical    en el centro horizontal y algo por encima del centro de
+ *               la pantalla (FILA_VERTICAL), visto casi de frente
+ *               (ángulo de visión < 25°), con el panel debajo.
  */
 function encuadreAdaptado(suceso, vista, lado, form) {
   const { ancho, alto, fov } = vista;
@@ -185,7 +190,7 @@ function encuadreAdaptado(suceso, vista, lado, form) {
   const focal = (alto / 2) / Math.tan((fov * RAD) / 2);
   const zp = form.zPlano;
   const objetivos = form.vertical
-    ? [{ x: ancho / 2, y: f + h * FILA_VERTICAL, pena: 0 }, { x: ancho / 2, y: f + h * (1 - FILA_VERTICAL), pena: 60 }]
+    ? [{ x: ancho / 2, y: alto * FILA_VERTICAL, pena: 0 }, ...FILAS_VERTICAL_RESERVA.map((k, i) => ({ x: ancho / 2, y: alto * k, pena: 60 * (i + 1) }))]
     : [{ x: ancho * (lado ? 2 / 3 : 1 / 3), y: f + h / 3, pena: 0 }, { x: ancho * (lado ? 2 / 3 : 1 / 3), y: f + (2 * h) / 3, pena: 60 }];
   const paso = (zp.max - zp.extremo) / 80;
   let mejor = null;

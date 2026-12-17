@@ -3,7 +3,7 @@ import {
   hfov, fovMenor, distanciaPara, fraccionEnPantalla, claseVista, formato, distanciaInicial, zoomMaximo,
   F_PLANO_MIN, F_PLANO_MAX, F_PICO, Z_INICIAL_ESCRITORIO,
 } from '../../src/globe/cine-formato.js';
-import { encuadre, franjas, DOLLY } from '../../src/globe/cine-plano.js';
+import { encuadre, franjas, DOLLY, FILA_VERTICAL, FILAS_VERTICAL_RESERVA } from '../../src/globe/cine-plano.js';
 import { crearVueloCine, ALTURA_ANTIPODAS } from '../../src/globe/cine-vuelo.js';
 import { ZOOM_MAX } from '../../src/globe/camara.js';
 
@@ -77,6 +77,12 @@ describe('CINE · clases de vista (por medidas, no por user agent)', () => {
     expect(m.zPlano.preferida).toBeLessThan(m.zPlano.max);
     expect(m.zPico).toBeGreaterThan(m.zPlano.max);
     expect(formato(1000, 800, VFOV).panel).toBe('lado');
+    // Líneas del panel: 6 en vertical, 5 en el teléfono en horizontal, sin tope en tableta horizontal y escritorio.
+    expect(m.maxFilas).toBe(6);
+    expect(formato(820, 1180, VFOV).maxFilas).toBe(6);
+    expect(formato(844, 390, VFOV).maxFilas).toBe(5);
+    expect(formato(1000, 800, VFOV).maxFilas).toBe(Infinity);
+    expect(formato(1440, 900, VFOV).maxFilas).toBe(Infinity);
   });
 });
 
@@ -132,20 +138,28 @@ describe('CINE · encuadre en móvil y tableta', () => {
     { lat: 64.1, lng: -21.9 }, { lat: -54.8, lng: -68.3 }, { lat: 61.2, lng: -149.9 },
   ];
   const VERTICALES = [[390, 844], [430, 932], [820, 1180], [360, 780]];
-  it('vertical: en el tercio central horizontal y en el superior o el inferior, exacto', () => {
+  it('vertical: en el centro horizontal, algo por encima del centro de la pantalla y visto casi de frente', () => {
     for (const [ancho, alto] of VERTICALES) for (const s of SUCESOS) {
       const v = { ancho, alto, fov: VFOV };
       const e = encuadre(s, v, 0);
       const p = proyectar(s, { ...rotacionPara(e.lat, e.lng), z: e.z }, v);
-      const f = franjas(ancho, alto), h = alto - 2 * f;
       const et = `${ancho}x${alto} ${s.lat},${s.lng}`;
       expect(p.delante, et).toBe(true);
       expect(Math.hypot(p.x - e.objetivo.x, p.y - e.objetivo.y), et).toBeLessThan(2);
-      expect(p.x, et).toBeGreaterThan(ancho / 3);
-      expect(p.x, et).toBeLessThan((2 * ancho) / 3);
-      expect(p.y < f + h / 3 || p.y > f + (2 * h) / 3, et).toBe(true);
-      expect(p.y, et).toBeGreaterThan(f);
-      expect(p.y, et).toBeLessThan(alto - f);
+      expect(Math.abs(p.x - ancho / 2), et).toBeLessThan(2);
+      // Lejos del ecuador puede tocar una fila de reserva (centro o algo por debajo).
+      expect([0.425, ...FILAS_VERTICAL_RESERVA].some((k) => Math.abs(p.y - alto * k) < 2), et).toBe(true);
+    }
+  });
+  it('vertical: en el sitio de siempre (42,5 %), ángulo de visión ≤ 25° en 390x844 y 430x932', () => {
+    for (const [ancho, alto] of [[390, 844], [430, 932]]) for (const s of SUCESOS.slice(0, 4)) {
+      const e = encuadre(s, { ancho, alto, fov: VFOV }, 0);
+      expect(e.objetivo.y).toBeCloseTo(alto * FILA_VERTICAL, 6);
+      const focal = (alto / 2) / Math.tan((VFOV * RAD) / 2);
+      const vision = e.inclinacion + Math.atan(Math.abs(e.objetivo.y - alto / 2) / focal) / RAD;
+      expect(vision, `${ancho}x${alto} ${s.lat},${s.lng}`).toBeLessThanOrEqual(25);
+      // Y tras el dolly de todo el plano, igual.
+      expect(vision).toBeGreaterThan(5);
     }
   });
   it('plano medio: diámetro entre el 80 % y el 110 % del lado corto (al llegar y tras el dolly)', () => {

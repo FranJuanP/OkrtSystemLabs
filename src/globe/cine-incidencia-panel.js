@@ -8,8 +8,8 @@
  * prefers-reduced-motion sale entero, sin escritura ni cursor. Una región
  * aria-live="polite" lleva el texto completo. Sigue al marcador mientras
  * la cámara deriva. El contenido y la colocación son de cine-incidencia.js.
- * En vertical (cine-formato.js) va compacto: 6 líneas como mucho, a 12 px
- * o más, encima o debajo del marcador (o como hoja inferior); al girar el
+ * En vertical (cine-formato.js) va compacto: 6 líneas como mucho (5 en el
+ * teléfono en horizontal), a 12 px o más, encima o debajo del marcador (o como hoja inferior); al girar el
  * dispositivo se repinta entero en el modo nuevo, sin volver a escribirse.
  */
 import { registerBeforeFrame, aPantalla, sinMovimiento, RISK_HEX, FOV_CAMARA } from './engine.js';
@@ -17,7 +17,7 @@ import { franjas } from './cine-plano.js';
 import { formato } from './cine-formato.js';
 import { ahoraCine } from './cine.js';
 import {
-  incidencia, textoPlano, ritmoEscritura, colocar, crearSecuencia, filasPanel, MAX_FILAS_VERTICAL,
+  incidencia, textoPlano, ritmoEscritura, colocar, crearSecuencia, filasPanel,
 } from './cine-incidencia.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -49,16 +49,17 @@ function color(suceso) {
   return RISK_HEX[suceso && suceso.severity] || '#00FFC8';
 }
 
-/** 'lado' o 'vertical', según la vista de ahora. */
-function modoVista() {
-  return formato(innerWidth, innerHeight, FOV_CAMARA).panel;
+/** 'lado' o 'vertical' y las líneas máximas, según la vista de ahora (cine-formato.js). */
+function vistaPanel() {
+  const f = formato(innerWidth, innerHeight, FOV_CAMARA);
+  return { modo: f.panel, maxFilas: f.maxFilas, clave: f.panel + ':' + f.maxFilas };
 }
 
 /** Rellena el panel; devuelve la lista de nodos de texto a escribir. */
-function pintar(c, col, modo) {
+function pintar(c, col, vp) {
   panel.replaceChildren();
   panel.style.setProperty('--ci-color', col);
-  panel.classList.toggle('ci-compacto', modo === 'vertical');
+  panel.classList.toggle('ci-compacto', Number.isFinite(vp.maxFilas));
   const nodos = [];
   const fila = (cls, texto) => {
     const el = document.createElement('div');
@@ -71,7 +72,7 @@ function pintar(c, col, modo) {
   };
   const CLASE = { cab: 'ci-cab', resumen: 'ci-resumen', pie: 'ci-pie', aviso: 'ci-pie ci-aviso' };
   // La antigüedad del suceso va aparte de los datos (filasPanel); en ámbar si pasa de 72 h.
-  for (const f of filasPanel(c, modo === 'vertical' ? MAX_FILAS_VERTICAL : Infinity)) {
+  for (const f of filasPanel(c, vp.maxFilas)) {
     if (f.tipo !== 'dato') { fila(CLASE[f.tipo], f.texto); continue; }
     const { k, v, cls } = f;
     const el = document.createElement('div');
@@ -138,7 +139,7 @@ function situar() {
   const m = aPantalla(actual.suceso.lat, actual.suceso.lng);
   if (!m) return;
   // Al girar el dispositivo cambia el modo: se repinta entero (ya escrito).
-  if (actual.modo !== modoVista()) { repintar(); return; }
+  if (actual.clave !== vistaPanel().clave) { repintar(); return; }
   const tam = { w: panel.offsetWidth, h: panel.offsetHeight };
   if (!tam.w || !tam.h) return;
   const c = colocar({ marcador: m, tam, vista: vista(), rotulo: rectRotulo(), lado: actual.lado, modo: actual.modo });
@@ -154,10 +155,10 @@ function abrir(suceso) {
   montar();
   const c = incidencia(suceso, { ahora: ahoraCine(), lectura: suceso.lectura });
   const col = color(suceso);
-  const modo = modoVista();
-  const nodos = pintar(c, col, modo);
+  const vp = vistaPanel();
+  const nodos = pintar(c, col, vp);
   linea.style.setProperty('--ci-color', col);
-  actual = { suceso, lado: null, modo, contenido: c, col };
+  actual = { suceso, lado: null, modo: vp.modo, clave: vp.clave, contenido: c, col };
   panel.classList.add('abierto');
   linea.classList.add('abierto');
   panel.setAttribute('aria-hidden', 'false');
@@ -173,9 +174,10 @@ function abrir(suceso) {
 function repintar() {
   if (!actual) return;
   clearTimeout(escritura);
-  actual.modo = modoVista();
+  const vp = vistaPanel();
+  actual.modo = vp.modo; actual.clave = vp.clave;
   actual.lado = null;
-  for (const n of pintar(actual.contenido, actual.col, actual.modo)) n.t.data = n.texto;
+  for (const n of pintar(actual.contenido, actual.col, vp)) n.t.data = n.texto;
   escrito = true;
   situar();
 }

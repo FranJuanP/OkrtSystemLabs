@@ -323,8 +323,8 @@ export const ANCHO_VERTICAL = 0.92;
 export const HUECO_VERTICAL = 12;
 /**
  * En vertical (cine-formato.js): encima o debajo del marcador, nunca a un
- * lado, centrado con él en lo que deja la pantalla. Primero el lado con más
- * sitio (o el que ya tenía, para no saltar con la deriva). Si en ninguno
+ * lado, centrado con él en lo que deja la pantalla. Primero debajo (o donde
+ * ya estaba, para no saltar con la deriva). Si en ninguno
  * cabe entre franjas sin tapar el marcador ni el rótulo, hoja inferior: a
  * todo lo ancho permitido, justo encima del rótulo.
  * → { x, y, lado: 'debajo' | 'encima' | 'hoja', codo, seguro, tapa }
@@ -339,7 +339,8 @@ function colocarVertical({ marcador, tam, vista, rotulo, lado }) {
   const debajo = rect(marcador.y + RADIO_MARCADOR + HUECO_VERTICAL);
   const encima = rect(marcador.y - RADIO_MARCADOR - HUECO_VERTICAL - tam.h);
   const sitioDebajo = zona.y1 - marcador.y, sitioEncima = marcador.y - zona.y0;
-  let orden = sitioDebajo >= sitioEncima ? ['debajo', 'encima'] : ['encima', 'debajo'];
+  // Debajo siempre que quepa (el suceso va algo por encima del centro).
+  let orden = sitioDebajo > 0 ? ['debajo', 'encima'] : ['encima', 'debajo'];
   if (lado === 'encima' || lado === 'debajo') orden = [lado, ...orden.filter((l) => l !== lado)];
   let r = null, l = null;
   for (const o of orden) {

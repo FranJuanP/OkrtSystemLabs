@@ -69,7 +69,7 @@ export function claseVista(ancho, alto) {
 
 /**
  * Todo lo que depende del formato, en un sitio:
- * → { clase, escritorio, vertical, aspecto, panel ('lado' | 'vertical'),
+ * → { clase, escritorio, vertical, aspecto, panel ('lado' | 'vertical'), maxFilas,
  *     zPlano: { min, max, preferida, extremo } | null (escritorio: cine-plano.js),
  *     zPico | null (escritorio: ALTURA_ANTIPODAS de cine-vuelo.js) }
  */
@@ -82,6 +82,9 @@ export function formato(ancho, alto, vfov) {
   return {
     clase, escritorio, vertical, aspecto,
     panel: vertical ? 'vertical' : 'lado',
+    // Líneas del panel de incidencia: 6 en vertical, 5 en el teléfono en
+    // horizontal (franjas bajas), sin tope en el resto.
+    maxFilas: escritorio ? Infinity : vertical ? 6 : clase === 'movil' ? 5 : Infinity,
     zPlano: escritorio ? null : { min: d(F_PLANO_MAX), max: d(F_PLANO_MIN), preferida: d(F_PLANO), extremo: d(F_PLANO_EXTREMO) },
     zPico: escritorio ? null : d(F_PICO),
   };

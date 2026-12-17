@@ -9,10 +9,13 @@
  *     y el 110 % del lado corto (fuera del escritorio; en escritorio, el
  *     encuadre es el de antes, foto en fixtures/camara-escritorio-e2e.json);
  *   - el marcador del suceso y el panel de incidencia, dentro de la pantalla
- *     y sin taparse; en vertical, el suceso en el tercio central horizontal
- *     y en el superior o el inferior, y el panel encima o debajo (o como
- *     hoja inferior), de 92 % de ancho como mucho, 6 líneas y 12 px o más;
- *   - el rótulo no se corta (en vertical, 2 líneas como mucho).
+ *     y sin taparse, y el panel sin invadir las franjas; en vertical, el
+ *     suceso en el centro horizontal y al 40–45 % de la altura, con un
+ *     ángulo de visión de 25° o menos (390×844 y 430×932), y el panel
+ *     debajo, de 92 % de ancho como mucho, 6 líneas y 12 px o más; en el
+ *     teléfono en horizontal, 5 líneas como mucho;
+ *   - el rótulo no se corta (en vertical, 2 líneas como mucho) y su pie
+ *     empieza por la antigüedad, entera.
  * Y el giro de 390×844 a 844×390 durante un plano: sin salir de CINE, sin
  * cambiar de plano y con la cámara pasando por posiciones intermedias.
  * Uso: node tests/cine-movil.mjs --base http://localhost:8080/OkrtSystemLabs
@@ -28,7 +31,6 @@ const FOTO = JSON.parse(readFileSync(new URL('./fixtures/camara-escritorio-e2e.j
 let fallos = 0;
 const ok = (m) => console.log('   OK    ' + m);
 const mal = (m) => { fallos++; console.log('   FALLO ' + m); };
-const nota = (m) => console.log('   NOTA  ' + m);
 const corta = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 const RAD = Math.PI / 180;
 const fovMenor = (vfov, a) => Math.min(vfov, 2 * Math.atan(Math.tan((vfov * RAD) / 2) * a) / RAD);
@@ -72,6 +74,11 @@ async function medirPlano(p) {
       panel: rect(el), filas: filas.length, tamanos,
       rotulo: rect(document.getElementById('cine-rotulo')),
       rotuloHijos: hijos.map((x) => ({ ...rect(x), clase: x.className })),
+      pie: (() => {
+        const pie = capa && capa.querySelector('.cr-pie:not(.cr-ampliado)');
+        const edad = pie && pie.querySelector('.cr-edad');
+        return pie ? { texto: pie.textContent, rect: rect(pie), edad: edad ? rect(edad) : null } : null;
+      })(),
     };
   });
 }
@@ -89,18 +96,27 @@ function lineas(cajas) {
 function comprobarPlano(n, m, { escritorio }) {
   const W = m.ancho, H = m.alto, vertical = W < H && !escritorio;
   const fr = fraccion(m.z, m.fov, W / H);
+  const pr = m.panel;
+  // Líneas del panel (cine-formato.js): 6 en vertical, 5 en el teléfono en horizontal.
+  const maxFilas = escritorio ? Infinity : vertical ? 6 : Math.min(W, H) < 600 ? 5 : Infinity;
+  // El rango del 80 al 110 % es de móvil y tableta; el escritorio, como estaba (foto de antes).
   if (!escritorio) {
     if (fr >= 0.8 && fr <= 1.1) ok(`${n}: diámetro del planeta ${pct(fr)} del lado corto (z ${m.z.toFixed(2)})`);
     else mal(`${n}: diámetro del planeta ${pct(fr)} del lado corto (z ${m.z.toFixed(2)})`);
-  } else {
-    const msg = `${n}: diámetro del planeta ${pct(fr)} del lado corto (z ${m.z.toFixed(2)}, escritorio sin cambios)`;
-    if (fr >= 0.8 && fr <= 1.1) ok(msg); else nota(msg + ' — fuera del 80–110 %: ver el informe');
+    if (pr.y >= m.franja - 0.5 && pr.y + pr.h <= H - m.franja + 0.5) ok(`${n}: el panel no invade las franjas`);
+    else mal(`${n}: el panel invade las franjas ${JSON.stringify({ pr, franja: m.franja })}`);
+    if (Number.isFinite(maxFilas) && m.filas > maxFilas) mal(`${n}: panel de ${m.filas} líneas (máximo ${maxFilas})`);
+    else if (Number.isFinite(maxFilas)) ok(`${n}: panel de ${m.filas} líneas (máximo ${maxFilas})`);
   }
+  // Rótulo: la antigüedad delante, entera.
+  const pie = m.pie;
+  if (pie && /^(último suceso )?hace \d+ (min|h|días?) · /.test(pie.texto) && pie.edad && pie.edad.x + pie.edad.w <= Math.min(pie.rect.x + pie.rect.w, W) + 0.5)
+    ok(`${n}: el pie empieza por la antigüedad, entera («${pie.texto.slice(0, 40)}…»)`);
+  else mal(`${n}: pie del rótulo ${JSON.stringify(pie)}`);
   const mk = m.estado.marcador;
   const caja = mk ? { x: mk.x - 22, y: mk.y - 22, w: 44, h: 44 } : null;
   if (mk && mk.x >= 0 && mk.x <= W && mk.y >= m.franja && mk.y <= H - m.franja) ok(`${n}: marcador dentro del cuadro (${Math.round(mk.x)}, ${Math.round(mk.y)})`);
   else mal(`${n}: marcador fuera ${JSON.stringify(mk)}`);
-  const pr = m.panel;
   if (pr.x >= 0 && pr.x + pr.w <= W + 0.5 && pr.y >= 0 && pr.y + pr.h <= H + 0.5) ok(`${n}: panel dentro de la pantalla (${Math.round(pr.w)}×${Math.round(pr.h)} px, ${m.estado.lado})`);
   else mal(`${n}: panel fuera de la pantalla ${JSON.stringify(pr)}`);
   if (caja && !corta(pr, caja)) ok(`${n}: el panel no tapa el marcador`); else mal(`${n}: el panel tapa el marcador ${JSON.stringify({ mk, pr })}`);
@@ -117,13 +133,21 @@ function comprobarPlano(n, m, { escritorio }) {
   }
   if (vertical) {
     if (m.franja <= 0.08 * H + 0.5) ok(`${n}: franjas finas (${Math.round(m.franja)} px, ${pct(m.franja / H)})`); else mal(`${n}: franja de ${m.franja} px`);
-    const h = H - 2 * m.franja;
-    const tercioX = mk && mk.x > W / 3 && mk.x < (2 * W) / 3;
-    const tercioY = mk && (mk.y < m.franja + h / 3 || mk.y > m.franja + (2 * h) / 3);
-    if (tercioX && tercioY) ok(`${n}: el suceso en el tercio central horizontal y en el ${mk.y < H / 2 ? 'superior' : 'inferior'}`);
-    else mal(`${n}: el suceso fuera de los tercios ${JSON.stringify({ mk, franja: m.franja })}`);
+    const centroX = mk && mk.x > W / 3 && mk.x < (2 * W) / 3;
+    const altura = mk ? mk.y / H : NaN;
+    if (centroX && altura >= 0.4 && altura <= 0.45) ok(`${n}: el suceso en el centro horizontal y al ${(altura * 100).toFixed(1)} % de la altura`);
+    else mal(`${n}: el suceso fuera de sitio ${JSON.stringify({ mk, altura })}`);
+    // Ángulo de visión: el de la normal del suceso con la línea hacia la cámara
+    // (α en el centro del globo más β en la cámara), con su posición real.
+    const focal = (H / 2) / Math.tan((m.fov * RAD) / 2);
+    const d = Math.hypot(mk.x - W / 2, mk.y - H / 2), k = d / focal;
+    const alfa = Math.asin(Math.min(1, (k * m.z) / Math.hypot(1, k))) - Math.atan(k);
+    const vision = (alfa + Math.atan(k)) / RAD;
+    if (W === 390 || W === 430) {
+      if (vision <= 25) ok(`${n}: ángulo de visión del suceso ${vision.toFixed(1)}° (≤ 25°)`); else mal(`${n}: ángulo de visión ${vision.toFixed(1)}°`);
+    } else console.log(`   INFO  ${n}: ángulo de visión ${vision.toFixed(1)}°`);
     if (pr.w <= 0.92 * W + 1) ok(`${n}: panel de ${pct(pr.w / W)} del ancho`); else mal(`${n}: panel de ${pct(pr.w / W)} del ancho`);
-    if (['debajo', 'encima', 'hoja'].includes(m.estado.lado) && m.estado.modo === 'vertical') ok(`${n}: panel ${m.estado.lado === 'hoja' ? 'como hoja inferior' : m.estado.lado + ' del marcador'}`);
+    if (m.estado.lado === 'debajo' && m.estado.modo === 'vertical') ok(`${n}: panel debajo del marcador`);
     else mal(`${n}: panel en ${m.estado.lado} (${m.estado.modo})`);
     if (m.filas <= 6 && m.tamanos.length && Math.min(...m.tamanos) >= 12) ok(`${n}: ${m.filas} líneas, tipografía de ${Math.min(...m.tamanos)} px o más`);
     else mal(`${n}: ${m.filas} líneas, tamaños ${JSON.stringify([...new Set(m.tamanos)])}`);
