@@ -9,7 +9,9 @@
  * Uso: node tests/cine-incidencia.mjs --base http://localhost:8080/OkrtSystemLabs
  */
 import { chromium } from 'playwright';
-import { relojCine, usgsAlDia } from './reloj-cine.mjs';
+import { relojCine, usgsAlDia, AHORA_CINE } from './reloj-cine.mjs';
+import { readFileSync } from 'node:fs';
+import { formatearLugarUSGS } from '../src/core/lugares.js';
 import { capturaSiFalla } from './captura-fallo.mjs';
 
 const BASE = (process.argv.includes('--base') ? process.argv[process.argv.indexOf('--base') + 1] : 'http://localhost:8080/OkrtSystemLabs').replace(/\/$/, '');
@@ -172,6 +174,46 @@ try {
   else mal('ámbar: ' + JSON.stringify(ro));
   await capturaSiFalla(v, 'incidencia-ampliada', antes, fallos);
   await ctx3.close();
+
+  // Sismos reales del events.json publicado (copia del 14 dic), servidos como
+  // el feed de USGS: el rótulo y el panel dicen la región traducida, no «USGS».
+  const publicado = JSON.parse(readFileSync(new URL('./fixtures/events-cine.json', import.meta.url), 'utf8'));
+  const usgsPub = publicado.eventos.filter((e) => e.fuente === 'usgs' && e.lugarOriginal);
+  const reales = [usgsPub.find((e) => /\bkm\b.*\bof\b/.test(e.lugarOriginal)), usgsPub.find((e) => /Ridge|region|of the/i.test(e.lugarOriginal) && !/\bkm\b/.test(e.lugarOriginal))].filter(Boolean);
+  const feed = JSON.stringify({ type: 'FeatureCollection', metadata: { count: reales.length }, features: reales.map((e, i) => ({
+    type: 'Feature', id: e.id.replace(/^usgs_/, ''),
+    properties: { mag: parseFloat(String(e.title).replace(/^M/, '')), place: e.lugarOriginal, time: AHORA_CINE - (2 + i) * 3600e3, updated: AHORA_CINE - (2 + i) * 3600e3, url: e.url, status: 'reviewed', tsunami: 0 },
+    geometry: { type: 'Point', coordinates: [e.lng, e.lat, 10] },
+  })) });
+  const ctx4 = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  await relojCine(ctx4);
+  // Después de relojCine: la última ruta registrada manda.
+  await ctx4.route(/earthquake\.usgs\.gov/i, (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: feed }));
+  await ctx4.addInitScript(() => { try { sessionStorage.setItem('aether.globo.intro', '1'); } catch (_e) { /* */ } });
+  const s4 = await ctx4.newPage();
+  antes = fallos;
+  await s4.goto(`${BASE}/aether-globe-v3.html`, { waitUntil: 'load', timeout: 90000 });
+  await s4.waitForFunction((n) => window.__AETHER_CINE__ && window.__AETHER_GLOBE_DIAG__
+    && window.__AETHER_GLOBE_DIAG__.cine.reserva.filter((c) => c.grupo === 'sismo').length >= n, reales.length, { timeout: 60000 });
+  await s4.evaluate(() => window.__AETHER_CINE__.entrar());
+  for (const e of reales) {
+    const id = 'sismo:' + e.id.replace(/^usgs_/, '');
+    const esperado = formatearLugarUSGS(e.lugarOriginal);
+    await s4.evaluate((i) => window.__AETHER_CINE__.siguiente(i), id);
+    await s4.waitForFunction((i) => window.__AETHER_CINE__.plano && window.__AETHER_CINE__.plano.id === i && window.__AETHER_CINE__.plano.asentado, id, { timeout: 60000 });
+    await s4.waitForFunction(() => { const e = window.__AETHER_INCIDENCIA__.estado; return e.abierto && e.escrito; }, null, { timeout: 15000 });
+    const r = await s4.evaluate(() => ({
+      pie: (document.querySelector('#cine-rotulo .cr-capa:not(.sale) .cr-pie') || {}).textContent || '',
+      lugar: [...document.querySelectorAll('#cine-incidencia .ci-linea')].map((x) => x.textContent).find((t) => t.startsWith('LUGAR')) || '',
+    }));
+    const partes = r.pie.split(' · ');
+    if (partes[1] === esperado) ok(`sismo real «${e.lugarOriginal}»: el rótulo dice «${r.pie}»`);
+    else mal(`sismo real «${e.lugarOriginal}»: rótulo ${JSON.stringify(r.pie)} (se esperaba «${esperado}» tras la antigüedad)`);
+    if (r.lugar.endsWith(esperado)) ok(`sismo real «${e.lugarOriginal}»: el panel dice «${r.lugar.replace(/\s+/g, ' ')}» (en 6 líneas)`);
+    else mal(`sismo real «${e.lugarOriginal}»: panel ${JSON.stringify(r.lugar)}`);
+  }
+  await capturaSiFalla(s4, 'incidencia-sismo-real', antes, fallos);
+  await ctx4.close();
 } catch (err) {
   mal(err.message.split('\n')[0]);
 } finally {

@@ -252,3 +252,38 @@ describe('panel de incidencia en vertical', () => {
     expect(Math.abs(c.x - (390 - 359) / 2)).toBeLessThanOrEqual(1);
   });
 });
+
+// ── Sismos: el lugar es la región de USGS traducida, nunca «USGS» ──────────
+import { readFileSync } from 'node:fs';
+import { lugarSismo } from '../../src/globe/textos-capas.js';
+import { formatearLugarUSGS } from '../../src/core/lugares.js';
+
+describe('sismos en CINE: lugar traducido (sismos reales del events.json publicado)', () => {
+  const publicado = JSON.parse(readFileSync(new URL('../fixtures/events-cine.json', import.meta.url), 'utf8'));
+  const reales = publicado.eventos.filter((e) => e.fuente === 'usgs' && e.lugarOriginal);
+  it('hay sismos reales con lugar en la copia publicada', () => {
+    expect(reales.length).toBeGreaterThan(5);
+  });
+  it('rótulo: la región traducida, no «USGS» ni el inglés', () => {
+    for (const e of reales) {
+      const l = lugarSismo({ lugar: e.lugarOriginal, lat: e.lat, lng: e.lng });
+      expect(l).toBe(formatearLugarUSGS(e.lugarOriginal));
+      expect(l).not.toMatch(/^USGS$/);
+      expect(l).not.toMatch(/\bof\b|\bRidge\b|\bregion\b/);
+    }
+    expect(lugarSismo({ lugar: '103 km SE of Vilyuchinsk, Russia' })).toBe('103 km al SE de Vilyuchinsk, Rusia');
+    expect(lugarSismo({ lugar: 'Mid-Indian Ridge' })).toBe('Dorsal Índica Central');
+    // Sin lugar: las coordenadas.
+    expect(lugarSismo({ lugar: '', lat: -28.74, lng: 74.15 })).toBe('28,7° S, 74,2° E');
+  });
+  it('panel: LUGAR traducido y dentro de las 6 líneas del vertical', () => {
+    for (const e of reales.slice(0, 8)) {
+      const mag = parseFloat(String(e.title).replace(/^M/, ''));
+      const sm = { id: e.id, mag, prof: 10, lugar: e.lugarOriginal, t: Date.parse(e.time), lat: e.lat, lng: e.lng, revisado: true };
+      const c = incidencia({ id: 'sismo:' + e.id, grupo: 'sismo', severity: 'LOW', dato: sm }, { ahora: Date.parse(e.time) + 3600e3 });
+      const filas = filasPanel(c, MAX_FILAS_VERTICAL);
+      const lugar = filas.find((f) => f.tipo === 'dato' && f.k === 'LUGAR');
+      expect(lugar && lugar.v).toBe(formatearLugarUSGS(e.lugarOriginal));
+    }
+  });
+});

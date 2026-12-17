@@ -18,7 +18,7 @@ import { URLS, TTL, pedirJSON, conCache, parsearSismos, escalaSismo } from './fu
 import { botonCapa, fichaFlotante, colocarFicha, datosFicha, enlace, haceCuanto, cadaTanto } from './capas-ui.js';
 import { CATEGORIAS, distintivo } from './categorias.js';
 import { geometria, geometriaOnda, materialHalo, orientacion } from './formas3d.js';
-import { tituloSismo, datosSismo } from './textos-capas.js';
+import { tituloSismo, datosSismo, lugarSismo } from './textos-capas.js';
 import { gravedadSismo, fechaUTC, categoriaRotulo } from './cine-sorteo.js';
 
 const CLAVE = 'aether_vivo_sismos_v1';
@@ -190,7 +190,7 @@ export function candidatosCine() {
       dato: sm, lectura: { t: lectura.t, aviso: '' },
       marca: { lat: sm.lat, lng: sm.lng, forma: CATEGORIAS.sismo.forma, color: COLOR },
       rotulo: { icono: 'sismo', categoria: categoriaRotulo('SISMO', severity), color: COLOR,
-        titulo: tituloSismo(sm), lugar: 'USGS', fecha: fechaUTC(sm.t) },
+        titulo: tituloSismo(sm), lugar: lugarSismo(sm), fecha: fechaUTC(sm.t) },
     };
   });
 }

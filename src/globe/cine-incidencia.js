@@ -94,11 +94,12 @@ function sismo(sm) {
   const lugar = formatearLugarUSGS(sm.lugar) || sm.lugar;
   const lineas = limpiar([
     ['MAGNITUD', Number.isFinite(sm.mag) ? 'M' + num(sm.mag, 1) : ''],
+    // El lugar arriba: en vertical el panel lleva solo 6 líneas.
+    ['LUGAR', lugar],
     ['PROFUNDIDAD', Number.isFinite(sm.prof) ? num(sm.prof, sm.prof < 10 ? 1 : 0) + ' km' : ''],
     ['PAGER', sm.pager ? 'alerta ' + sm.pager.toLowerCase() : ''],
     ['«LO SENTÍ»', Number.isFinite(sm.sentido) && sm.sentido > 0 ? plural(sm.sentido, 'informe', 'informes') : ''],
     ['TSUNAMI', sm.tsunami === true ? 'marca de zona oceánica (no es un aviso)' : sm.tsunami === false ? 'sin marca' : ''],
-    ['LUGAR', lugar],
     ['HORA', fechaUTC(sm.t)],
     ['ESTADO', sm.revisado === true ? 'revisado por USGS' : sm.revisado === false ? 'automático, sin revisar' : ''],
   ]);

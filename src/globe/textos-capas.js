@@ -17,6 +17,18 @@ export function tituloSismo(sm) {
   return `M${decimal(sm.mag, 1)} · ${formatearLugarUSGS(sm.lugar) || 'Lugar sin dato'}`;
 }
 
+/**
+ * Lugar de un sismo para el rótulo de CINE: la región de USGS traducida
+ * (lugares.js); sin ella, las coordenadas. Nunca el nombre de la fuente.
+ */
+export function lugarSismo(sm) {
+  const l = formatearLugarUSGS(sm && sm.lugar);
+  if (l) return l;
+  if (!sm || !Number.isFinite(sm.lat) || !Number.isFinite(sm.lng)) return 'Lugar sin dato';
+  const g = (v, pos, neg) => `${decimal(Math.abs(v), 1)}° ${v >= 0 ? pos : neg}`;
+  return `${g(sm.lat, 'N', 'S')}, ${g(sm.lng, 'E', 'O')}`;
+}
+
 /** Cifras de la ficha de un sismo, con las mismas etiquetas que la capa EVENTOS. */
 export function datosSismo(sm) {
   return [
