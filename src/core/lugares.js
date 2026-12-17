@@ -234,6 +234,8 @@ export const ZONAS_USGS = {
   'easter island': 'la isla de Pascua', 'banda sea': 'el mar de Banda', 'molucca sea': 'el mar de las Molucas',
   'celebes sea': 'el mar de Célebes', 'fiji islands': 'Fiyi', 'tonga islands': 'Tonga',
   'vanuatu islands': 'Vanuatu', 'philippine islands': 'Filipinas',
+  'rat islands': 'las islas Rat', 'andreanof islands': 'las islas Andreanof', 'fox islands': 'las islas Fox',
+  'near islands': 'las islas Near', 'africa': 'África',
 };
 
 /** Dorsales oceánicas de USGS, con su nombre propio en español. */
@@ -257,10 +259,17 @@ function zonaES(nombre) {
   return iso2 ? nombrePaisES(iso2) : null;
 }
 
-/** Los nombres de USGS sin coma ni distancia: regiones, rumbos, dorsales. */
+/** «las islas Rat» → «Islas Rat»: la zona sola, sin artículo y con mayúscula. */
+function zonaSuelta(z) {
+  const t = z.replace(/^(las|la|los|el) /, '');
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
+/** Los nombres de USGS sin coma ni distancia: regiones, rumbos, dorsales, zonas sueltas. */
 function zonaUSGS(s) {
   const k = clave(s);
   if (DORSALES_USGS[k]) return DORSALES_USGS[k];
+  if (ZONAS_USGS[k.replace(/^the /, '')]) return zonaSuelta(ZONAS_USGS[k.replace(/^the /, '')]);
   let m = /^(.+?)\s+region$/i.exec(s);
   if (m) { const z = zonaES(m[1]); return z ? 'Región de ' + z : s; }
   m = /^(north|south|east|west|northeast|northwest|southeast|southwest)\s+of\s+(.+)$/i.exec(s);
@@ -290,7 +299,13 @@ export function formatearLugarUSGS(place) {
     cabeza = '';
   }
   const partes = sitio.split(',').map((p) => p.trim());
-  if (partes.length > 1) partes[partes.length - 1] = traducirPais(partes[partes.length - 1]);
-  else if (!cabeza) partes[0] = zonaUSGS(partes[0]);
+  // Tras la distancia, la primera parte es una población: se queda como está.
+  // El resto (y todo, sin distancia) son zonas, regiones o países: «Rat
+  // Islands, Aleutian Islands, Alaska» → «Islas Rat, islas Aleutianas,
+  // Alaska»; «Bonin Islands, Japan region» → «Islas Bonin, región de Japón».
+  for (let i = cabeza ? 1 : 0; i < partes.length; i++) {
+    const t = zonaUSGS(partes[i]);
+    partes[i] = i > 0 && /^(Islas?|Región|Al|Mar|Dorsal|Frente|Cerca) /.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t;
+  }
   return cabeza + partes.join(', ');
 }

@@ -1,0 +1,1087 @@
+{
+ "nota": "Copia reducida del events.json publicado (campos de lugar y país), para comprobar que traducir location de USGS no cambia la asignación de país.",
+ "descargado": "2026-12-17T12:27:57.069Z",
+ "eventos": [
+  {
+   "id": "gdeltgeo_1338499562",
+   "fuente": "gdeltgeo",
+   "source": "GDELT · eventos",
+   "title": "Uso de fuerza convencional · Genesee, Pensilvania, Estados Unidos",
+   "location": "Genesee, Pensilvania, Estados Unidos",
+   "paises": [
+    "USA"
+   ]
+  },
+  {
+   "id": "gdeltgeo_1338499563",
+   "fuente": "gdeltgeo",
+   "source": "GDELT · eventos",
+   "title": "Uso de fuerza convencional · Levy County, Florida, Estados Unidos",
+   "location": "Levy County, Florida, Estados Unidos",
+   "paises": [
+    "USA"
+   ]
+  },
+  {
+   "id": "usgs_us7000u6s0",
+   "fuente": "usgs",
+   "source": "USGS",
+   "title": "M4,8 · 167 km al SSE de King Cove, Alaska",
+   "location": "167 km al SSE de King Cove, Alaska",
+   "lugarOriginal": "167 km SSE of King Cove, Alaska",
+   "paises": [
+    "USA"
+   ]
+  },
+  {
+   "id": "gdeltgeo_1338486819",
+   "fuente": "gdeltgeo",
+   "source": "GDELT · eventos",
+   "title": "Enfrentamiento con artillería y carros de combate · Jazan, Arabia Saudí",
+   "location": "Jazan, Arabia Saudí",
+   "paises": [
+    "SAU"
+   ]
+  },
+  {
+   "id": "gdeltgeo_1338479824",
+   "fuente": "gdeltgeo",
+   "source": "GDELT · eventos",
+   "title": "Enfrentamiento con armas ligeras · Kinmen, Taiwán",
+   "location": "Kinmen, Taiwán",
+   "paises": [
+    "TWN"
+   ]
+  },
+  {
+   "id": "usgs_us7000u6rt",
+   "fuente": "usgs",
+   "source": "USGS",
+   "title": "M4,7 · 174 km al SSE de Alo, Wallis y Futuna",
+   "location": "174 km al SSE de Alo, Wallis y Futuna",
+   "lugarOriginal": "174 km SSE of Alo, Wallis and Futuna",
+   "paises": []
+  },
+  {
+   "id": "gdeltgeo_1338478426",
+   "fuente": "gdeltgeo",
+   "source": "GDELT · eventos",
+   "title": "Uso de fuerza convencional · Quetta, Pakistán",
+   "location": "Quetta, Pakistán",
+   "paises": [
+    "PAK"
+   ]
+  },
+  {
+   "id": "gdeltgeo_1338476075",
+   "fuente": "gdeltgeo",
+   "source": "GDELT · eventos",
+   "title": "Violencia no convencional · Sídney, Australia",
+   "location": "Sídney, Australia",
+   "paises": [
+    "AUS"
+   ]
+  },
+  {
+   "id": "usgs_us7000u6rk",
+   "fuente": "usgs",
+   "source": "USGS",
+   "title": "M5,0 · south of Africa",
+   "location": "south of Africa",
+   "lugarOriginal": "south of Africa",
+   "paises": []
+  },
+  {
+   "id": "gdeltgeo_1338460704",
+   "fuente": "gdeltgeo",
+   "source": "GDELT · eventos",
+   "title": "Enfrentamiento con armas ligeras · Toowoomba, Australia",
+   "location": "Toowoomba, Australia",
+   "paises": [
+    "AUS"
+   ]
+  },
+  {
+   "id": "gdeltgeo_1338452213",
+   "fuente": "gdeltgeo",
+   "source": "GDELT · eventos",
+   "title": "Uso de fuerza convencional · Kathmandu, Nepal",
+   "location": "Kathmandu, Nepal",
+   "paises": [
+    "NPL"
+   ]
+  },
+  {
+   "id": "gdeltgeo_1338452211",
+   "fuente": "gdeltgeo",
+   "source": "GDELT · eventos",
+   "title": "Agresión física · Kathmandu, Nepal",
+   "location": "Kathmandu, Nepal",
+   "paises": [
+    "NPL"
+   ]
+  },
+  {
+   "id": "gdeltgeo_1338452212",
+   "fuente": "gdeltgeo",
+   "source": "GDELT · eventos",
+   "title": "Agresión física · Siria",
+   "location": "Siria",
+   "paises": [
+    "SYR"
+   ]
+  },
+  {
+   "id": "gdeltgeo_1338451331",
+   "fuente": "gdeltgeo",
+   "source": "GDELT · eventos",
+   "title": "Ocupación de territorio · Viena, Austria",
+   "location": "Viena, Austria",
+   "paises": [
+    "AUT"
+   ]
+  },
+  {
+   "id": "gdeltgeo_1338447680",
+   "fuente": "gdeltgeo",
+   "source": "GDELT · eventos",
+   "title": "Uso de fuerza convencional · Bali, Indonesia",
+   "location": "Bali, Indonesia",
+   "paises": [
+    "IDN"
+   ]
+  },
+  {
+   "id": "gdeltgeo_1338446132",
+   "fuente": "gdeltgeo",
+   "source": "GDELT · eventos",
+   "title": "Uso de fuerza convencional · Glenroy, Australia",
+   "location": "Glenroy, Australia",
+   "paises": [
+    "AUS"
+   ]
+  },
+  {
+   "id": "gdeltgeo_1338446232",
+   "fuente": "gdeltgeo",
+   "source": "GDELT · eventos",
+   "title": "Enfrentamiento con armas ligeras · Melbourne, Australia",
+   "location": "Melbourne, Australia",
+   "paises": [
+    "AUS"
+   ]
+  },
+  {
+   "id": "gdeltgeo_1338445527",
+   "fuente": "gdeltgeo",
+   "source": "GDELT · eventos",
+   "title": "Ocupación de territorio · Israel",
+   "location": "Israel",
+   "paises": [
+    "ISR"
+   ]
+  },
+  {
+   "id": "gdeltgeo_1338414731",
+   "fuente": "gdeltgeo",
+   "source": "GDELT · eventos",
+   "title": "Uso de fuerza convencional · Nueva York, Estados Unidos",
+   "location": "Nueva York, Estados Unidos",
+   "paises": [
+    "USA"
+   ]
+  },
+  {
+   "id": "gdeltgeo_1338415499",
+   "fuente": "gdeltgeo",
+   "source": "GDELT · eventos",
+   "title": "Uso de fuerza convencional · Sinaloa, México",
+   "location": "Sinaloa, México",
+   "paises": [
+    "MEX"
+   ]
+  },
+  {
+   "id": "gdeltgeo_1338413405",
+   "fuente": "gdeltgeo",
+   "source": "GDELT · eventos",
+   "title": "Uso de fuerza convencional · White House, Distrito de Columbia, Estados Unidos",
+   "location": "White House, Distrito de Columbia, Estados Unidos",
+   "paises": [
+    "USA"
+   ]
+  },
+  {
+   "id": "gdeltgeo_1338414064",
+   "fuente": "gdeltgeo",
+   "source": "GDELT · eventos",
+   "title": "Asesinato · Londres, Reino Unido",
+   "location": "Londres, Reino Unido",
+   "paises": [
+    "GBR"
+   ]
+  },
+  {
+   "id": "usgs_us7000u6nv",
+   "fuente": "usgs",
+   "source": "USGS",
+   "title": "M4,9 · 55 km al ENE de Ossora, Rusia",
+   "location": "55 km al ENE de Ossora, Rusia",
+   "lugarOriginal": "55 km ENE of Ossora, Russia",
+   "paises": [
+    "RUS"
+   ]
+  },
+  {
+   "id": "gdeltgeo_1338405655",
+   "fuente": "gdeltgeo",
+   "source": "GDELT · eventos",
+   "title": "Uso de fuerza convencional · París, Francia",
+   "location": "París, Francia",
+   "paises": [
+    "FRA"
+   ]
+  },
+  {
+   "id": "gdeltgeo_1338405731",
+   "fuente": "gdeltgeo",
+   "source": "GDELT · eventos",
+   "title": "Ocupación de territorio · Estados Unidos",
+   "location": "Estados Unidos",
+   "paises": [
+    "USA"
+   ]
+  },
+  {
+   "id": "gdeltgeo_1338405740",
+   "fuente": "gdeltgeo",
+   "source": "GDELT · eventos",
+   "title": "Ocupación de territorio · México",
+   "location": "México",
+   "paises": [
+    "MEX"
+   ]
+  },
+  {
+   "id": "gdeltgeo_1338397093",
+   "fuente": "gdeltgeo",
+   "source": "GDELT · eventos",
+   "title": "Uso de fuerza convencional · Golan Heights, Siria",
+   "location": "Golan Heights, Siria",
+   "paises": [
+    "SYR"
+   ]
+  },
+  {
+   "id": "gdelt_1_0",
+   "fuente": "gdelt",
+   "source": "GDELT",
+   "title": " 【 名家專欄 】 中共多戰線加大對美網絡攻勢 | 網絡空間對抗 | 經濟與科技間諜 | 地緣政治熱點",
+   "location": "China",
+   "paises": []
+  },
+  {
+   "id": "usgs_us7000u6me",
+   "fuente": "usgs",
+   "source": "USGS",
+   "title": "M5,7 · Rat Islands, Aleutian Islands, Alaska",
+   "location": "Rat Islands, Aleutian Islands, Alaska",
+   "lugarOriginal": "Rat Islands, Aleutian Islands, Alaska",
+   "paises": [
+    "USA"
+   ]
+  },
+  {
+   "id": "usgs_us7000u6md",
+   "fuente": "usgs",
+   "source": "USGS",
+   "title": "M4,6 · 58 km al ENE de Ossora, Rusia",
+   "location": "58 km al ENE de Ossora, Rusia",
+   "lugarOriginal": "58 km ENE of Ossora, Russia",
+   "paises": [
+    "RUS"
+   ]
+  },
+  {
+   "id": "usgs_us7000u6m1",
+   "fuente": "usgs",
+   "source": "USGS",
+   "title": "M4,9 · 64 km al NE de Ossora, Rusia",
+   "location": "64 km al NE de Ossora, Rusia",
+   "lugarOriginal": "64 km NE of Ossora, Russia",
+   "paises": [
+    "RUS"
+   ]
+  },
+  {
+   "id": "gdeltgeo_1338390377",
+   "fuente": "gdeltgeo",
+   "source": "GDELT · eventos",
+   "title": "Uso de fuerza convencional · El Salvador",
+   "location": "El Salvador",
+   "paises": [
+    "SLV"
+   ]
+  },
+  {
+   "id": "gdeltgeo_1338386006",
+   "fuente": "gdeltgeo",
+   "source": "GDELT · eventos",
+   "title": "Atentado con explosivos · Reino Unido",
+   "location": "Reino Unido",
+   "paises": [
+    "GBR"
+   ]
+  },
+  {
+   "id": "gdeltgeo_1338374413",
+   "fuente": "gdeltgeo",
+   "source": "GDELT · eventos",
+   "title": "Violencia no convencional · Texas, Estados Unidos",
+   "location": "Texas, Estados Unidos",
+   "paises": [
+    "USA"
+   ]
+  },
+  {
+   "id": "gdeltgeo_1338369553",
+   "fuente": "gdeltgeo",
+   "source": "GDELT · eventos",
+   "title": "Uso de fuerza convencional · Burkina Faso",
+   "location": "Burkina Faso",
+   "paises": [
+    "BFA"
+   ]
+  },
+  {
+   "id": "gdeltgeo_1338366943",
+   "fuente": "gdeltgeo",
+   "source": "GDELT · eventos",
+   "title": "Uso de fuerza convencional · Khasab, Omán",
+   "location": "Khasab, Omán",
+   "paises": [
+    "OMN"
+   ]
+  },
+  {
+   "id": "gdeltgeo_1338365117",
+   "fuente": "gdeltgeo",
+   "source": "GDELT · eventos",
+   "title": "Ocupación de territorio · Dongri, India",
+   "location": "Dongri, India",
+   "paises": [
+    "IND"
+   ]
+  },
+  {
+   "id": "usgs_us7000u6k3",
+   "fuente": "usgs",
+   "source": "USGS",
+   "title": "M4,8 · 268 km al SSO de Severo-Kuril’sk, Rusia",
+   "location": "268 km al SSO de Severo-Kuril’sk, Rusia",
+   "lugarOriginal": "268 km SSW of Severo-Kuril’sk, Russia",
+   "paises": [
+    "RUS"
+   ]
+  },
+  {
+   "id": "gdeltgeo_1338359963",
+   "fuente": "gdeltgeo",
+   "source": "GDELT · eventos",
+   "title": "Violencia no convencional · Nueva York, Estados Unidos",
+   "location": "Nueva York, Estados Unidos",
+   "paises": [
+    "USA"
+   ]
+  },
+  {
+   "id": "gdeltgeo_1338359982",
+   "fuente": "gdeltgeo",
+   "source": "GDELT · eventos",
+   "title": "Violencia no convencional · Washington, Distrito de Columbia, Estados Unidos",
+   "location": "Washington, Distrito de Columbia, Estados Unidos",
+   "paises": [
+    "USA"
+   ]
+  },
+  {
+   "id": "gdeltgeo_1338356828",
+   "fuente": "gdeltgeo",
+   "source": "GDELT · eventos",
+   "title": "Enfrentamiento con armas ligeras · California, Estados Unidos",
+   "location": "California, Estados Unidos",
+   "paises": [
+    "USA"
+   ]
+  },
+  {
+   "id": "gdeltgeo_1338351479",
+   "fuente": "gdeltgeo",
+   "source": "GDELT · eventos",
+   "title": "Bloqueo o restricción de movimientos · Beirut, Líbano",
+   "location": "Beirut, Líbano",
+   "paises": [
+    "LBN"
+   ]
+  },
+  {
+   "id": "gdeltgeo_1338331333",
+   "fuente": "gdeltgeo",
+   "source": "GDELT · eventos",
+   "title": "Uso de fuerza convencional · Rawalpindi, Pakistán",
+   "location": "Rawalpindi, Pakistán",
+   "paises": [
+    "PAK"
+   ]
+  },
+  {
+   "id": "gdeltgeo_1338331652",
+   "fuente": "gdeltgeo",
+   "source": "GDELT · eventos",
+   "title": "Uso de fuerza convencional · Hennepin County, Minnesota, Estados Unidos",
+   "location": "Hennepin County, Minnesota, Estados Unidos",
+   "paises": [
+    "USA"
+   ]
+  },
+  {
+   "id": "usgs_us7000u6iq",
+   "fuente": "usgs",
+   "source": "USGS",
+   "title": "M4,9 · 27 km al E de Marihatag, Filipinas",
+   "location": "27 km al E de Marihatag, Filipinas",
+   "lugarOriginal": "27 km E of Marihatag, Philippines",
+   "paises": [
+    "PHL"
+   ]
+  },
+  {
+   "id": "usgs_us7000u6ik",
+   "fuente": "usgs",
+   "source": "USGS",
+   "title": "M5,2 · Al sudeste de la isla de Pascua",
+   "location": "Al sudeste de la isla de Pascua",
+   "lugarOriginal": "southeast of Easter Island",
+   "paises": []
+  },
+  {
+   "id": "usgs_us7000u6ij",
+   "fuente": "usgs",
+   "source": "USGS",
+   "title": "M4,5 · 22 km al NNE de Sincik, Turquía",
+   "location": "22 km al NNE de Sincik, Turquía",
+   "lugarOriginal": "22 km NNE of Sincik, Turkey",
+   "paises": [
+    "TUR"
+   ]
+  },
+  {
+   "id": "usgs_us7000u6ih",
+   "fuente": "usgs",
+   "source": "USGS",
+   "title": "M4,5 · 198 km al SSO de Panguna, Papúa Nueva Guinea",
+   "location": "198 km al SSO de Panguna, Papúa Nueva Guinea",
+   "lugarOriginal": "198 km SSW of Panguna, Papua New Guinea",
+   "paises": [
+    "PNG"
+   ]
+  },
+  {
+   "id": "usgs_us7000u6ia",
+   "fuente": "usgs",
+   "source": "USGS",
+   "title": "M5,0 · 277 km al SSO de Severo-Kuril’sk, Rusia",
+   "location": "277 km al SSO de Severo-Kuril’sk, Rusia",
+   "lugarOriginal": "277 km SSW of Severo-Kuril’sk, Russia",
+   "paises": [
+    "RUS"
+   ]
+  },
+  {
+   "id": "usgs_us7000u6hu",
+   "fuente": "usgs",
+   "source": "USGS",
+   "title": "M4,6 · 3 km al E de Kimbe, Papúa Nueva Guinea",
+   "location": "3 km al E de Kimbe, Papúa Nueva Guinea",
+   "lugarOriginal": "3 km E of Kimbe, Papua New Guinea",
+   "paises": [
+    "PNG"
+   ]
+  },
+  {
+   "id": "usgs_us7000u6hb",
+   "fuente": "usgs",
+   "source": "USGS",
+   "title": "M5,4 · 91 km al SO de El Palmarcito, México",
+   "location": "91 km al SO de El Palmarcito, México",
+   "lugarOriginal": "91 km SW of El Palmarcito, Mexico",
+   "paises": [
+    "MEX"
+   ]
+  },
+  {
+   "id": "usgs_us7000u6h6",
+   "fuente": "usgs",
+   "source": "USGS",
+   "title": "M5,0 · 150 km al ENE de Santa Cruz das Flores, Portugal",
+   "location": "150 km al ENE de Santa Cruz das Flores, Portugal",
+   "lugarOriginal": "150 km ENE of Santa Cruz das Flores, Portugal",
+   "paises": [
+    "PRT"
+   ]
+  },
+  {
+   "id": "usgs_us7000u6gr",
+   "fuente": "usgs",
+   "source": "USGS",
+   "title": "M4,5 · 120 km al OSO de Santiago de Cao, Perú",
+   "location": "120 km al OSO de Santiago de Cao, Perú",
+   "lugarOriginal": "120 km WSW of Santiago de Cao, Peru",
+   "paises": [
+    "PER"
+   ]
+  },
+  {
+   "id": "usgs_us7000u6gh",
+   "fuente": "usgs",
+   "source": "USGS",
+   "title": "M4,5 · Al sur de Fiyi",
+   "location": "Al sur de Fiyi",
+   "lugarOriginal": "south of the Fiji Islands",
+   "paises": [
+    "FJI"
+   ]
+  },
+  {
+   "id": "usgs_us7000u6fx",
+   "fuente": "usgs",
+   "source": "USGS",
+   "title": "M5,7 · Bonin Islands, Japan region",
+   "location": "Bonin Islands, Japan region",
+   "lugarOriginal": "Bonin Islands, Japan region",
+   "paises": [
+    "JPN"
+   ]
+  },
+  {
+   "id": "usgs_us7000u6fb",
+   "fuente": "usgs",
+   "source": "USGS",
+   "title": "M4,5 · 25 km al E de Lata, Islas Salomón",
+   "location": "25 km al E de Lata, Islas Salomón",
+   "lugarOriginal": "25 km E of Lata, Solomon Islands",
+   "paises": [
+    "SLB"
+   ]
+  },
+  {
+   "id": "usgs_us7000u6eh",
+   "fuente": "usgs",
+   "source": "USGS",
+   "title": "M4,6 · 181 km al SO de Nikolski, Alaska",
+   "location": "181 km al SO de Nikolski, Alaska",
+   "lugarOriginal": "181 km SW of Nikolski, Alaska",
+   "paises": [
+    "USA"
+   ]
+  },
+  {
+   "id": "usgs_us7000u6e5",
+   "fuente": "usgs",
+   "source": "USGS",
+   "title": "M4,6 · 140 km al NO de Tobelo, Indonesia",
+   "location": "140 km al NO de Tobelo, Indonesia",
+   "lugarOriginal": "140 km NW of Tobelo, Indonesia",
+   "paises": [
+    "IDN"
+   ]
+  },
+  {
+   "id": "usgs_us7000u6e1",
+   "fuente": "usgs",
+   "source": "USGS",
+   "title": "M5,3 · 24 km al NO de Norsup, Vanuatu",
+   "location": "24 km al NO de Norsup, Vanuatu",
+   "lugarOriginal": "24 km NW of Norsup, Vanuatu",
+   "paises": [
+    "VUT"
+   ]
+  },
+  {
+   "id": "who_d09d561e-98be-4a3e-8ccf-83f4c75e4235",
+   "fuente": "who",
+   "source": "OMS · Disease Outbreak News",
+   "title": "WHO’s Global Public Health Intelligence Activities – 2025",
+   "location": "Global",
+   "lugarOriginal": "",
+   "paises": []
+  },
+  {
+   "id": "usgs_us7000u6dw",
+   "fuente": "usgs",
+   "source": "USGS",
+   "title": "M4,7 · 92 km al SE de Gul’cha, Kirguistán",
+   "location": "92 km al SE de Gul’cha, Kirguistán",
+   "lugarOriginal": "92 km SE of Gul’cha, Kyrgyzstan",
+   "paises": [
+    "KGZ"
+   ]
+  },
+  {
+   "id": "usgs_us7000u6dl",
+   "fuente": "usgs",
+   "source": "USGS",
+   "title": "M4,8 · Bonin Islands, Japan region",
+   "location": "Bonin Islands, Japan region",
+   "lugarOriginal": "Bonin Islands, Japan region",
+   "paises": [
+    "JPN"
+   ]
+  },
+  {
+   "id": "usgs_us7000u6dj",
+   "fuente": "usgs",
+   "source": "USGS",
+   "title": "M4,5 · 48 km al SE de Boyuibe, Bolivia",
+   "location": "48 km al SE de Boyuibe, Bolivia",
+   "lugarOriginal": "48 km SE of Boyuibe, Bolivia",
+   "paises": [
+    "BOL"
+   ]
+  },
+  {
+   "id": "usgs_us7000u6ca",
+   "fuente": "usgs",
+   "source": "USGS",
+   "title": "M4,5 · 40 km al O de Palaióchora, Grecia",
+   "location": "40 km al O de Palaióchora, Grecia",
+   "lugarOriginal": "40 km W of Palaióchora, Greece",
+   "paises": [
+    "GRC"
+   ]
+  },
+  {
+   "id": "usgs_us7000u6bw",
+   "fuente": "usgs",
+   "source": "USGS",
+   "title": "M5,2 · Región de las islas Sandwich del Sur",
+   "location": "Región de las islas Sandwich del Sur",
+   "lugarOriginal": "South Sandwich Islands region",
+   "paises": []
+  },
+  {
+   "id": "usgs_us7000u6bu",
+   "fuente": "usgs",
+   "source": "USGS",
+   "title": "M4,9 · 271 km al SSO de Pagar Alam, Indonesia",
+   "location": "271 km al SSO de Pagar Alam, Indonesia",
+   "lugarOriginal": "271 km SSW of Pagar Alam, Indonesia",
+   "paises": [
+    "IDN"
+   ]
+  },
+  {
+   "id": "usgs_us7000u6br",
+   "fuente": "usgs",
+   "source": "USGS",
+   "title": "M4,9 · 3 km al ONO de Nuing, Filipinas",
+   "location": "3 km al ONO de Nuing, Filipinas",
+   "lugarOriginal": "3 km WNW of Nuing, Philippines",
+   "paises": [
+    "PHL"
+   ]
+  },
+  {
+   "id": "nasa_EONET_27088",
+   "fuente": "nasa",
+   "source": "NASA EONET",
+   "title": "Ciclón tropical Yani",
+   "tituloOriginal": "Tropical Cyclone Yani",
+   "location": "Tormentas fuertes",
+   "paises": []
+  },
+  {
+   "id": "nasa_EONET_27140",
+   "fuente": "nasa",
+   "source": "NASA EONET",
+   "title": "Incendio forestal Marsh 2, Yuma, Arizona",
+   "tituloOriginal": "Wildfire Marsh 2, Yuma, Arizona",
+   "location": "Incendios forestales",
+   "paises": [
+    "USA"
+   ]
+  },
+  {
+   "id": "nasa_EONET_27141",
+   "fuente": "nasa",
+   "source": "NASA EONET",
+   "title": "Quema prescrita NP RX - KINGS LAKE TS, Pend Oreille, Washington",
+   "tituloOriginal": "Prescribed Fire NP RX - KINGS LAKE TS, Pend Oreille, Washington",
+   "location": "Incendios forestales",
+   "paises": [
+    "USA"
+   ]
+  },
+  {
+   "id": "nasa_EONET_27005",
+   "fuente": "nasa",
+   "source": "NASA EONET",
+   "title": "Quema prescrita SL RX - CEDAR SMACKOUT, Pend Oreille, Washington",
+   "tituloOriginal": "Prescribed Fire SL RX - CEDAR SMACKOUT, Pend Oreille, Washington",
+   "location": "Incendios forestales",
+   "paises": [
+    "USA"
+   ]
+  },
+  {
+   "id": "nasa_EONET_27142",
+   "fuente": "nasa",
+   "source": "NASA EONET",
+   "title": "Quema prescrita RX - Race Piles, Rio Grande, Colorado",
+   "tituloOriginal": "Prescribed Fire RX - Race Piles, Rio Grande, Colorado",
+   "location": "Incendios forestales",
+   "paises": [
+    "USA"
+   ]
+  },
+  {
+   "id": "nasa_EONET_27010",
+   "fuente": "nasa",
+   "source": "NASA EONET",
+   "title": "Volcán Karangtang, Indonesia",
+   "tituloOriginal": "Karangtang Volcano, Indonesia",
+   "location": "Volcanes",
+   "paises": [
+    "IDN"
+   ]
+  },
+  {
+   "id": "nasa_EONET_27006",
+   "fuente": "nasa",
+   "source": "NASA EONET",
+   "title": "Quema prescrita BRR FY 27 Butterfly RX, Brazoria, Texas",
+   "tituloOriginal": "Prescribed Fire BRR FY 27 Butterfly RX, Brazoria, Texas",
+   "location": "Incendios forestales",
+   "paises": [
+    "USA"
+   ]
+  },
+  {
+   "id": "who_36c729d3-fe29-4773-9037-af5904075332",
+   "fuente": "who",
+   "source": "OMS · Disease Outbreak News",
+   "title": "Ebola disease caused by Bundibugyo virus- Democratic Republic of the Congo",
+   "location": "RD del Congo",
+   "lugarOriginal": "Democratic Republic of the Congo",
+   "paises": [
+    "COD"
+   ]
+  },
+  {
+   "id": "who_d41f190a-76aa-42d0-8f2e-36db9106ebe3",
+   "fuente": "who",
+   "source": "OMS · Disease Outbreak News",
+   "title": "Arboviral diseases (chikungunya, dengue, Zika) - Global",
+   "location": "Global",
+   "lugarOriginal": "Global",
+   "paises": []
+  },
+  {
+   "id": "nasa_EONET_27008",
+   "fuente": "nasa",
+   "source": "NASA EONET",
+   "title": "Quema prescrita NP RX - KALISPEL MOON TS, Pend Oreille, Washington",
+   "tituloOriginal": "Prescribed Fire NP RX - KALISPEL MOON TS, Pend Oreille, Washington",
+   "location": "Incendios forestales",
+   "paises": [
+    "USA"
+   ]
+  },
+  {
+   "id": "nasa_EONET_26869",
+   "fuente": "nasa",
+   "source": "NASA EONET",
+   "title": "Ciclón tropical Bertrand",
+   "tituloOriginal": "Tropical Cyclone Bertrand",
+   "location": "Tormentas fuertes",
+   "paises": []
+  },
+  {
+   "id": "who_a7f77226-d760-4fb3-b32d-45c0bbc72c54",
+   "fuente": "who",
+   "source": "OMS · Disease Outbreak News",
+   "title": "Influenza A(H5N1) - United States of America",
+   "location": "Estados Unidos",
+   "lugarOriginal": "United States of America",
+   "paises": [
+    "USA"
+   ]
+  },
+  {
+   "id": "who_2393a7eb-0b82-4096-bcc0-be1db2f3828a",
+   "fuente": "who",
+   "source": "OMS · Disease Outbreak News",
+   "title": "Circulating vaccine-derived poliovirus type 1 – Syrian Arab Republic",
+   "location": "Siria",
+   "lugarOriginal": "Syrian Arab Republic",
+   "paises": [
+    "SYR"
+   ]
+  },
+  {
+   "id": "who_efe970a7-b2ce-4904-89bc-d792a4624ae4",
+   "fuente": "who",
+   "source": "OMS · Disease Outbreak News",
+   "title": "Chikungunya virus disease - Switzerland",
+   "location": "Suiza",
+   "lugarOriginal": "Switzerland",
+   "paises": [
+    "CHE"
+   ]
+  },
+  {
+   "id": "who_ee6cef15-98b8-4e07-b49a-f9c64c82a380",
+   "fuente": "who",
+   "source": "OMS · Disease Outbreak News",
+   "title": "Middle East respiratory syndrome (MERS) – Qatar",
+   "location": "Catar",
+   "lugarOriginal": "Qatar",
+   "paises": [
+    "QAT"
+   ]
+  },
+  {
+   "id": "who_ed87efed-9b8e-492e-ad7d-1e1e22e9f77b",
+   "fuente": "who",
+   "source": "OMS · Disease Outbreak News",
+   "title": "Yellow fever - WHO African Region",
+   "location": "Región de África de la OMS",
+   "lugarOriginal": "WHO African Region",
+   "paises": []
+  },
+  {
+   "id": "who_69b96fe8-8b6d-48f4-b59b-204c444d66c5",
+   "fuente": "who",
+   "source": "OMS · Disease Outbreak News",
+   "title": "Shamonda virus in human - France",
+   "location": "Francia",
+   "lugarOriginal": "France",
+   "paises": [
+    "FRA"
+   ]
+  },
+  {
+   "id": "who_eafb07ec-9187-4b39-b310-94b99a89571a",
+   "fuente": "who",
+   "source": "OMS · Disease Outbreak News",
+   "title": "Middle East respiratory syndrome coronavirus - Kingdom of Saudi Arabia",
+   "location": "Arabia Saudí",
+   "lugarOriginal": "Kingdom of Saudi Arabia",
+   "paises": [
+    "SAU"
+   ]
+  },
+  {
+   "id": "who_9cca163d-6ef3-4d3e-b149-2cd7acf408f6",
+   "fuente": "who",
+   "source": "OMS · Disease Outbreak News",
+   "title": "Pneumonia of undetermined etiology - the Russian Federation",
+   "location": "Rusia",
+   "lugarOriginal": "the Russian Federation",
+   "paises": [
+    "RUS"
+   ]
+  },
+  {
+   "id": "nasa_EONET_25268",
+   "fuente": "nasa",
+   "source": "NASA EONET",
+   "title": "Iceberg B52",
+   "tituloOriginal": "Iceberg B52",
+   "location": "Hielo marino y lacustre",
+   "paises": []
+  },
+  {
+   "id": "gdacs_DR_1027450_15",
+   "fuente": "gdacs",
+   "source": "GDACS",
+   "title": "Sequía East Africa, Central Sahel-2026 — Burundi y 15 más",
+   "location": "Burundi, RD del Congo, República Centroafricana, Camerún, Yibuti, Eritrea, Etiopía, Kenia, Nigeria, Ruanda, Sudán, Somalia, Sudán del Sur, Chad, Tanzania, Uganda",
+   "lugarOriginal": "Burundi, Democratic Republic of Congo, Central African Republic, Cameroon, Djibouti, Eritrea, Ethiopia, Kenya, Nigeria, Rwanda, Sudan, Somalia, South Sudan, Chad, Tanzania, Uganda",
+   "paises": [
+    "BDI",
+    "COD",
+    "CAF",
+    "CMR",
+    "DJI",
+    "ERI",
+    "ETH",
+    "KEN",
+    "NGA",
+    "RWA",
+    "SDN",
+    "SOM",
+    "SSD",
+    "TCD",
+    "TZA",
+    "UGA"
+   ]
+  },
+  {
+   "id": "gdacs_DR_1027449_16",
+   "fuente": "gdacs",
+   "source": "GDACS",
+   "title": "Sequía Central America-2026 — Belice y 9 más",
+   "location": "Belice, Costa Rica, Cuba, República Dominicana, Guatemala, Honduras, México, Nicaragua, El Salvador, Estados Unidos",
+   "lugarOriginal": "Belize, Costa Rica, Cuba, Dominican Republic, Guatemala, Honduras, Mexico, Nicaragua, El Salvador, United States",
+   "paises": [
+    "BLZ",
+    "CRI",
+    "CUB",
+    "DOM",
+    "GTM",
+    "HND",
+    "MEX",
+    "NIC",
+    "SLV",
+    "USA"
+   ]
+  },
+  {
+   "id": "gdacs_DR_1018332_29",
+   "fuente": "gdacs",
+   "source": "GDACS",
+   "title": "Sequía Europe-2026 — Albania y 27 más",
+   "location": "Albania, Austria, Bosnia y Herzegovina, Bélgica, Bulgaria, Bielorrusia, Suiza, Chequia, Alemania, Dinamarca, España, Francia, Croacia, Hungría, Irlanda, Italia, Liechtenstein, Luxemburgo, Montenegro, Polonia, Portugal, Rumanía, Serbia, Suecia, Eslovenia, Eslovaquia, San Marino, Ucrania",
+   "lugarOriginal": "Albania, Austria, Bosnia & Herzegovina, Belgium, Bulgaria, Belarus, Switzerland, Czech Republic, Germany, Denmark, Spain, France, Croatia, Hungary, Ireland, Italy, Liechtenstein, Luxembourg, Montenegro, Poland, Portugal, Romania, Serbia, Sweden, Slovenia, Slovakia, San Marino, Ukraine",
+   "paises": [
+    "ALB",
+    "AUT",
+    "BIH",
+    "BEL",
+    "BGR",
+    "BLR",
+    "CHE",
+    "CZE",
+    "DEU",
+    "DNK",
+    "ESP",
+    "FRA",
+    "HRV",
+    "HUN",
+    "IRL",
+    "ITA",
+    "LIE",
+    "LUX",
+    "MNE",
+    "POL",
+    "PRT",
+    "ROU",
+    "SRB",
+    "SWE",
+    "SVN",
+    "SVK",
+    "SMR",
+    "UKR"
+   ]
+  },
+  {
+   "id": "nasa_EONET_12716",
+   "fuente": "nasa",
+   "source": "NASA EONET",
+   "title": "Iceberg A85",
+   "tituloOriginal": "Iceberg A85",
+   "location": "Hielo marino y lacustre",
+   "paises": []
+  },
+  {
+   "id": "nasa_EONET_12618",
+   "fuente": "nasa",
+   "source": "NASA EONET",
+   "title": "Iceberg A84",
+   "tituloOriginal": "Iceberg A84",
+   "location": "Hielo marino y lacustre",
+   "paises": []
+  },
+  {
+   "id": "nasa_EONET_10212",
+   "fuente": "nasa",
+   "source": "NASA EONET",
+   "title": "Iceberg B22F",
+   "tituloOriginal": "Iceberg B22F",
+   "location": "Hielo marino y lacustre",
+   "paises": []
+  },
+  {
+   "id": "nasa_EONET_6523",
+   "fuente": "nasa",
+   "source": "NASA EONET",
+   "title": "Iceberg A83",
+   "tituloOriginal": "Iceberg A83",
+   "location": "Hielo marino y lacustre",
+   "paises": []
+  },
+  {
+   "id": "nasa_EONET_6423",
+   "fuente": "nasa",
+   "source": "NASA EONET",
+   "title": "Iceberg D33A",
+   "tituloOriginal": "Iceberg D33A",
+   "location": "Hielo marino y lacustre",
+   "paises": []
+  },
+  {
+   "id": "nasa_EONET_6424",
+   "fuente": "nasa",
+   "source": "NASA EONET",
+   "title": "Iceberg D33B",
+   "tituloOriginal": "Iceberg D33B",
+   "location": "Hielo marino y lacustre",
+   "paises": []
+  },
+  {
+   "id": "nasa_EONET_6320",
+   "fuente": "nasa",
+   "source": "NASA EONET",
+   "title": "Iceberg A81",
+   "tituloOriginal": "Iceberg A81",
+   "location": "Hielo marino y lacustre",
+   "paises": []
+  },
+  {
+   "id": "nasa_EONET_6288",
+   "fuente": "nasa",
+   "source": "NASA EONET",
+   "title": "Iceberg D32",
+   "tituloOriginal": "Iceberg D32",
+   "location": "Hielo marino y lacustre",
+   "paises": []
+  },
+  {
+   "id": "gdacs_DR_1023877_16",
+   "fuente": "gdacs",
+   "source": "GDACS",
+   "title": "Sequía Northern South America, Panama Isthmus-2026 — Aruba y 7 más",
+   "location": "Aruba, Brasil, Colombia, Guayana Francesa, Guyana, Panamá, Surinam, Venezuela",
+   "lugarOriginal": "Aruba, Brazil, Colombia, French Guiana, Guyana, Panama, Suriname, Venezuela",
+   "paises": [
+    "ABW",
+    "BRA",
+    "COL",
+    "GUY",
+    "PAN",
+    "SUR",
+    "VEN"
+   ]
+  },
+  {
+   "id": "nasa_EONET_5359",
+   "fuente": "nasa",
+   "source": "NASA EONET",
+   "title": "Iceberg A76C",
+   "tituloOriginal": "Iceberg A76C",
+   "location": "Hielo marino y lacustre",
+   "paises": []
+  }
+ ]
+}
