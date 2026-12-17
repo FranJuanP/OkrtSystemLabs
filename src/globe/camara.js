@@ -85,20 +85,21 @@ export function puntoDelArco(a, b, f) {
  * Prepara un vuelo desde el estado actual hasta (lat, lon) a la distancia z.
  *
  *   desde  { rotX, rotY, z }   estado del globo ahora
- *   hasta  { lat, lon, z }     destino; z se recorta a [ZOOM_MIN, ZOOM_MAX]
+ *   hasta  { lat, lon, z }     destino; z se recorta a [ZOOM_MIN, zMax]
+ *   zMax   tope de distancia (ZOOM_MAX, o más en pantallas estrechas)
  *
  * Devuelve { duracion (ms), angulo, en(u) } donde en(u), u de 0 a 1 en
  * tiempo lineal, da { rotX, rotY, z }. La posición sigue el círculo máximo
  * con easing cúbico; la distancia se aleja a mitad de camino tanto más
  * cuanto más largo es el salto, como un avión que sube para cruzar.
  */
-export function crearVuelo(desde, hasta) {
+export function crearVuelo(desde, hasta, zMax = ZOOM_MAX) {
   const origen = puntoMirado(desde.rotX, desde.rotY);
   const destino = { lat: hasta.lat, lon: hasta.lon };
   const angulo = anguloEntre(origen, destino);
   const duracion = duracionVuelo(angulo);
-  const z0 = recortar(desde.z, ZOOM_MIN, ZOOM_MAX);
-  const z1 = recortar(Number.isFinite(hasta.z) ? hasta.z : z0, ZOOM_MIN, ZOOM_MAX);
+  const z0 = recortar(desde.z, ZOOM_MIN, zMax);
+  const z1 = recortar(Number.isFinite(hasta.z) ? hasta.z : z0, ZOOM_MIN, zMax);
   const retroceso = Math.min(1.6, angulo * 0.55);
   const rotFinal = rotacionPara(destino.lat, destino.lon);
   const rotYFinal = desenrollar(rotFinal.rotY, desde.rotY);
@@ -111,7 +112,7 @@ export function crearVuelo(desde, hasta) {
     const p = puntoDelArco(origen, destino, e);
     const r = rotacionPara(p.lat, p.lon);
     const ref = desde.rotY + (rotYFinal - desde.rotY) * e;
-    const z = recortar(z0 + (z1 - z0) * e + retroceso * Math.sin(Math.PI * e), ZOOM_MIN, ZOOM_MAX);
+    const z = recortar(z0 + (z1 - z0) * e + retroceso * Math.sin(Math.PI * e), ZOOM_MIN, zMax);
     return { rotX: r.rotX, rotY: desenrollar(r.rotY, ref), z };
   };
   return { duracion, angulo, en };

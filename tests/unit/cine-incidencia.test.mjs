@@ -204,3 +204,51 @@ describe('panel de incidencia · contrato con la cámara (temporizadores falsos)
     expect(orden).toEqual(['pliega', 'pliega']);
   });
 });
+
+// ── Vertical (móvil y tableta en vertical) ─────────────────────────────
+import { filasPanel, MAX_FILAS_VERTICAL, ANCHO_VERTICAL } from '../../src/globe/cine-incidencia.js';
+
+describe('panel de incidencia en vertical', () => {
+  const cortaV = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  const contenido = {
+    cabecera: '// INCIDENCIA · SISMO · ALTO',
+    lineas: [['MAGNITUD', '6,1'], ['PROFUNDIDAD', '10 km'], ['LUGAR', 'Japón'], ['HORA', '10:00 UTC'], ['TSUNAMI', 'no'], ['ALERTA', 'verde']],
+    edad: { texto: 'hace 2 h · 14/12/2026 · 10:00 UTC', viejo: false },
+    resumen: 'Un resumen largo.', pie: 'FUENTE · USGS', aviso: '',
+  };
+  it('6 filas como mucho; el aviso, si lo hay, no se pierde; sin recorte, todas', () => {
+    expect(filasPanel(contenido, MAX_FILAS_VERTICAL)).toHaveLength(6);
+    expect(filasPanel(contenido, MAX_FILAS_VERTICAL)[0].tipo).toBe('cab');
+    const conAviso = filasPanel({ ...contenido, aviso: 'la fuente no está al día' }, MAX_FILAS_VERTICAL);
+    expect(conAviso).toHaveLength(6);
+    expect(conAviso[5].tipo).toBe('aviso');
+    expect(filasPanel(contenido)).toHaveLength(1 + 6 + 1 + 2);
+    expect(filasPanel({ ...contenido, lineas: [['A', 'b']], edad: null, resumen: '' }, 6).map((f) => f.tipo)).toEqual(['cab', 'dato', 'pie']);
+  });
+  it('encima o debajo del marcador, nunca a un lado, dentro de la pantalla y sin tapar nada', () => {
+    const v = { ancho: 390, alto: 844, franja: 68 };
+    const tam = { w: Math.round(390 * ANCHO_VERTICAL), h: 120 };
+    const rotulo = { x: 0, y: 844 - 68, w: 390, h: 68 };
+    for (const m of [{ x: 195, y: 280 }, { x: 195, y: 560 }, { x: 150, y: 300 }, { x: 240, y: 520 }]) {
+      const c = colocar({ marcador: m, tam, vista: v, rotulo, modo: 'vertical' });
+      const r = { x: c.x, y: c.y, w: tam.w, h: tam.h };
+      expect(['debajo', 'encima']).toContain(c.lado);
+      expect(c.tapa).toBe(false);
+      expect(r.x).toBeGreaterThanOrEqual(0);
+      expect(r.x + r.w).toBeLessThanOrEqual(390);
+      expect(r.y).toBeGreaterThanOrEqual(68);
+      expect(r.y + r.h).toBeLessThanOrEqual(844 - 68);
+      expect(cortaV(r, { x: m.x - 22, y: m.y - 22, w: 44, h: 44 })).toBe(false);
+      expect(c.lado === 'debajo' ? r.y > m.y : r.y + r.h < m.y).toBe(true);
+    }
+  });
+  it('si no cabe ni encima ni debajo, hoja inferior sobre el rótulo', () => {
+    const v = { ancho: 390, alto: 500, franja: 40 };
+    const tam = { w: 359, h: 260 };
+    const rotulo = { x: 0, y: 460, w: 390, h: 40 };
+    const c = colocar({ marcador: { x: 195, y: 180 }, tam, vista: v, rotulo, modo: 'vertical' });
+    expect(c.lado).toBe('hoja');
+    expect(c.y + tam.h).toBeLessThanOrEqual(460);
+    expect(Math.abs(c.x - (390 - 359) / 2)).toBeLessThanOrEqual(1);
+  });
+});

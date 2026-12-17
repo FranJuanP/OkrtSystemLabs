@@ -8,11 +8,17 @@
  * prefers-reduced-motion sale entero, sin escritura ni cursor. Una región
  * aria-live="polite" lleva el texto completo. Sigue al marcador mientras
  * la cámara deriva. El contenido y la colocación son de cine-incidencia.js.
+ * En vertical (cine-formato.js) va compacto: 6 líneas como mucho, a 12 px
+ * o más, encima o debajo del marcador (o como hoja inferior); al girar el
+ * dispositivo se repinta entero en el modo nuevo, sin volver a escribirse.
  */
-import { registerBeforeFrame, aPantalla, sinMovimiento, RISK_HEX } from './engine.js';
+import { registerBeforeFrame, aPantalla, sinMovimiento, RISK_HEX, FOV_CAMARA } from './engine.js';
 import { franjas } from './cine-plano.js';
+import { formato } from './cine-formato.js';
 import { ahoraCine } from './cine.js';
-import { incidencia, textoPlano, ritmoEscritura, colocar, crearSecuencia } from './cine-incidencia.js';
+import {
+  incidencia, textoPlano, ritmoEscritura, colocar, crearSecuencia, filasPanel, MAX_FILAS_VERTICAL,
+} from './cine-incidencia.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 let panel = null, linea = null, vivo = null;
@@ -43,10 +49,16 @@ function color(suceso) {
   return RISK_HEX[suceso && suceso.severity] || '#00FFC8';
 }
 
+/** 'lado' o 'vertical', según la vista de ahora. */
+function modoVista() {
+  return formato(innerWidth, innerHeight, FOV_CAMARA).panel;
+}
+
 /** Rellena el panel; devuelve la lista de nodos de texto a escribir. */
-function pintar(c, col) {
+function pintar(c, col, modo) {
   panel.replaceChildren();
   panel.style.setProperty('--ci-color', col);
+  panel.classList.toggle('ci-compacto', modo === 'vertical');
   const nodos = [];
   const fila = (cls, texto) => {
     const el = document.createElement('div');
@@ -57,11 +69,11 @@ function pintar(c, col) {
     nodos.push({ t, texto });
     return el;
   };
-  fila('ci-cab', c.cabecera);
-  const filas = c.lineas.map(([k, v]) => [k, v, 'ci-linea']);
-  // La antigüedad del suceso, aparte de los datos; en ámbar si pasa de 72 h.
-  if (c.edad) filas.push(['ÚLTIMO DATO', c.edad.texto, 'ci-linea ci-edad' + (c.edad.viejo ? ' ci-viejo' : '')]);
-  for (const [k, v, cls] of filas) {
+  const CLASE = { cab: 'ci-cab', resumen: 'ci-resumen', pie: 'ci-pie', aviso: 'ci-pie ci-aviso' };
+  // La antigüedad del suceso va aparte de los datos (filasPanel); en ámbar si pasa de 72 h.
+  for (const f of filasPanel(c, modo === 'vertical' ? MAX_FILAS_VERTICAL : Infinity)) {
+    if (f.tipo !== 'dato') { fila(CLASE[f.tipo], f.texto); continue; }
+    const { k, v, cls } = f;
     const el = document.createElement('div');
     el.className = cls;
     const kk = document.createElement('span'); kk.className = 'ci-k';
@@ -73,9 +85,6 @@ function pintar(c, col) {
     // Espacio duro: el de al lado del valor no se pierde en el flex.
     nodos.push({ t: tk, texto: k + ' ···\u00a0' }, { t: tv, texto: v });
   }
-  if (c.resumen) fila('ci-resumen', c.resumen);
-  fila('ci-pie', c.pie);
-  if (c.aviso) fila('ci-pie ci-aviso', '▲ ' + c.aviso);
   return nodos;
 }
 
@@ -128,9 +137,12 @@ function situar() {
   if (!actual || !panel.classList.contains('abierto')) return;
   const m = aPantalla(actual.suceso.lat, actual.suceso.lng);
   if (!m) return;
+  // Al girar el dispositivo cambia el modo: se repinta entero (ya escrito).
+  if (actual.modo !== modoVista()) { repintar(); return; }
   const tam = { w: panel.offsetWidth, h: panel.offsetHeight };
   if (!tam.w || !tam.h) return;
-  const c = colocar({ marcador: m, tam, vista: vista(), rotulo: rectRotulo(), lado: actual.lado });
+  const c = colocar({ marcador: m, tam, vista: vista(), rotulo: rectRotulo(), lado: actual.lado, modo: actual.modo });
+  panel.classList.toggle('ci-hoja', c.lado === 'hoja');
   actual.lado = c.lado;
   actual.marcador = m;
   panel.style.transform = `translate(${c.x}px, ${c.y}px)`;
@@ -142,9 +154,10 @@ function abrir(suceso) {
   montar();
   const c = incidencia(suceso, { ahora: ahoraCine(), lectura: suceso.lectura });
   const col = color(suceso);
-  const nodos = pintar(c, col);
+  const modo = modoVista();
+  const nodos = pintar(c, col, modo);
   linea.style.setProperty('--ci-color', col);
-  actual = { suceso, lado: null };
+  actual = { suceso, lado: null, modo, contenido: c, col };
   panel.classList.add('abierto');
   linea.classList.add('abierto');
   panel.setAttribute('aria-hidden', 'false');
@@ -154,6 +167,17 @@ function abrir(suceso) {
   situar();
   for (const n of nodos) n.t.data = '';
   escribir(nodos);
+}
+
+/** Repinta el panel abierto en el modo de la vista de ahora, con el texto entero. */
+function repintar() {
+  if (!actual) return;
+  clearTimeout(escritura);
+  actual.modo = modoVista();
+  actual.lado = null;
+  for (const n of pintar(actual.contenido, actual.col, actual.modo)) n.t.data = n.texto;
+  escrito = true;
+  situar();
 }
 
 function plegar() {
@@ -179,6 +203,9 @@ export function estadoIncidencia() {
     escrito,
     pendiente: secuencia.pendiente,
     marcador: actual && actual.marcador ? { x: actual.marcador.x, y: actual.marcador.y } : null,
+    /** 'lado' | 'vertical', y dónde ha quedado ('der', 'izq', 'debajo', 'encima', 'hoja'). */
+    modo: actual ? actual.modo : null,
+    lado: actual ? actual.lado : null,
     id: actual && actual.suceso ? actual.suceso.id : null,
   };
 }

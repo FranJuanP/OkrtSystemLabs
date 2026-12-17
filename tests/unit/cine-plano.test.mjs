@@ -17,9 +17,9 @@ describe('CINE · dirección de plano', () => {
     expect((1440 / (900 - 2 * f))).toBeCloseTo(RAZON, 1);
   });
 
-  it('pantalla ultra ancha: queda franja para el rótulo; vertical: el globo se ve', () => {
+  it('pantalla ultra ancha: queda franja para el rótulo; vertical: franjas finas (8 %)', () => {
     expect(franjas(3440, 1000)).toBeGreaterThanOrEqual(90);
-    expect(franjas(400, 900)).toBeLessThanOrEqual(0.22 * 900 + 1);
+    expect(franjas(400, 900)).toBeLessThanOrEqual(0.08 * 900 + 1);
   });
 
   it('anguloDePx deshace pxDeAngulo', () => {

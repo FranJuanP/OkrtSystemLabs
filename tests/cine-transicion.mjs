@@ -34,7 +34,9 @@ async function abrir(b, opciones = {}) {
   const p = await ctx.newPage();
   await p.route(/^https?:\/\/(?!localhost)/i, (r) => r.abort('connectionrefused'));
   await p.goto(`${BASE}/aether-globe-v3.html`, { waitUntil: 'load', timeout: 90000 });
-  await p.waitForFunction(() => window.__AETHER_CINE__ && window.__AETHER_GLOBE_DIAG__, null, { timeout: 60000 });
+  // Con la reserva ya cargada: sin sucesos, entrar() no hace nada (carrera
+  // con la descarga de los datos de fixture).
+  await p.waitForFunction(() => window.__AETHER_CINE__ && window.__AETHER_GLOBE_DIAG__ && window.__AETHER_GLOBE_DIAG__.cine.reserva.length > 0, null, { timeout: 60000 });
   await p.evaluate(() => window.__AETHER_GLOBE_DIAG__.fijarSol(1.25));
   return { ctx, p };
 }

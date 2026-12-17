@@ -235,6 +235,28 @@ export function textoPlano(c) {
   return [c.cabecera, ...c.lineas.map(([k, v]) => `${k} ··· ${v}`), c.edad ? `ÚLTIMO DATO ··· ${c.edad.texto}` : '', c.resumen, c.pie, c.aviso].filter(Boolean).join('\n');
 }
 
+/**
+ * Las filas del panel en orden: cabecera, datos, antigüedad, resumen, pie
+ * y aviso. Con `max` (en vertical, 6), solo las primeras `max`, con el
+ * aviso por delante del resumen y del pie (es lo que no se puede perder).
+ * → [{ tipo: 'cab' | 'dato' | 'resumen' | 'pie' | 'aviso', texto?, k?, v?, cls? }]
+ */
+export const MAX_FILAS_VERTICAL = 6;
+export function filasPanel(c, max = Infinity) {
+  const filas = [{ tipo: 'cab', texto: c.cabecera }];
+  for (const [k, v] of c.lineas) filas.push({ tipo: 'dato', k, v, cls: 'ci-linea' });
+  if (c.edad) filas.push({ tipo: 'dato', k: 'ÚLTIMO DATO', v: c.edad.texto, cls: 'ci-linea ci-edad' + (c.edad.viejo ? ' ci-viejo' : '') });
+  const cola = [];
+  if (c.resumen) cola.push({ tipo: 'resumen', texto: c.resumen });
+  cola.push({ tipo: 'pie', texto: c.pie });
+  if (c.aviso) cola.push({ tipo: 'aviso', texto: '▲ ' + c.aviso });
+  if (!Number.isFinite(max)) return filas.concat(cola);
+  // Recortado: el aviso, si lo hay, entra seguro (en lugar del último dato).
+  const aviso = cola.find((f) => f.tipo === 'aviso');
+  const resto = filas.concat(cola.filter((f) => f !== aviso));
+  return aviso ? resto.slice(0, max - 1).concat(aviso) : resto.slice(0, max);
+}
+
 // ── Escritura ──────────────────────────────────────────────────────────
 /** ms por carácter: 25, o menos si el texto no cabría en 2,5 s. */
 export function ritmoEscritura(caracteres) {
@@ -253,7 +275,8 @@ const corta = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h &&
 export const MARGEN = 16;
 export const HUECO = 64;
 export const RADIO_MARCADOR = 22;
-export function colocar({ marcador, tam, vista, rotulo = null, lado = null }) {
+export function colocar({ marcador, tam, vista, rotulo = null, lado = null, modo = 'lado' }) {
+  if (modo === 'vertical') return colocarVertical({ marcador, tam, vista, rotulo, lado });
   const zona = { x0: MARGEN, x1: vista.ancho - MARGEN, y0: vista.franja + MARGEN, y1: vista.alto - vista.franja - MARGEN };
   const caja = { x: marcador.x - RADIO_MARCADOR, y: marcador.y - RADIO_MARCADOR, w: 2 * RADIO_MARCADOR, h: 2 * RADIO_MARCADOR };
   const preferido = lado || (zona.x1 - marcador.x >= marcador.x - zona.x0 ? 'der' : 'izq');
@@ -291,6 +314,53 @@ export function colocar({ marcador, tam, vista, rotulo = null, lado = null }) {
     x: Math.round(r.x), y: Math.round(r.y), lado: l,
     codo: [[marcador.x + dir * 8, marcador.y + Math.sign(dy) * 8], codo, [borde, codo[1]]],
     seguro: r.x >= zona.x0 && r.x + r.w <= zona.x1 && r.y >= zona.y0 && r.y + r.h <= zona.y1,
+    tapa: corta(r, caja) || !!(rotulo && corta(r, rotulo)),
+  };
+}
+
+/** En vertical, ancho máximo del panel (fracción de la pantalla) y hueco con el marcador. */
+export const ANCHO_VERTICAL = 0.92;
+export const HUECO_VERTICAL = 12;
+/**
+ * En vertical (cine-formato.js): encima o debajo del marcador, nunca a un
+ * lado, centrado con él en lo que deja la pantalla. Primero el lado con más
+ * sitio (o el que ya tenía, para no saltar con la deriva). Si en ninguno
+ * cabe entre franjas sin tapar el marcador ni el rótulo, hoja inferior: a
+ * todo lo ancho permitido, justo encima del rótulo.
+ * → { x, y, lado: 'debajo' | 'encima' | 'hoja', codo, seguro, tapa }
+ */
+function colocarVertical({ marcador, tam, vista, rotulo, lado }) {
+  const zona = { y0: vista.franja + 4, y1: vista.alto - vista.franja - 4 };
+  const margenX = vista.ancho * (1 - ANCHO_VERTICAL) / 2;
+  const caja = { x: marcador.x - RADIO_MARCADOR, y: marcador.y - RADIO_MARCADOR, w: 2 * RADIO_MARCADOR, h: 2 * RADIO_MARCADOR };
+  const x = Math.max(Math.min(margenX, (vista.ancho - tam.w) / 2), Math.min(vista.ancho - tam.w - margenX, marcador.x - tam.w / 2));
+  const rect = (y) => ({ x, y, w: tam.w, h: tam.h });
+  const cabe = (r) => r.y >= zona.y0 && r.y + r.h <= zona.y1 && !corta(r, caja) && !(rotulo && corta(r, rotulo));
+  const debajo = rect(marcador.y + RADIO_MARCADOR + HUECO_VERTICAL);
+  const encima = rect(marcador.y - RADIO_MARCADOR - HUECO_VERTICAL - tam.h);
+  const sitioDebajo = zona.y1 - marcador.y, sitioEncima = marcador.y - zona.y0;
+  let orden = sitioDebajo >= sitioEncima ? ['debajo', 'encima'] : ['encima', 'debajo'];
+  if (lado === 'encima' || lado === 'debajo') orden = [lado, ...orden.filter((l) => l !== lado)];
+  let r = null, l = null;
+  for (const o of orden) {
+    const c = o === 'debajo' ? debajo : encima;
+    if (cabe(c)) { r = c; l = o; break; }
+  }
+  if (!r) {
+    // Hoja inferior sobre el rótulo.
+    const techoRotulo = rotulo ? Math.min(rotulo.y, vista.alto - vista.franja) : vista.alto - vista.franja;
+    r = { x: Math.round((vista.ancho - tam.w) / 2), y: techoRotulo - tam.h - 6, w: tam.w, h: tam.h };
+    l = 'hoja';
+  }
+  // Línea guía vertical: del borde del marcador al borde del panel que le mira.
+  const arriba = r.y + r.h / 2 < marcador.y;
+  const borde = arriba ? r.y + r.h : r.y;
+  const s = arriba ? -1 : 1;
+  const xPanel = Math.max(r.x + 8, Math.min(r.x + r.w - 8, marcador.x));
+  return {
+    x: Math.round(r.x), y: Math.round(r.y), lado: l,
+    codo: [[marcador.x, marcador.y + s * 8], [marcador.x, borde - s * Math.min(10, Math.abs(borde - marcador.y) / 2)], [xPanel, borde]],
+    seguro: r.x >= 0 && r.x + r.w <= vista.ancho && r.y >= zona.y0 - 4 && r.y + r.h <= vista.alto - vista.franja,
     tapa: corta(r, caja) || !!(rotulo && corta(r, rotulo)),
   };
 }

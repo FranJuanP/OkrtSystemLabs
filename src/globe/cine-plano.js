@@ -20,6 +20,8 @@
  * Lo prueba tests/unit/cine-plano.test.mjs.
  */
 
+import { claseVista, formato, FRANJA_VERTICAL } from './cine-formato.js';
+
 export const RAZON = 2.39;
 export const Z_MIN = 2.4;
 export const Z_MAX = 3.2;
@@ -32,10 +34,12 @@ const RAD = Math.PI / 180;
 
 /**
  * Alto de cada franja en px. A 2,39:1 cuando cabe; en una ventana tan ancha
- * que no quedaría franja, un mínimo del 9 % (el rótulo tiene que caber);
- * en vertical, como mucho un 22 % por franja (el globo tiene que verse).
+ * que no quedaría franja, un mínimo del 9 % (el rótulo tiene que caber).
+ * En vertical (aspecto < 1, fuera del escritorio) no hay 2,39:1: franjas
+ * finas del 8 % de la altura (cine-formato.js), con el rótulo dentro.
  */
 export function franjas(ancho, alto) {
+  if (ancho < alto && claseVista(ancho, alto) !== 'escritorio') return Math.round(alto * FRANJA_VERTICAL);
   const ideal = (alto - ancho / RAZON) / 2;
   return Math.round(Math.max(alto * 0.09, Math.min(alto * 0.22, ideal)));
 }
@@ -120,6 +124,12 @@ export function enPantalla(p, centro, z, { ancho, alto, fov }) {
  * mismo lado y, si hace falta, la cámara se acerca hasta Z_MIN_EXTREMO.
  */
 export function encuadre(suceso, vista, lado = 0) {
+  const form = formato(vista.ancho, vista.alto, vista.fov);
+  return form.escritorio ? encuadreEscritorio(suceso, vista, lado) : encuadreAdaptado(suceso, vista, lado, form);
+}
+
+/** El encuadre de siempre (escritorio): sin cambios, lo vigila camara-escritorio.test.mjs. */
+function encuadreEscritorio(suceso, vista, lado) {
   const { ancho, alto, fov } = vista;
   const f = franjas(ancho, alto);
   const h = alto - 2 * f;
@@ -148,6 +158,59 @@ export function encuadre(suceso, vista, lado = 0) {
   if (!mejor) {
     // Sin candidato (no debería pasar): de frente, como un vuelo normal.
     return { lat: Math.max(-LAT_CENTRO_MAX, Math.min(LAT_CENTRO_MAX, suceso.lat)), lng: suceso.lng, z: Z_MAX, inclinacion: 0, objetivo: { x: ancho / 2, y: alto / 2 } };
+  }
+  return { lat: mejor.centro.lat, lng: mejor.centro.lng, z: +mejor.z.toFixed(2), inclinacion: mejor.a, objetivo: mejor.objetivo };
+}
+
+/** Tercio del cuadro visible en que va el suceso en vertical (algo dentro de la línea). */
+export const FILA_VERTICAL = 0.3;
+
+/**
+ * Encuadre en móvil y tableta (cine-formato.js). La distancia sale de la
+ * geometría: plano medio con el planeta en F_PLANO_MIN–F_PLANO_MAX del
+ * campo menor (preferida F_PLANO), y si no hay encuadre exacto, hasta
+ * F_PLANO_EXTREMO.
+ *   horizontal  como en escritorio: punto fuerte de los tercios, el
+ *               superior si se puede, inclinación cerca de 20°.
+ *   vertical    en el tercio central horizontal (en el centro) y en el
+ *               tercio superior, con el panel debajo; si no cabe (lejos
+ *               del ecuador), en el inferior, con el panel encima. El
+ *               disco, en vertical, apenas pasa de los tercios: el suceso
+ *               se ve más en oblicuo (35–50°) que en escritorio.
+ */
+function encuadreAdaptado(suceso, vista, lado, form) {
+  const { ancho, alto, fov } = vista;
+  const f = franjas(ancho, alto);
+  const h = alto - 2 * f;
+  const focal = (alto / 2) / Math.tan((fov * RAD) / 2);
+  const zp = form.zPlano;
+  const objetivos = form.vertical
+    ? [{ x: ancho / 2, y: f + h * FILA_VERTICAL, pena: 0 }, { x: ancho / 2, y: f + h * (1 - FILA_VERTICAL), pena: 60 }]
+    : [{ x: ancho * (lado ? 2 / 3 : 1 / 3), y: f + h / 3, pena: 0 }, { x: ancho * (lado ? 2 / 3 : 1 / 3), y: f + (2 * h) / 3, pena: 60 }];
+  const paso = (zp.max - zp.extremo) / 80;
+  let mejor = null;
+  for (const o of objetivos) {
+    const objetivo = { x: o.x, y: o.y };
+    const dx = objetivo.x - ancho / 2, dy = objetivo.y - alto / 2;
+    const d = Math.hypot(dx, dy);
+    const rumbo = Math.atan2(dx, -dy);
+    for (let z = zp.extremo; z <= zp.max + 1e-9; z += paso) {
+      const a = anguloDePx(d, z, focal) / RAD;
+      if (!(a > 0)) continue;
+      const centro = centroPara(suceso, rumbo, a * RAD);
+      if (Math.abs(centro.lat) > LAT_CENTRO_MAX) continue;
+      const en = enPantalla(suceso, centro, z, vista);
+      if (!en) continue;
+      const error = Math.hypot(en.x - objetivo.x, en.y - objetivo.y);
+      const coste = (error > 1 ? 1000 + error * 10 : error)
+        + (form.vertical ? 0 : Math.abs(a - 20))
+        + (Math.abs(z - zp.preferida) / zp.preferida) * (form.vertical ? 100 : 20)
+        + (z < zp.min ? 40 + ((zp.min - z) / zp.min) * 400 : 0) + o.pena;
+      if (!mejor || coste < mejor.coste) mejor = { coste, z, a, centro, objetivo };
+    }
+  }
+  if (!mejor) {
+    return { lat: Math.max(-LAT_CENTRO_MAX, Math.min(LAT_CENTRO_MAX, suceso.lat)), lng: suceso.lng, z: +zp.preferida.toFixed(2), inclinacion: 0, objetivo: { x: ancho / 2, y: alto / 2 } };
   }
   return { lat: mejor.centro.lat, lng: mejor.centro.lng, z: +mejor.z.toFixed(2), inclinacion: mejor.a, objetivo: mejor.objetivo };
 }

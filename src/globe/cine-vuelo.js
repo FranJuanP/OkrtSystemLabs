@@ -23,6 +23,8 @@
  * La altura (distancia de la cámara) sube y baja en arco, con un pico
  * proporcional a la distancia angular: entre vecinos apenas sube; a las
  * antípodas llega a ALTURA_ANTIPODAS, con todo el planeta en el encuadre.
+ * Fuera del escritorio el pico (opción `pico`) sale de la geometría de la
+ * vista (cine-formato.js, F_PICO): en vertical el planeta entero cabe a lo ancho.
  *
  * u es el tiempo del vuelo (0..1) y s = suavizado(u) el avance por el arco
  * (quíntica: velocidad y aceleración nulas en los extremos, sin tirones).
@@ -101,9 +103,9 @@ export function duracionVueloCine(omega) {
   return VUELO_CINE_MIN_MS + (VUELO_CINE_MAX_MS - VUELO_CINE_MIN_MS) * recortar(omega / Math.PI, 0, 1);
 }
 /** Lo que sube el arco sobre la recta entre z0 y z1 a mitad de vuelo. */
-export function subidaArco(z0, z1, omega) {
+export function subidaArco(z0, z1, omega, pico = ALTURA_ANTIPODAS) {
   const medio = (z0 + z1) / 2;
-  return Math.max(0, ALTURA_ANTIPODAS - medio) * recortar(omega / Math.PI, 0, 1);
+  return Math.max(0, pico - medio) * recortar(omega / Math.PI, 0, 1);
 }
 
 // Bases de Hermite para las velocidades de los extremos (nulas en 0 y 1).
@@ -117,7 +119,7 @@ const h11 = (u) => u * u * u - u * u;
  * rotY }: la matriz del globo, la distancia de la cámara, el avance por el
  * arco y los ángulos de Euler equivalentes (para quien lea rotX/rotY).
  */
-export function crearVueloCine(ini, fin, { velIni = null, velFin = null } = {}) {
+export function crearVueloCine(ini, fin, { velIni = null, velFin = null, pico = ALTURA_ANTIPODAS } = {}) {
   const v0 = { rotY: (velIni && velIni.rotY) || 0, z: (velIni && velIni.z) || 0 };
   const v1 = { rotY: (velFin && velFin.rotY) || 0, z: (velFin && velFin.z) || 0 };
   const m0 = matrizEuler(ini.rotX, ini.rotY);
@@ -139,7 +141,7 @@ export function crearVueloCine(ini, fin, { velIni = null, velFin = null } = {}) 
   const lateral = Math.hypot(salida[0], salida[1]) > 1e-9 ? salida[0] / Math.hypot(salida[0], salida[1]) : 0;
   const alabeo = -ALABEO_MAX * lateral * recortar(omega / 0.6, 0, 1);
   const duracion = duracionVueloCine(omega);
-  const subida = subidaArco(ini.z, fin.z, omega);
+  const subida = subidaArco(ini.z, fin.z, omega, Number.isFinite(pico) ? pico : ALTURA_ANTIPODAS);
 
   let rotYPrevia = ini.rotY;
   function en(uEntrada) {

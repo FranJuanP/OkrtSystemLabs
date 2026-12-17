@@ -30,6 +30,12 @@
  *   siguiente, y el vuelo sale PLIEGUE_MS después (el panel ya plegado);
  *   «cine:llegada» (detail { suceso }) al llegar; «cine:fin» al salir.
  *
+ * Fuera del escritorio (cine-formato.js) la distancia sale de la geometría
+ * de la vista; en vertical, franjas finas, rótulo compacto y el panel
+ * encima o debajo del marcador. Al girar el dispositivo o redimensionar,
+ * el plano en curso se reencuadra en REENCUADRE_MS sin corte (la deriva
+ * sigue); un vuelo en curso llega a su destino y se reencuadra al llegar.
+ *
  * Con prefers-reduced-motion: sin intro, sin CINE automático y sin
  * órbita; el botón sigue funcionando y los vuelos son saltos (en CINE,
  * con un fundido cruzado muy breve del rótulo, sin oscurecer la imagen).
@@ -40,7 +46,8 @@ import {
   fijarCine, FOV_CAMARA, RISK_HEX, volarCine,
 } from './engine.js';
 import { encuadre, velocidadDeriva, franjas } from './cine-plano.js';
-import { rotacionPara } from './camara.js';
+import { rotacionPara, desenrollar, easeInOutCubic } from './camara.js';
+import { formato } from './cine-formato.js';
 import { botonCapa } from './capas-ui.js';
 import { crearSorteo, fechaUTC } from './cine-sorteo.js';
 import { reservaActual, antiguedad, esViejo } from './cine-actualidad.js';
@@ -164,12 +171,26 @@ function rotulo() {
   return el;
 }
 
-/** Alto de las franjas (2,39:1) en --cine-franja. */
+/** La vista de ahora, para el encuadre. */
+const vistaActual = () => ({ ancho: innerWidth, alto: innerHeight, fov: FOV_CAMARA });
+
+/**
+ * Alto de las franjas en --cine-franja (2,39:1, o finas en vertical) y el
+ * formato en el body: cine-vertical, cine-compacto (rótulo en 2 líneas) y
+ * cine-<escritorio|tableta|movil>.
+ */
 function ajustarFranjas() {
   document.documentElement.style.setProperty('--cine-franja', franjas(innerWidth, innerHeight) + 'px');
+  const f = formato(innerWidth, innerHeight, FOV_CAMARA);
+  const b = document.body;
+  if (!b) return;
+  b.classList.toggle('cine-vertical', f.vertical && !f.escritorio);
+  // Rótulo en 2 líneas: en vertical y donde la franja no da para 3 (< 64 px).
+  b.classList.toggle('cine-compacto', !f.escritorio && (f.vertical || franjas(innerWidth, innerHeight) < 64));
+  for (const c of ['escritorio', 'tableta', 'movil']) b.classList.toggle('cine-' + c, f.clase === c);
 }
 ajustarFranjas();
-window.addEventListener('resize', ajustarFranjas);
+window.addEventListener('resize', () => { ajustarFranjas(); reencuadrar(); });
 
 /**
  * Rótulo de tercio inferior: categoría pequeña, título grande, lugar y
@@ -301,18 +322,22 @@ function siguiente(forzada = null) {
   const lado = cine.i % 2;
   cine.i += 1;
   cine.actual = p;
-  const enc = encuadre(p, { ancho: innerWidth, alto: innerHeight, fov: FOV_CAMARA }, lado);
+  const enc = encuadre(p, vistaActual(), lado);
   const sentido = lado ? -1 : 1;
   // El vuelo sale con la deriva del plano que acaba (si ya derivaba).
   const anterior = plano;
   const velIni = anterior && anterior.base ? anterior.vel : null;
-  const nuevo = { parada: p, base: null, t0: 0, sentido, encuadre: enc, duracion, vel: velocidadDeriva(duracion, sentido) };
+  const nuevo = { parada: p, base: null, t0: 0, sentido, lado, encuadre: enc, duracion, vel: velocidadDeriva(duracion, sentido), vista: claveVista() };
   // Lo que se pliega antes de despegar (el panel de incidencia), y el vuelo
   // cuando ya está plegado; mientras, el plano anterior sigue con su deriva.
   avisar('cine:despegue', { desde: anterior ? anterior.parada : null, hacia: p });
   const hitos = { rotulo: false, foco: false };
   const enfocar = () => fijarCine(true, { iso: p.grupo === 'pais' ? p.id : null, evento: p.punto || null, marca: p.marca || null });
-  const despegar = () => { plano = nuevo; volarCine({ ...rotacionPara(enc.lat, enc.lng), z: enc.z }, {
+  const despegar = () => {
+    // Si la vista ha cambiado mientras se plegaba el panel, el encuadre de la nueva.
+    if (nuevo.vista !== claveVista()) { nuevo.encuadre = encuadre(p, vistaActual(), lado); nuevo.vista = claveVista(); }
+    const destino = nuevo.encuadre;
+    plano = nuevo; volarCine({ ...rotacionPara(destino.lat, destino.lng), z: destino.z }, {
     velIni,
     velFin: sinMovimiento() ? null : nuevo.vel,
     alProgreso(u) {
@@ -325,8 +350,10 @@ function siguiente(forzada = null) {
       if (!cine || plano !== nuevo) return;
       // Base de la deriva: donde deja el vuelo la cámara; el plano se cuenta desde aquí.
       const c = estadoCamara();
-      nuevo.base = { rotY: c.rotY, z: c.z };
+      nuevo.base = { rotX: c.rotX, rotY: c.rotY, z: c.z };
       nuevo.t0 = performance.now();
+      // La vista ha cambiado durante el vuelo: se reencuadra desde aquí.
+      if (nuevo.vista !== claveVista()) reencuadrar();
       avisar('cine:llegada', { suceso: p });
       clearTimeout(cine.temporizador);
       cine.temporizador = setTimeout(() => siguiente(), duracion);
@@ -376,13 +403,56 @@ export function salirCine() {
 
 export function enCine() { return !!cine; }
 
+/** Tamaño de la vista para la que se encuadró un plano. */
+function claveVista() { return innerWidth + 'x' + innerHeight; }
+
+/** Tiempo del reencuadre al girar el dispositivo o redimensionar. */
+export const REENCUADRE_MS = 900;
+
+/**
+ * La vista ha cambiado (giro o redimensionado): el plano en curso pasa al
+ * encuadre de la vista nueva sin corte. La base de la deriva salta al
+ * encuadre nuevo y la diferencia con donde está la cámara ahora se
+ * deshace en REENCUADRE_MS (cúbica), con la deriva siguiendo debajo.
+ * Durante el vuelo no se toca nada: al llegar se llama otra vez.
+ */
+function reencuadrar() {
+  if (!cine || !plano) return;
+  if (plano.vista === claveVista()) return;
+  if (!plano.base || estadoCamara().volando) return;
+  const enc = encuadre(plano.parada, vistaActual(), plano.lado);
+  plano.encuadre = enc;
+  plano.vista = claveVista();
+  const c = estadoCamara();
+  const r = rotacionPara(enc.lat, enc.lng);
+  const ahora = performance.now();
+  const t = ahora - plano.t0;
+  const derivaRotY = sinMovimiento() ? 0 : plano.vel.rotY * t, derivaZ = sinMovimiento() ? 0 : plano.vel.z * t;
+  const rotY = desenrollar(r.rotY + derivaRotY, c.rotY);
+  plano.base = { rotX: r.rotX, rotY: rotY - derivaRotY, z: enc.z - derivaZ };
+  if (sinMovimiento()) { fijarCamara({ rotX: r.rotX, rotY, z: enc.z }); plano.ajuste = null; return; }
+  plano.ajuste = { t0: ahora, rotX: c.rotX - r.rotX, rotY: c.rotY - rotY, z: c.z - enc.z };
+}
+
 // Deriva lenta durante cada plano, cuando el vuelo ha terminado: órbita
-// y dolly de unos 3° en lo que queda de plano (cine-plano.js).
+// y dolly de unos 3° en lo que queda de plano (cine-plano.js), más lo que
+// quede del reencuadre si la vista ha cambiado.
 registerBeforeFrame(() => {
   if (!cine || !plano || !plano.base || sinMovimiento() || estadoCamara().volando) return;
   // Velocidad constante hasta el despegue: el vuelo sale de ella sin parar.
-  const t = performance.now() - plano.t0;
-  fijarCamara({ rotY: plano.base.rotY + plano.vel.rotY * t, z: plano.base.z + plano.vel.z * t });
+  const ahora = performance.now();
+  const t = ahora - plano.t0;
+  const cam = { rotX: plano.base.rotX, rotY: plano.base.rotY + plano.vel.rotY * t, z: plano.base.z + plano.vel.z * t };
+  const a = plano.ajuste;
+  if (a) {
+    const u = (ahora - a.t0) / REENCUADRE_MS;
+    if (u >= 1) plano.ajuste = null;
+    else {
+      const k = 1 - easeInOutCubic(u);
+      cam.rotX += a.rotX * k; cam.rotY += a.rotY * k; cam.z += a.z * k;
+    }
+  }
+  fijarCamara(cam);
 });
 
 // Cualquier interacción saca de CINE (salvo en los primeros 400 ms, que
@@ -581,6 +651,7 @@ window.__AETHER_CINE__ = Object.freeze({
     if (!cine || !plano) return null;
     return {
       id: plano.parada.id, encuadre: plano.encuadre, asentado: !!plano.base, volando: estadoCamara().volando,
+      reencuadrando: !!plano.ajuste, formato: formato(innerWidth, innerHeight, FOV_CAMARA).clase,
       // Distancia y campo de la cámara: el disco del planeta en pantalla (e2e de luminancia).
       z: estadoCamara().z, fov: FOV_CAMARA,
       rotulo: !!document.querySelector('#cine-rotulo.visible'),

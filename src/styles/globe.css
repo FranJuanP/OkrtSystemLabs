@@ -742,6 +742,33 @@ body.modo-cine #cine-incidencia, body.modo-cine #cine-incidencia-linea { display
 }
 #cine-incidencia-linea.abierto { opacity: .8; }
 #cine-incidencia-linea polyline { fill: none; stroke: var(--ci-color, #00FFC8); stroke-width: 1; }
+/* CINE en vertical (cine-formato.js, body.cine-vertical): franjas finas del
+   8 %, rótulo compacto en la franja inferior en dos líneas como mucho (la
+   categoría y el título en la primera; el lugar y la fecha en la segunda),
+   con elipsis (body.cine-compacto: también en horizontal fuera del
+   escritorio con franjas bajas, donde las 3 líneas no caben); el panel de incidencia, compacto (6 líneas, 12 px o más),
+   encima o debajo del marcador o como hoja inferior sobre el rótulo. */
+body.cine-compacto #cine-rotulo { padding: 0 4vw; }
+body.cine-compacto #cine-rotulo .cr-capa {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; row-gap: clamp(2px, .5vh, 5px);
+  align-items: baseline; width: 100%; justify-items: start;
+}
+body.cine-compacto #cine-rotulo .cr-cat {
+  grid-column: 1; font-size: 9px; letter-spacing: .18em; white-space: nowrap; line-height: 1.2;
+}
+body.cine-compacto #cine-rotulo .cr-titulo {
+  grid-column: 2; font-size: clamp(13px, 1.7vh, 17px); line-height: 1.2; text-align: left; width: 100%;
+}
+body.cine-compacto #cine-rotulo .cr-pie {
+  grid-column: 1 / -1; font-size: clamp(10px, 1.25vh, 12px); letter-spacing: .06em; line-height: 1.2; width: 100%; text-align: left;
+}
+body.cine-compacto #cine-rotulo .cr-ampliado { display: none; }
+body.cine-vertical #cine-incidencia { width: min(360px, 92vw); }
+#cine-incidencia.ci-compacto { font-size: 12px; line-height: 1.45; padding: 8px 10px; }
+#cine-incidencia.ci-compacto > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 0; }
+#cine-incidencia.ci-compacto .ci-cab { font-size: 12px; letter-spacing: .08em; margin-bottom: 2px; }
+#cine-incidencia.ci-compacto .ci-pie { font-size: 12px; letter-spacing: .06em; }
+#cine-incidencia.ci-hoja { box-shadow: 0 -8px 24px rgba(0, 0, 0, .6); }
 .solo-lectores { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 
 /* Selector de contenido de CINE: botón partido y desplegable. */

@@ -49,6 +49,7 @@ import {
   ZOOM_MIN, ZOOM_MAX, ROT_X_MAX, crearVuelo, rotacionPara, desenrollar,
 } from './camara.js';
 import { crearVueloCine } from './cine-vuelo.js';
+import { distanciaInicial, zoomMaximo, formato as formatoVista } from './cine-formato.js';
 import { cargarDatos } from '../core/datos.js';
 // Las etiquetas de nivel salen de la misma tabla que el resto de la app.
 import { NIVELES } from '../core/scoring.js';
@@ -285,7 +286,25 @@ const scene  = new THREE.Scene();
 /** Campo de visión vertical de la cámara (grados): lo usa el radio de toque de las capas. */
 export const FOV_CAMARA = 42;
 const camera = new THREE.PerspectiveCamera(FOV_CAMARA, W/H, 0.1, 200);
-camera.position.set(0, 0, 2.9);
+/* Distancia inicial por geometría (cine-formato.js): 2,9 en escritorio; en
+   pantallas estrechas, la que deja el planeta entero a la vista (con la
+   hoja inferior plegada; su alto real se mide al arrancar). */
+function zInicialVista(){
+  const estrecha = innerWidth < 768;
+  const medir = (id, borde) => {
+    const el = document.getElementById(id);
+    if (!el || el.hidden) return null;
+    const r = el.getBoundingClientRect();
+    return r.height ? (borde === 'abajo' ? Math.max(0, innerHeight - r.top) : Math.max(0, r.bottom)) : null;
+  };
+  // Antes de montarse la hoja, una estimación de su alto plegada.
+  const inferior = estrecha ? (medir('hoja-movil', 'abajo') ?? 96) : 0;
+  return distanciaInicial({ ancho: innerWidth, alto: innerHeight, vfov: FOV_CAMARA, inferior });
+}
+let zInicialAuto = zInicialVista();
+/** Tope del zoom hacia fuera: ZOOM_MAX, o más si la vista inicial ya está lejos. */
+let zMaxVista = zoomMaximo(zInicialAuto, ZOOM_MAX);
+camera.position.set(0, 0, zInicialAuto);
 const lctx   = lblCanvas.getContext('2d');
 /* Las etiquetas se pintan en su propio lienzo, encima del WebGL y después
    del grano, la viñeta y la aberración: salen nítidas. A la densidad del
@@ -1144,7 +1163,7 @@ let resumeTimer=null, didDrag=false;
    inercia al soltar: la velocidad de los últimos movimientos se sigue
    aplicando y se amortigua. El zoom va a un objetivo (zObjetivo) y la
    cámara lo alcanza con amortiguación, dentro de ZOOM_MIN–ZOOM_MAX. */
-let zObjetivo = 2.9;
+let zObjetivo = zInicialAuto;
 const inercia = { x: 0, y: 0 };      // radianes por fotograma de 60 Hz
 let ultimoArrastre = 0;
 let vuelo = null;                     // { plan, t0, alTerminar }
@@ -1153,7 +1172,7 @@ let vuelo = null;                     // { plan, t0, alTerminar }
 let vueloCine = null;                 // { plan, t0, alProgreso, alTerminar }
 const matrizVuelo = new THREE.Matrix4();
 const recortarX = (x) => Math.max(-ROT_X_MAX, Math.min(ROT_X_MAX, x));
-const recortarZ = (z) => Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, z));
+const recortarZ = (z) => Math.max(ZOOM_MIN, Math.min(zMaxVista, z));
 
 const consultaMovimiento = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
 /** prefers-reduced-motion: sin intro, sin vuelos (salto directo), sin CINE automático, sin grano. */
@@ -1206,7 +1225,9 @@ export function volarCine(fin, { velIni = null, velFin = null, alProgreso = null
     if (alTerminar) alTerminar();
     return 0;
   }
-  const plan = crearVueloCine({ rotX, rotY, z: camera.position.z }, destino, { velIni, velFin });
+  // Pico del vuelo: en escritorio el de siempre; fuera, por geometría (cine-formato.js).
+  const pico = formatoVista(innerWidth, innerHeight, FOV_CAMARA).zPico;
+  const plan = crearVueloCine({ rotX, rotY, z: camera.position.z }, destino, { velIni, velFin, pico: pico ?? undefined });
   vueloCine = { plan, t0: performance.now(), alProgreso, alTerminar };
   return plan.duracion;
 }
@@ -1223,14 +1244,14 @@ export function flyTo(lat, lon, distancia, { alTerminar } = {}){
   autoRot = false; clearTimeout(resumeTimer);
   inercia.x = 0; inercia.y = 0;
   if (sinMovimiento()) {
-    const plan = crearVuelo({ rotX, rotY, z: camera.position.z }, { lat, lon, z });
+    const plan = crearVuelo({ rotX, rotY, z: camera.position.z }, { lat, lon, z }, zMaxVista);
     const fin = plan.en(1);
     rotX = tRotX = fin.rotX; rotY = tRotY = fin.rotY;
     camera.position.z = zObjetivo = fin.z;
     if (alTerminar) alTerminar();
     return;
   }
-  const plan = crearVuelo({ rotX, rotY, z: camera.position.z }, { lat, lon, z });
+  const plan = crearVuelo({ rotX, rotY, z: camera.position.z }, { lat, lon, z }, zMaxVista);
   vuelo = { plan, t0: performance.now(), alTerminar };
 }
 
@@ -1743,10 +1764,24 @@ async function init(){
 /** Funciones que corren cuando el globo empieza a pintarse (la intro). */
 const alArrancar = [];
 export function registerOnStart(fn){ if (typeof fn === 'function') alArrancar.push(fn); }
+/* Al arrancar (antes que la intro, que parte de aquí), con la hoja ya
+   montada: la distancia inicial con su alto real. Y al girar o
+   redimensionar, si nadie ha tocado el zoom, la de la vista nueva. */
+function reajustarZInicial(alArrancarAhora){
+  const previa = zInicialAuto;
+  zInicialAuto = zInicialVista();
+  zMaxVista = zoomMaximo(zInicialAuto, ZOOM_MAX);
+  if (vuelo || vueloCine || document.body.classList.contains('modo-cine')) return;
+  if (Math.abs(zObjetivo - previa) > 0.01) { zObjetivo = recortarZ(zObjetivo); return; }
+  if (alArrancarAhora) camera.position.z = zObjetivo = zInicialAuto;
+  else zObjetivo = zInicialAuto;
+}
+alArrancar.push(() => reajustarZInicial(true));
 
 window.addEventListener('resize',()=>{
   const w=innerWidth,h=innerHeight;
   camera.aspect=w/h; camera.updateProjectionMatrix();
+  reajustarZInicial(false);
   // Los destinos del post-proceso se ajustan solos al tamaño del lienzo.
   renderer.setSize(w,h);
   ajustarLienzoEtiquetas(w, h);
@@ -2197,6 +2232,9 @@ window.__AETHER_GLOBE_DIAG__ = { renderer, scene, camera, globeGroup, dotMeshes,
   },
   get post(){ return post; },
   get camara(){ return estadoCamara(); },
+  /** Distancia inicial de la vista y tope del zoom (cine-formato.js). */
+  get zInicial(){ return zInicialAuto; },
+  get zMax(){ return zMaxVista; },
   /* Para capturas comparables: el sol quieto en un ángulo y la cámara en
      un sitio, sin giro automático. null suelta el sol. */
   /** Versión del build (commit y fecha): para ver qué sirve el service worker. */
