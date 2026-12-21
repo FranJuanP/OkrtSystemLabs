@@ -126,6 +126,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       <button class="kid" data-kid="olivia" style="--c:#ff5c9a"><img data-face="olivia" src="img/olivia.png" alt=""><b>OLIVIA</b><span>4 AÑOS · LA ESTRELLA POP</span></button>
     </div>
     <div class="titos"><img data-face="rosa" src="img/rosa.png" alt=""><img data-face="juanfran" src="img/juanfran.png" alt=""><span>OS ESPERAN AL FINAL DE CADA NIVEL <b>TITA ROSA</b> Y <b>TITO JUANFRAN</b></span></div>
+    <img data-face="abu" src="img/abu.png" alt="" hidden><!-- Abu: solo se usa en La cuadra de Abu -->
     <p class="rot">GIRA LA TABLET PARA JUGAR MEJOR 🔄</p>
   </div>
 </div>
@@ -328,7 +329,8 @@ const moduleIntros={
  ajedrez:'¡Bienvenido al castillo del ajedrez, Thiago! Empieza por las lecciones o resuelve un problema de jaque mate.',
  piano:'¡Bienvenido al piano mágico, Thiago! Elige una canción.',
  rubik:'¡Hola, Thiago! Ya sabes hacer las dos primeras caras. Vamos a aprender a terminar el cubo.',
- escuela:'¡Hola, Olivia! Elige un juego: los globos de colores, contar gatitos o las letras.'
+ escuela:'¡Hola, Olivia! Elige un juego: los globos de colores, contar gatitos o las letras.',
+ cuadra:'¡Hola, Olivia! Soy Abu. Elige: cuidar a Caballito, ir de paseo o ponerlo guapo.'
 };
 function speakIntro(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';u.rate=.95;u.pitch=1.1;soundtrack.speech(u);speechSynthesis.speak(u)}catch(e){}}
 
@@ -2015,7 +2017,8 @@ return ()=>{state='menu';L=null;hideAll();for(let i of ['hud','ctlL','ctlR'])$('
 /* puente con los módulos de js/ (mundos nuevos y álbum): lo mínimo, sin cambiar el juego */
 {const B=window.TYO=window.TYO||{};B.worlds=B.worlds||[];B.levelsHooks=B.levelsHooks||[];
  Object.defineProperty(B,'kid',{get:()=>kid,configurable:true});
- Object.assign(B,{say,sfx,tone,soundtrack,art,FACES,NAME,hideAll,showLevels,quiet,
+ // speak: voz que no depende del bloqueo de locuciones; solo la usa La cuadra de Abu, que se juega entera por voz
+ Object.assign(B,{say,speak:speakIntro,sfx,tone,soundtrack,art,FACES,NAME,hideAll,showLevels,quiet,
   AC:()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume().catch(()=>{})}catch(e){}return AC},
   enter(){state='menu';cup=null;mini=null;L=null;quiet();hideAll();['hud','ctlL','ctlR'].forEach(i=>$('#'+i).classList.add('hide'))},
   award(...a){try{B.album&&B.album.award(...a)}catch(e){}}})

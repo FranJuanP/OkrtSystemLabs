@@ -173,12 +173,89 @@ export default [
       await page.waitForSelector('#scrLevels:not(.hide)');
     },
   },
+  {
+    kid: 'olivia',
+    async run(page, h) {
+      await openWorld(page, h, 'olivia', 'La cuadra de Abu', '#stable');
+      await page.waitForTimeout(400);
+      await shot(page, h, 'cuadra-menu');
+      h.ok(await page.evaluate(() => { const im = document.querySelector('img[data-face="abu"]'); return !!window.TYO.FACES.abu && im.naturalWidth === 320 && im.naturalHeight === 320; }), 'cuadra: FACES.abu cargada (320×320)');
+      const small = () => page.evaluate(() => [...document.querySelectorAll('#stable button')].filter(b => b.getClientRects().length && (b.offsetWidth < 64 || b.offsetHeight < 64)).map(b => b.getAttribute('aria-label') || b.textContent.trim()));
+      let tiny = await small();
+      h.ok(tiny.length === 0, 'cuadra: botones de 64 px o más' + (tiny.length ? ': ' + tiny.join(', ') : ''));
+      const st = () => page.evaluate(() => window.TYO.test.cuadra.state());
+      const until = (fn, arg) => page.waitForFunction(fn, arg, { timeout: 20000 });
+      const ready = kind => until(k => { const s = window.TYO.test.cuadra.state(); return s && !s.locked && (!k || s.kind === k); }, kind);
+      // 1. cuidar: cepillar y dar la zanahoria con el dedo de verdad
+      await page.click('#stable [data-a="0"]');
+      await ready('cepillar');
+      const box = await page.locator('#stable .stage canvas').boundingBox();
+      const { geo } = await st(), [x0, y0, x1, y1] = geo.body;
+      await page.mouse.move(box.x + x0 + 4, box.y + y0 + 4);
+      await page.mouse.down();
+      for (let v = .08; v < 1; v += .14) for (let u = .04; u <= .96; u += .06) await page.mouse.move(box.x + x0 + (x1 - x0) * u, box.y + y0 + (y1 - y0) * v, { steps: 2 });
+      await shot(page, h, 'cuadra-cepillar');
+      await page.mouse.up();
+      h.ok((await st()).progress === 1, 'cuadra: cepillado con el dedo hasta llenar la barra');
+      await ready('comer');
+      const g2 = (await st()).geo;
+      await page.mouse.move(box.x + g2.item[0], box.y + g2.item[1]);
+      await page.mouse.down();
+      await page.mouse.move(box.x + g2.mouth[0], box.y + g2.mouth[1], { steps: 12 });
+      await page.mouse.up();
+      await page.waitForTimeout(200);
+      h.ok((await st()).locked, 'cuadra: Caballito se come la zanahoria arrastrada a la boca');
+      await ready('beber');
+      await shot(page, h, 'cuadra-beber');
+      const { before: c0 } = await pauseCheck(page, h, '#stable', 'cuadra', st);
+      h.ok(c0.kind === 'beber', 'cuadra: la pausa llega en mitad de la ronda');
+      await resumeCheck(page, h, 'cuadra');
+      for (let k = 0; k < 7; k++) { await ready(); await page.evaluate(() => window.TYO.test.cuadra.solve()); await page.waitForTimeout(150); }
+      await until(() => window.TYO.test.cuadra.state()?.reward);
+      await page.waitForSelector('#stable .win .stk-card', { timeout: 6000 });
+      h.ok(await page.evaluate(() => !!window.TYO.test.cuadra.data().done.cuidar), 'cuadra: cuidar completado');
+      h.ok(await page.evaluate(() => document.querySelector('#stable .win .stk-card').textContent.includes('Caballito brillante')), 'cuadra: la pegatina sale dentro del panel de victoria');
+      await page.waitForTimeout(600);
+      await shot(page, h, 'cuadra-premio');
+      tiny = await small();
+      h.ok(tiny.length === 0, 'cuadra: botones del panel de 64 px o más');
+      // 2. el paseo: el prado, un salto con el botón y llegada
+      await page.click('#stable .win [data-home]');
+      await page.click('#stable [data-a="1"]');
+      await page.click('#stable [data-l="0"]');
+      await until(() => window.TYO.test.cuadra.state()?.go);
+      await page.click('#stable .jump');
+      await page.waitForTimeout(350);
+      await shot(page, h, 'cuadra-paseo');
+      const p1 = await st();
+      h.ok(p1.pos > 0 && p1.length === 60, 'cuadra: Caballito avanza solo por el prado');
+      await page.evaluate(() => window.TYO.test.cuadra.solve());
+      await until(() => window.TYO.test.cuadra.state()?.reward);
+      await page.waitForSelector('#stable .win .stk-card', { timeout: 6000 });
+      h.ok(await page.evaluate(() => window.TYO.test.cuadra.data().levels.prado === true), 'cuadra: paseo por el prado completado');
+      // 3. poner guapo: tres colores, foto con Abu y vestido guardado
+      await page.click('#stable .win [data-home]');
+      await page.click('#stable [data-a="2"]');
+      for (let k = 0; k < 3; k++) { await until(() => { const s = window.TYO.test.cuadra.state(); return s && !s.locked && s.part !== undefined; }); await page.waitForTimeout(150); await page.evaluate(() => window.TYO.test.cuadra.solve()); await page.waitForTimeout(1700); }
+      await until(() => window.TYO.test.cuadra.state()?.ready);
+      await shot(page, h, 'cuadra-guapo');
+      await page.evaluate(() => window.TYO.test.cuadra.solve());
+      await until(() => window.TYO.test.cuadra.state()?.reward);
+      await page.waitForTimeout(900);
+      await shot(page, h, 'cuadra-foto');
+      const outfit = await page.evaluate(() => JSON.parse(localStorage.getItem('tyoCuadra')).outfit);
+      h.ok(outfit.lazos && outfit.manta && outfit.silla, `cuadra: vestido guardado (${outfit.lazos}, ${outfit.manta}, ${outfit.silla})`);
+      await page.waitForTimeout(4800); // la segunda pegatina (Caballito) entra en el panel
+      await exit(page, '#stable');
+      await page.waitForSelector('#scrLevels:not(.hide)');
+    },
+  },
   ...['thiago', 'olivia'].map(kid => ({
     kid: null,
     async run(page, h) {
       await h.pickKid(page, kid);
       await page.waitForTimeout(1500); // sorpresa diaria
-      const want = kid === 'thiago' ? ['ajedrez:leccion-r', 'piano:estrellita', 'piano:boton', 'rubik:cruz', 'rubik:libre'] : ['escuela:colores'];
+      const want = kid === 'thiago' ? ['ajedrez:leccion-r', 'piano:estrellita', 'piano:boton', 'rubik:cruz', 'rubik:libre'] : ['escuela:colores', ...['zanahoria', 'cepillo', 'herradura', 'lazo', 'caballito'].map(k => 'cuadra:' + k)];
       const have = await page.evaluate(k => Object.keys(window.TYO.test.album.data().kids[k].have), kid);
       for (const id of want) h.ok(have.includes(id), `álbum de ${kid}: pegatina ${id}`);
       h.ok(have.some(id => id.startsWith('sorpresa:')), `álbum de ${kid}: sorpresa del día`);

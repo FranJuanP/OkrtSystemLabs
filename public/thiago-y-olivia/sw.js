@@ -1,5 +1,5 @@
 // Cambia VERSION cada vez que subas una versión nueva del juego.
-const VERSION = 'v45';
+const VERSION = 'v46';
 const CACHE = 'thiago-olivia-' + VERSION;
 const FILES = [
   './',
@@ -18,6 +18,9 @@ const FILES = [
   './js/album.js',
   './js/aviso-ios.js',
   './js/calculo.js',
+  './js/cuadra-dibujo.js',
+  './js/cuadra-logica.js',
+  './js/cuadra.js',
   './js/cubo-examen.js',
   './js/escuela-logica.js',
   './js/escuela.js',
@@ -41,6 +44,7 @@ const FILES = [
   './audio/legado-6.mp3',
   './audio/piano.mp3',
   './audio/rubik.mp3',
+  './img/abu.png',
   './img/juanfran.png',
   './img/kpop.webp',
   './img/lila.webp',

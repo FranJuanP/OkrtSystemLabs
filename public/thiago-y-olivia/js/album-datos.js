@@ -79,6 +79,13 @@ export const CATALOG = {
       s('vocales', 'Las vocales', 'blocks', ['#a8d8ff', '#2f7bd6'], 'star'),
       s('letras', 'O de Olivia', 'letterO', ['#ffe27a', '#d19a00'], 'heart'),
     ] },
+    { id: 'cuadra', name: 'La cuadra de Abu', stickers: [
+      s('zanahoria', 'La zanahoria', 'carrot', ['#ffd0a0', '#e05a00'], 'circle'),
+      s('cepillo', 'Caballito brillante', 'brush', ['#ffe27a', '#d19a00'], 'cloud'),
+      s('herradura', 'La herradura', 'horseshoe', ['#a8d8ff', '#2f7bd6'], 'shield'),
+      s('lazo', 'Lazos bonitos', 'ribbon', ['#ff9cc6', '#d1307a'], 'heart'),
+      s('caballito', 'Caballito', 'horse', ['#9ff7dc', '#139e78'], 'star'),
+    ] },
   ],
 };
 
