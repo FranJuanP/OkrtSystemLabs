@@ -33,7 +33,8 @@ function bow(g, x, y, s, col) {
 
 /**
  * Caballito. o = { t (s), happy, swish (0..1 cola contenta), chew (0..1),
- * outfit: {lazos, manta, silla} en hex, saddle (silla por defecto), rider (Image), gallop (0..1 patas) }
+ * outfit: {lazos, manta, silla} en hex, saddle (silla por defecto), gallop (0..1 patas),
+ * rider: (g, {seat, bit}) => pinta a quien monta, en unidades de Caballito (asiento y bocado para las riendas) }
  */
 export function drawHorse(g, x, y, k, o = {}) {
   const t = o.t || 0, out = o.outfit || {};
@@ -74,16 +75,10 @@ export function drawHorse(g, x, y, k, o = {}) {
   if (silla) {
     g.beginPath(); g.moveTo(-34, -40); g.quadraticCurveTo(-30, -60, -18, -54); g.quadraticCurveTo(0, -48, 18, -54); g.quadraticCurveTo(30, -60, 32, -40); g.quadraticCurveTo(0, -30, -34, -40); g.closePath();
     fillStroke(g, silla, 'rgba(0,0,0,.35)');
-    g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.moveTo(0, -36); g.lineTo(0, 10); g.stroke();
-    rrect(g, -7, 8, 14, 8, 3); fillStroke(g, '#c9c3b8', 'rgba(0,0,0,.35)', 2);
-  }
-  // jinete (Olivia) sentada en la silla
-  if (o.rider) {
-    rrect(g, -18, -92, 36, 48, 14); fillStroke(g, '#ff6fb5', '#d1307a');
-    g.save(); g.translate(14, -60); g.rotate(.5); rrect(g, -5, 0, 10, 30, 5); fillStroke(g, '#ffd9c4', '#d9a98d', 2); g.restore();
-    ell(g, 0, -122, 30, 30); fillStroke(g, '#ffd1e6', '#ff5c9a', 4);
-    const im = o.rider;
-    if (im.complete && im.naturalWidth) { g.save(); ell(g, 0, -122, 28, 28); g.clip(); g.drawImage(im, -28, -150, 56, 56); g.restore(); }
+    if (!o.rider) { // sin jinete, el estribo cuelga; montada, va bajo el pie de Olivia
+      g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.moveTo(0, -36); g.lineTo(0, 10); g.stroke();
+      rrect(g, -7, 8, 14, 8, 3); fillStroke(g, '#c9c3b8', 'rgba(0,0,0,.35)', 2);
+    }
   }
   // cabeza
   g.save(); g.translate(112, -84); g.rotate(-.55);
@@ -115,6 +110,16 @@ export function drawHorse(g, x, y, k, o = {}) {
   for (const [ex, ey] of [[-10, -36], [8, -40]]) { g.beginPath(); g.moveTo(ex - 8, ey + 12); g.lineTo(ex, ey - 14); g.lineTo(ex + 8, ey + 12); g.closePath(); fillStroke(g, WHITE); g.beginPath(); g.moveTo(ex - 3, ey + 8); g.lineTo(ex, ey - 6); g.lineTo(ex + 3, ey + 8); g.fillStyle = MUZZLE; g.fill(); }
   g.restore();
   if (out.lazos) for (const i of [0, 2, 4]) bow(g, mane[i][0] - 2, mane[i][1] - 4, 1, out.lazos);
+  if (o.rider) {
+    // cabezada: muserola y carrillera hasta la anilla del bocado, donde llegan las riendas
+    g.save(); g.translate(112, -84); g.rotate(-.55);
+    g.lineWidth = 4; g.strokeStyle = '#7a4a2a';
+    g.beginPath(); g.moveTo(-20, 18); g.lineTo(24, 16); g.stroke();
+    g.beginPath(); g.moveTo(-15, 30); g.lineTo(-16, -26); g.stroke();
+    g.restore();
+    o.rider(g, { seat: [-2, -47], bit: [115, -51] });
+    ell(g, 115, -51, 5, 5); g.lineWidth = 3; g.strokeStyle = '#8a8f9e'; g.stroke();
+  }
   g.restore();
 }
 

@@ -224,9 +224,12 @@ export default [
       await page.click('#stable [data-a="1"]');
       await page.click('#stable [data-l="0"]');
       await until(() => window.TYO.test.cuadra.state()?.go);
+      await page.waitForTimeout(500);
+      await shot(page, h, 'cuadra-paseo'); // Olivia montada, con Caballito en el suelo
+      h.ok(await page.evaluate(() => typeof window.TYO.drawKid === 'function'), 'cuadra: la jinete se dibuja con drawKid del juego');
       await page.click('#stable .jump');
-      await page.waitForTimeout(350);
-      await shot(page, h, 'cuadra-paseo');
+      await page.waitForTimeout(500);
+      await shot(page, h, 'cuadra-salto');
       const p1 = await st();
       h.ok(p1.pos > 0 && p1.length === 60, 'cuadra: Caballito avanza solo por el prado');
       await page.evaluate(() => window.TYO.test.cuadra.solve());
@@ -241,11 +244,11 @@ export default [
       await shot(page, h, 'cuadra-guapo');
       await page.evaluate(() => window.TYO.test.cuadra.solve());
       await until(() => window.TYO.test.cuadra.state()?.reward);
-      await page.waitForTimeout(900);
+      await page.waitForTimeout(2300); // sin el confeti encima
       await shot(page, h, 'cuadra-foto');
       const outfit = await page.evaluate(() => JSON.parse(localStorage.getItem('tyoCuadra')).outfit);
       h.ok(outfit.lazos && outfit.manta && outfit.silla, `cuadra: vestido guardado (${outfit.lazos}, ${outfit.manta}, ${outfit.silla})`);
-      await page.waitForTimeout(4800); // la segunda pegatina (Caballito) entra en el panel
+      await page.waitForTimeout(3400); // la segunda pegatina (Caballito) entra en el panel
       await exit(page, '#stable');
       await page.waitForSelector('#scrLevels:not(.hide)');
     },

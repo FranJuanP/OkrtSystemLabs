@@ -433,7 +433,7 @@ function makeLevel(n){
 }
 
 /* estado */
-const cv=$('#cv'),ctx=cv.getContext('2d');
+const cv=$('#cv');let ctx=cv.getContext('2d'); // let: drawKid (puente) lo cambia un instante para pintar a los niños en otros lienzos
 let dpr=1,VW=0,VH=0,scale=1;
 function resize(){dpr=Math.min(2,window.devicePixelRatio||1);cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;scale=innerHeight/(ROWS*T);VW=innerWidth/scale;VH=ROWS*T}
 addEventListener('resize',resize);resize();
@@ -1068,8 +1068,13 @@ function spirit(e){
  ctx.restore()
 }
 function person(who,fx,fy,dir,run,o={}){
- const p=who==="olivia"&&pop()?idol:PEOPLE[who];p.dir=dir;const s=p.s*(o.small||1),sq=o.sq||0;
+ const p=who==="olivia"&&pop()&&!o.plain?idol:PEOPLE[who];p.dir=dir;const s=p.s*(o.small||1),sq=o.sq||0;
  ctx.save();ctx.translate(fx,fy);ctx.scale(s*dir*(1+sq*.8),s*(1-sq));
+ if(o.pose==='ride'){
+  const M=ctx.getTransform(),hands=ride(p).map(([x,y])=>M.transformPoint(new DOMPoint(x,y)));ctx.restore();
+  if(o.reins)reins(hands,o.reins,s,p.skin);
+  return;
+ }
  const sw=run?Math.sin(run):0,air=o.air,bob=run?-Math.abs(Math.cos(run))*3:0;
  ctx.translate(0,bob);
  const wave=o.wave?Math.sin(time*9)*.35:0;
@@ -1083,6 +1088,35 @@ function person(who,fx,fy,dir,run,o={}){
  // brazo cercano
  if(p===idol)blade();else arm(13,air?2.05:o.wave?2.12-wave:.25-sw*.85,p,0);
  if(p===idol)lilacHair(tilt,false);else head(p,tilt);
+ ctx.restore();
+}
+// montada a caballo (La cuadra de Abu): caderas en (fx,fy), la pierna del lado del caballo con el zapato en el estribo y las manos delante con las riendas
+function ride(p){
+ ctx.translate(0,27);
+ const fa=1.05,fl=30,na=.85,nl=22; // brazos hacia delante, manos a la altura de la cintura
+ arm(-9,fa,p,1,fl);
+ ctx.lineCap='round';ctx.strokeStyle='#5e3a1e';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(5,-25);ctx.lineTo(19,3);ctx.stroke(); // correa del estribo
+ const iron=()=>{ctx.beginPath();ctx.moveTo(10,12);ctx.lineTo(28,12);ctx.lineTo(26,2);ctx.quadraticCurveTo(19,-6,12,2);ctx.closePath()};
+ iron();ctx.strokeStyle=OUT;ctx.lineWidth=5.5;ctx.stroke();iron();ctx.strokeStyle='#b8bfcc';ctx.lineWidth=3;ctx.stroke();
+ limb(4,-27,16,-20,9,p.skin);limb(16,-20,15,5,9,p.skin); // muslo sobre la silla y pierna colgando por el costado
+ if(p.socks)limb(15.5,-6,15,5,9,p.socks);
+ ctx.beginPath();ctx.ellipse(19,6,9,5.5,0,0,7);fillOut(p.shoe);
+ ctx.fillStyle='#ffffffaa';rr(17,2,4,2,1);ctx.fill();
+ ctx.lineCap='round';ctx.strokeStyle=OUT;ctx.lineWidth=5.5;ctx.beginPath();ctx.moveTo(10,12);ctx.lineTo(28,12);ctx.stroke();
+ ctx.strokeStyle='#b8bfcc';ctx.lineWidth=3;ctx.stroke(); // el estribo, bajo el pie
+ p.body(p);
+ arm(13,na,p,0,nl);
+ head(p,.05);
+ // manos en coordenadas de person() (antes de bajar 27 a las caderas)
+ return [[-9+Math.sin(fa)*fl,-55+Math.cos(fa)*fl+27],[13+Math.sin(na)*nl,-55+Math.cos(na)*nl+27]];
+}
+// riendas: de cada mano (en coordenadas del dispositivo) hasta el bocado, en coordenadas de quien llama
+function reins(hands,[bx,by],s,skin){
+ const I=ctx.getTransform().inverse();
+ ctx.save();ctx.lineCap='round';
+ hands.forEach((h,i)=>{const q=I.transformPoint(h),mx=(q.x+bx)/2,my=Math.max(q.y,by)+6*s;
+  ctx.beginPath();ctx.moveTo(q.x,q.y);ctx.quadraticCurveTo(mx,my,bx,by);ctx.strokeStyle=OUT;ctx.lineWidth=4.2*s;ctx.stroke();ctx.strokeStyle=i?'#a0632f':'#7a4a2a';ctx.lineWidth=2.4*s;ctx.stroke();
+  ctx.beginPath();ctx.arc(q.x,q.y,4.8*s,0,7);ctx.fillStyle=skin;ctx.fill();ctx.strokeStyle=OUT;ctx.lineWidth=1.5*s;ctx.stroke()});
  ctx.restore();
 }
 function groundY(x,y){let r=Math.max(0,Math.floor(y/T));while(r<ROWS){if(solid(Math.floor(x/T),r))return r*T;r++}return null}
@@ -2018,6 +2052,8 @@ return ()=>{state='menu';L=null;hideAll();for(let i of ['hud','ctlL','ctlR'])$('
 {const B=window.TYO=window.TYO||{};B.worlds=B.worlds||[];B.levelsHooks=B.levelsHooks||[];
  Object.defineProperty(B,'kid',{get:()=>kid,configurable:true});
  // speak: voz que no depende del bloqueo de locuciones; solo la usa La cuadra de Abu, que se juega entera por voz
+ // drawKid: el personaje de los mundos de siempre en cualquier lienzo (pose 'ride' = montada, con reins:[x,y] hasta el bocado)
+ B.drawKid=(g,who,x,y,o={})=>{const prev=ctx;ctx=g;try{person(who,x,y,o.dir||1,0,{small:o.scale||1,pose:o.pose,reins:o.reins,plain:true})}finally{ctx=prev}};
  Object.assign(B,{say,speak:speakIntro,sfx,tone,soundtrack,art,FACES,NAME,hideAll,showLevels,quiet,
   AC:()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume().catch(()=>{})}catch(e){}return AC},
   enter(){state='menu';cup=null;mini=null;L=null;quiet();hideAll();['hud','ctlL','ctlR'].forEach(i=>$('#'+i).classList.add('hide'))},

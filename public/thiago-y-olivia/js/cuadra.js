@@ -75,6 +75,13 @@ function neigh() {
   } catch { /* sin audio */ }
 }
 
+/* Olivia montada: el mismo personaje que en los mundos de siempre (window.TYO.drawKid, pose 'ride'), con las riendas hasta el bocado */
+const RIDER_SCALE = 1;
+function rider(g, { seat, bit }) {
+  const dk = T().drawKid;
+  if (dk) dk(g, 'olivia', seat[0], seat[1], { pose: 'ride', scale: RIDER_SCALE, reins: bit });
+}
+
 /* ---------------- dibujos de las tarjetas ---------------- */
 function paintAct(i, g, w = 300, h = 300) {
   sky(g, w, h, ['#ffe9c7', '#9fe0ff', '#ffe1f0'][i], ['#fff6e6', '#e9fbff', '#fff8e8'][i]);
@@ -86,7 +93,7 @@ function paintAct(i, g, w = 300, h = 300) {
   } else if (i === 1) {
     D.cloud(g, w * .2, h * .18, 60); D.meadow(g, w, h, h * .78);
     D.log(g, w * .78, h * .82, 56); D.horseshoe(g, w * .78, h * .3, 40);
-    D.drawHorse(g, w * .4, h * .5, .62, { t: 1, saddle: true, outfit: out, rider: faceImg('olivia'), gallop: 1 });
+    D.drawHorse(g, w * .4, h * .5, .62, { t: 1, saddle: true, outfit: out, rider, gallop: 1 });
   } else {
     D.drawHorse(g, w * .46, h * .56, .78, { t: 1, outfit: { lazos: '#ff6fb5', manta: '#9b59ff', silla: '#ffd21f' } });
     L.COLORS.slice(0, 5).forEach((c, k) => { g.beginPath(); g.arc(w * (.14 + k * .18), h * .12, 17, 0, 7); g.fillStyle = c.hex; g.fill(); g.lineWidth = 3; g.strokeStyle = '#fff'; g.stroke(); });
@@ -99,7 +106,7 @@ function paintLevel(i, g, w = 300, h = 300) {
   if (i === 1) { g.fillStyle = '#4fb3ff'; g.fillRect(0, h * .58, w, h * .16); g.fillStyle = 'rgba(255,255,255,.6)'; for (let x = 10; x < w; x += 46) g.fillRect(x, h * .64, 22, 4); }
   if (i === 2) for (const x of [.12, .38, .88]) D.tree(g, w * x, h * .74, h * .5);
   D.meadow(g, w, h, h * .74, lv.ground, 5 + i);
-  D.drawHorse(g, w * .42, h * .56, .5, { t: 1, saddle: true, outfit: outfitHex(data.outfit), rider: faceImg('olivia'), gallop: 1 });
+  D.drawHorse(g, w * .42, h * .56, .5, { t: 1, saddle: true, outfit: outfitHex(data.outfit), rider, gallop: 1 });
   if (i === 0) D.log(g, w * .82, h * .8, 46); else D.puddle(g, w * .82, h * .84, 50);
   D.horseshoe(g, w * .82, h * .4, 34);
 }
@@ -474,15 +481,15 @@ function loop(now) {
     }
     const shake = a.t - a.hitAt < .4 && !still ? Math.sin(a.t * 60) * 5 : 0;
     const moving = a.go && !a.done && h === 0;
-    D.drawHorse(g, a.hx + shake, a.gy - 96 * k - h * a.jumpPx, k, { t: still ? 0 : a.t, happy: isHappy, swish: a.done ? 1 : 0, saddle: true, outfit: out, rider: faceImg('olivia'), gallop: moving && !still ? L.speedAfterHit(a.t - a.hitAt) : 0 });
+    D.drawHorse(g, a.hx + shake, a.gy - 96 * k - h * a.jumpPx, k, { t: still ? 0 : a.t, happy: isHappy, swish: a.done ? 1 : 0, saddle: true, outfit: out, rider, gallop: moving && !still ? L.speedAfterHit(a.t - a.hitAt) : 0 });
     if (a.t - a.hitAt < 1) for (let i = 0; i < 3; i++) star(g, a.hx + 110 * k + Math.cos(a.t * 6 + i * 2) * 30, a.gy - 190 * k + Math.sin(a.t * 6 + i * 2) * 12, 9, '#ffd23f', null);
     // camino recorrido: Caballito va hacia Abu (sin leer nada)
     const x0 = W * .22, x1 = W * .78, y = 34, p = a.pos / a.course.length;
     g.lineWidth = 12; g.lineCap = 'round'; g.strokeStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke();
     g.strokeStyle = '#ffb800'; g.beginPath(); g.moveTo(x0, y); g.lineTo(x0 + (x1 - x0) * p, y); g.stroke();
     D.drawAbu(g, x1 + 18, y, 24, faceImg('abu'));
-    const ol = faceImg('olivia'); g.beginPath(); g.arc(x0 + (x1 - x0) * p, y, 18, 0, 7); g.fillStyle = '#ffd1e6'; g.fill();
-    if (ol && ol.complete && ol.naturalWidth) { g.save(); g.beginPath(); g.arc(x0 + (x1 - x0) * p, y, 17, 0, 7); g.clip(); g.drawImage(ol, x0 + (x1 - x0) * p - 17, y - 17, 34, 34); g.restore(); }
+    const ol = faceImg('olivia'); // su cara recortada, sin círculo ni fondo, como en los mundos de siempre
+    if (ol && ol.complete && ol.naturalWidth) g.drawImage(ol, x0 + (x1 - x0) * p - 22, y - 26, 44, 44);
     D.horseshoe(g, 34, 34, 44); shadowText(g, String(a.shoes), 76, 36, 30, '#ffffff');
   } else if (a.id === 'guapo') {
     sky(g, W, H, '#ffe1f0', '#fff8e8');
