@@ -279,7 +279,7 @@ const soundtrack=(()=>{
  start=AC.currentTime;node.start(0,offset);mix()
  }
  /* pistas desde audio/<nombre>.mp3 (los mundos de siempre usan legado-0..6): solo las que tienen nivel medido en FILE_LEVELS; el buffer decodificado se guarda */
- const FILE_LEVELS={"legado-0":0.317,"legado-1":0.344,"legado-2":0.317,"legado-3":0.332,"legado-4":0.332,"legado-5":0.329,"legado-6":0.31,"ajedrez":0.321,"piano":0.34,"rubik":0.344,"escuela":0.364},decoded={};
+ const FILE_LEVELS={"legado-0":0.317,"legado-1":0.344,"legado-2":0.317,"legado-3":0.332,"legado-4":0.332,"legado-5":0.329,"legado-6":0.31,"ajedrez":0.321,"piano":0.34,"rubik":0.344,"escuela":0.364,"cuadra":0.348,"cocina":0.352},decoded={};
  function fromFile(name,key){
   if(decoded[name]){buffer=decoded[name];sync();return}
   fetch('audio/'+name+'.mp3').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()})

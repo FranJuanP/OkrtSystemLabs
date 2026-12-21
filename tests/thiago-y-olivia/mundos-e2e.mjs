@@ -33,6 +33,13 @@ async function resumeCheck(page, h, label) {
   h.ok(!(await page.$('.tyo-pause')) && !(await page.evaluate(() => window.TYO.test.clock.paused)), `${label}: Continuar reanuda`);
   return t3;
 }
+// el mundo suena con su propia pista: la pide al abrir (audio/<nombre>.mp3) y la tiene con nivel en FILE_LEVELS
+async function trackCheck(page, h, label, name) {
+  const asked = await page.waitForFunction(n => window.TYO.soundtrack.current === n && performance.getEntriesByType('resource')
+    .some(e => e.name.includes('audio/' + n + '.mp3') && (!e.responseStatus || e.responseStatus === 200)), name, { timeout: 10000 }).then(() => true, () => false);
+  const now = await page.evaluate(() => window.TYO.soundtrack.current);
+  h.ok(asked, `${label}: pide su pista audio/${name}.mp3` + (asked ? '' : ` (suena ${JSON.stringify(now)})`));
+}
 const shot = (page, h, n) => h.shots && page.screenshot({ path: path.join(h.shots, `${h.name}-${n}.png`) });
 
 export default [
@@ -179,6 +186,7 @@ export default [
       await openWorld(page, h, 'olivia', 'La cuadra de Abu', '#stable');
       await page.waitForTimeout(400);
       await shot(page, h, 'cuadra-menu');
+      await trackCheck(page, h, 'cuadra', 'cuadra');
       h.ok(await page.evaluate(() => { const im = document.querySelector('img[data-face="abu"]'); return !!window.TYO.FACES.abu && im.naturalWidth === 320 && im.naturalHeight === 320; }), 'cuadra: FACES.abu cargada (320×320)');
       const small = () => page.evaluate(() => [...document.querySelectorAll('#stable button')].filter(b => b.getClientRects().length && (b.offsetWidth < 64 || b.offsetHeight < 64)).map(b => b.getAttribute('aria-label') || b.textContent.trim()));
       let tiny = await small();
@@ -259,6 +267,7 @@ export default [
       await openWorld(page, h, 'olivia', 'La cocina de la Abu', '#kitchen');
       await page.waitForTimeout(400);
       await shot(page, h, 'cocina-menu');
+      await trackCheck(page, h, 'cocina', 'cocina');
       h.ok(await page.evaluate(() => { const im = document.querySelector('img[data-face="tomasa"]'); return !!window.TYO.FACES.tomasa && window.TYO.FACES.tomasa !== window.TYO.FACES.abu && im.naturalWidth === 320 && im.naturalHeight === 320; }), 'cocina: FACES.tomasa cargada (320×320), distinta de FACES.abu');
       const small = () => page.evaluate(() => [...document.querySelectorAll('#kitchen button')].filter(b => b.getClientRects().length && (b.offsetWidth < 64 || b.offsetHeight < 64)).map(b => b.getAttribute('aria-label') || b.textContent.trim()));
       let tiny = await small();

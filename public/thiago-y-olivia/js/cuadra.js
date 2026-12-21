@@ -8,7 +8,7 @@ import { rng } from './escuela-logica.js';
 import * as Album from './album-datos.js';
 import { drawSticker } from './album-pegatinas.js';
 
-const MUSIC = 3; // pista de Olivia (Palacio arcoíris) hasta que la cuadra tenga la suya
+const MUSIC = 'cuadra'; // audio/cuadra.mp3
 const PAGE = 'cuadra';
 
 let data = L.blank();

@@ -1,5 +1,5 @@
 // Cambia VERSION cada vez que subas una versión nueva del juego.
-const VERSION = 'v50';
+const VERSION = 'v51';
 const CACHE = 'thiago-olivia-' + VERSION;
 const FILES = [
   './',
@@ -37,6 +37,8 @@ const FILES = [
   './js/rubik.js',
   './js/thiago-puente.js',
   './audio/ajedrez.mp3',
+  './audio/cocina.mp3',
+  './audio/cuadra.mp3',
   './audio/escuela.mp3',
   './audio/legado-0.mp3',
   './audio/legado-1.mp3',

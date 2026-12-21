@@ -9,7 +9,7 @@ import { rng } from './escuela-logica.js';
 import * as Album from './album-datos.js';
 import { drawSticker } from './album-pegatinas.js';
 
-const MUSIC = 4; // pista de Olivia (legado-4) hasta que la cocina tenga la suya
+const MUSIC = 'cocina'; // audio/cocina.mp3
 const PAGE = 'cocina';
 const APRON = '#ff5c9a'; // el delantalito de Olivia
 

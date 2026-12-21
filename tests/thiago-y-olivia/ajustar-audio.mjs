@@ -19,7 +19,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../public/thiago-y-olivia');
-const NAMES = ['ajedrez', 'piano', 'rubik', 'escuela'];
+const NAMES = ['ajedrez', 'piano', 'rubik', 'escuela', 'cuadra', 'cocina'];
 
 function lufs(file) { // ffmpeg escribe el resumen por stderr
   const r = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', file, '-af', 'ebur128', '-f', 'null', '-'], { encoding: 'utf8' });
