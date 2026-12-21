@@ -127,6 +127,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     </div>
     <div class="titos"><img data-face="rosa" src="img/rosa.png" alt=""><img data-face="juanfran" src="img/juanfran.png" alt=""><span>OS ESPERAN AL FINAL DE CADA NIVEL <b>TITA ROSA</b> Y <b>TITO JUANFRAN</b></span></div>
     <img data-face="abu" src="img/abu.png" alt="" hidden><!-- Abu: solo se usa en La cuadra de Abu -->
+    <img data-face="tomasa" src="img/tomasa.png" alt="" hidden><!-- la Abu (la abuela): solo se usa en La cocina de la Abu -->
     <p class="rot">GIRA LA TABLET PARA JUGAR MEJOR 🔄</p>
   </div>
 </div>
@@ -330,7 +331,8 @@ const moduleIntros={
  piano:'¡Bienvenido al piano mágico, Thiago! Elige una canción.',
  rubik:'¡Hola, Thiago! Ya sabes hacer las dos primeras caras. Vamos a aprender a terminar el cubo.',
  escuela:'¡Hola, Olivia! Elige un juego: los globos de colores, contar gatitos o las letras.',
- cuadra:'¡Hola, Olivia! Soy Abu. Elige: cuidar a Caballito, ir de paseo o ponerlo guapo.'
+ cuadra:'¡Hola, Olivia! Soy Abu. Elige: cuidar a Caballito, ir de paseo o ponerlo guapo.',
+ cocina:'¡Hola, Olivia! Soy la Abu. ¿Me ayudas en la cocina? Elige: hacer magdalenas, poner la mesa o fregar los platos.'
 };
 function speakIntro(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';u.rate=.95;u.pitch=1.1;soundtrack.speech(u);speechSynthesis.speak(u)}catch(e){}}
 
@@ -909,7 +911,7 @@ function arm(sx,a,p,far,len=22){
 function head(p,tilt){
  const im=IMG[p.img];
  ctx.save();ctx.translate(0,-54);ctx.rotate(tilt);
- if(im.naturalWidth)ctx.drawImage(im,-31,-57,62,62);
+ if(im&&im.naturalWidth)ctx.drawImage(im,-31,-57,62,62);
  ctx.restore();
 }
 function fabric(c){
@@ -954,6 +956,21 @@ const PEOPLE={
    ctx.strokeStyle='#3f2a19';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(0,-37);ctx.lineTo(0,-23.5);ctx.stroke();
    ctx.strokeStyle='#cfc6b4';ctx.lineWidth=1;for(let y=-35;y<-24;y+=2.6){ctx.beginPath();ctx.moveTo(-1.6,y);ctx.lineTo(1.6,y);ctx.stroke()}
    ctx.beginPath();ctx.roundRect(-1.8,-37.5,3.6,7,1.4);ctx.fillStyle='#d9dde4';ctx.fill();ctx.strokeStyle='#5d6470';ctx.lineWidth=1;ctx.stroke()}},
+ tomasa:{img:'tomasa',s:1.22,skin:'#f2b08e',sleeve:'#f9cfdc',long:1,legs:'#5d6683',shoe:'#7a4a5a', // la Abu (La cocina de la Abu): delantal de flores sobre blusa rosa claro
+  body(){ctx.beginPath();ctx.roundRect(-16,-62,32,40,[11,11,6,6]);fillOut(fabric('#f9cfdc'));
+   for(const d of[-1,1]){ctx.beginPath();ctx.ellipse(d*6.5,-47.5,7,4,d*.35,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#e7a9bd';ctx.lineWidth=1.3;ctx.stroke()} // cuello de la blusa
+   // delantal: peto y falda hasta casi las rodillas
+   ctx.beginPath();ctx.moveTo(-10,-45);ctx.lineTo(10,-45);ctx.lineTo(10,-36);ctx.lineTo(17,-34);ctx.lineTo(19,-12);ctx.quadraticCurveTo(0,-8,-19,-12);ctx.lineTo(-17,-34);ctx.lineTo(-10,-36);ctx.closePath();
+   ctx.fillStyle='#fffdf6';ctx.fill();ctx.strokeStyle=OUT;ctx.lineWidth=2;ctx.lineJoin='round';ctx.stroke();
+   ctx.save();ctx.clip();
+   [[-6,-41,'#ff5c7a'],[5,-40,'#6fa8ff'],[-13,-29,'#ffc531'],[-2,-30,'#ff5c7a'],[10,-27,'#ffc531'],[-9,-19,'#6fa8ff'],[3,-19,'#ff5c7a'],[14,-16,'#6fa8ff'],[-16,-15,'#ff5c7a']].forEach(([x,y,c])=>{
+    ctx.fillStyle=c;for(let k=0;k<5;k++){const a=k*1.2566;ctx.beginPath();ctx.arc(x+Math.cos(a)*2.1,y+Math.sin(a)*2.1,1.6,0,7);ctx.fill()}
+    ctx.fillStyle='#ffe9a8';ctx.beginPath();ctx.arc(x,y,1.2,0,7);ctx.fill();
+    ctx.fillStyle='#57b86a';ctx.beginPath();ctx.ellipse(x+3,y+3,1.8,1,.6,0,7);ctx.fill()});
+   ctx.restore();
+   ctx.fillStyle='#ff8fb1';ctx.fillRect(-17.5,-36,35,3.4); // cinta de la cintura
+   ctx.strokeStyle='#e7a9bd';ctx.lineWidth=1.4;ctx.beginPath();ctx.roundRect(-7,-27,14,8,2);ctx.stroke(); // bolsillo
+   ctx.strokeStyle='#ff8fb1';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-10,-45);ctx.lineTo(-8,-49);ctx.moveTo(10,-45);ctx.lineTo(8,-49);ctx.stroke()}},
  juanfran:{img:'juanfran',s:1.3,skin:'#e3b796',sleeve:'#3d4c63',legs:'#2b4a78',shoe:'#6b4423',
   body(){ctx.beginPath();ctx.roundRect(-16,-62,32,38,[11,11,6,6]);fillOut(fabric('#3d4c63'));ctx.strokeStyle='#22d3ee';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-7,-62);ctx.lineTo(0,-54);ctx.lineTo(7,-62);ctx.stroke();ctx.fillStyle='#cbd5e1';for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(0,-50+i*7,1.5,0,7);ctx.fill()}ctx.strokeStyle='rgba(255,255,255,.3)';ctx.strokeRect(-12,-52,9,8)}}
 };
@@ -1102,10 +1119,19 @@ function person(who,fx,fy,dir,run,o={}){
  // piernas
  leg(-7,air?-.55:-sw*.65,p,1);leg(7,air?.35:sw*.65,p,0);
  p.body(p);
+ if(o.apron)apronKid(o.apron);
  // brazo cercano
  if(p===idol)blade();else arm(13,air?2.05:o.wave?2.12-wave:.25-sw*.85,p,0);
  if(p===idol)lilacHair(tilt,false);else head(p,tilt);
  ctx.restore();
+}
+// delantalito sobre el vestido (La cocina de la Abu), del color dado
+function apronKid(c){
+ ctx.beginPath();ctx.moveTo(-6,-52);ctx.lineTo(6,-52);ctx.lineTo(6,-41);ctx.lineTo(12,-39);ctx.lineTo(15,-23);ctx.quadraticCurveTo(0,-18,-15,-23);ctx.lineTo(-12,-39);ctx.lineTo(-6,-41);ctx.closePath();
+ ctx.fillStyle='#fffdf7';ctx.fill();ctx.strokeStyle=OUT;ctx.lineWidth=2;ctx.lineJoin='round';ctx.stroke();
+ ctx.fillStyle=c;[[-7,-32],[3,-29],[9,-25],[-4,-25],[0,-47],[-9,-26],[6,-34]].forEach(([x,y])=>{ctx.beginPath();ctx.arc(x,y,1.7,0,7);ctx.fill()});
+ ctx.strokeStyle=c;ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(-12,-39.5);ctx.lineTo(12,-39.5);ctx.stroke();
+ ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-6,-52);ctx.lineTo(-8,-58);ctx.moveTo(6,-52);ctx.lineTo(8,-58);ctx.stroke();
 }
 // montada a caballo (La cuadra de Abu): caderas en (fx,fy), la pierna del lado del caballo con el zapato en el estribo y las manos delante con las riendas
 function ride(p){
@@ -2070,7 +2096,8 @@ return ()=>{state='menu';L=null;hideAll();for(let i of ['hud','ctlL','ctlR'])$('
  Object.defineProperty(B,'kid',{get:()=>kid,configurable:true});
  // speak: voz que no depende del bloqueo de locuciones; solo la usa La cuadra de Abu, que se juega entera por voz
  // drawKid: el personaje de los mundos de siempre en cualquier lienzo (pose 'ride' = montada, con reins:[x,y] hasta el bocado)
- B.drawKid=(g,who,x,y,o={})=>{const prev=ctx;ctx=g;try{person(who,x,y,o.dir||1,0,{small:o.scale||1,pose:o.pose,reins:o.reins,plain:true})}finally{ctx=prev}};
+ B.drawFace=(g,who,x,y,size)=>{const p=PEOPLE[who];if(!p)return;const prev=ctx;ctx=g;try{ctx.save();ctx.translate(x,y);const k=size/62;ctx.scale(k,k);ctx.translate(0,80);head(p,0);ctx.restore()}finally{ctx=prev}}; // la cara sola (foto recortada o su dibujo), centrada en x, y
+ B.drawKid=(g,who,x,y,o={})=>{const prev=ctx;ctx=g;try{person(who,x,y,o.dir||1,0,{small:o.scale||1,pose:o.pose,reins:o.reins,apron:o.apron,wave:o.wave,plain:true})}finally{ctx=prev}};
  Object.assign(B,{say,speak:speakIntro,sfx,tone,soundtrack,art,FACES,NAME,hideAll,showLevels,quiet,
   AC:()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume().catch(()=>{})}catch(e){}return AC},
   enter(){state='menu';cup=null;mini=null;L=null;quiet();hideAll();['hud','ctlL','ctlR'].forEach(i=>$('#'+i).classList.add('hide'))},

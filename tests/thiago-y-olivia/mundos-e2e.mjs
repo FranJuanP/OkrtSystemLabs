@@ -253,12 +253,124 @@ export default [
       await page.waitForSelector('#scrLevels:not(.hide)');
     },
   },
+  {
+    kid: 'olivia',
+    async run(page, h) {
+      await openWorld(page, h, 'olivia', 'La cocina de la Abu', '#kitchen');
+      await page.waitForTimeout(400);
+      await shot(page, h, 'cocina-menu');
+      h.ok(await page.evaluate(() => { const im = document.querySelector('img[data-face="tomasa"]'); return !!window.TYO.FACES.tomasa && window.TYO.FACES.tomasa !== window.TYO.FACES.abu && im.naturalWidth === 320 && im.naturalHeight === 320; }), 'cocina: FACES.tomasa cargada (320×320), distinta de FACES.abu');
+      const small = () => page.evaluate(() => [...document.querySelectorAll('#kitchen button')].filter(b => b.getClientRects().length && (b.offsetWidth < 64 || b.offsetHeight < 64)).map(b => b.getAttribute('aria-label') || b.textContent.trim()));
+      let tiny = await small();
+      h.ok(tiny.length === 0, 'cocina: botones de 64 px o más' + (tiny.length ? ': ' + tiny.join(', ') : ''));
+      const st = () => page.evaluate(() => window.TYO.test.cocina.state());
+      const until = (fn, arg, ms = 20000) => page.waitForFunction(fn, arg, { timeout: ms });
+      const ready = kind => until(k => { const s = window.TYO.test.cocina.state(); return s && !s.locked && (!k || s.kind === k); }, kind);
+      const solve = () => page.evaluate(() => window.TYO.test.cocina.solve());
+      const drag = async (box, from, to) => { await page.mouse.move(box.x + from[0], box.y + from[1]); await page.mouse.down(); await page.mouse.move(box.x + to[0], box.y + to[1], { steps: 12 }); await page.mouse.up(); };
+      // 1. magdalenas: harina y un huevo arrastrados con el dedo, remover en círculos, el horno de la Abu y fideos
+      await page.click('#kitchen [data-a="0"]');
+      await ready('harina');
+      const box = await page.locator('#kitchen .stage canvas').boundingBox();
+      let g = (await st()).geo;
+      await drag(box, g.item, g.bowl);
+      await page.waitForTimeout(600);
+      h.ok((await st()).flour === true, 'cocina: la harina arrastrada cae en el bol');
+      await ready('huevos');
+      g = (await st()).geo;
+      await drag(box, g.item, g.bowl);
+      await page.waitForTimeout(600);
+      h.ok((await st()).eggs === 1, 'cocina: el primer huevo arrastrado cae en el bol (la voz cuenta «¡Uno!»)');
+      await shot(page, h, 'cocina-huevos');
+      for (let k = 0; k < 2; k++) { await ready('huevos'); await solve(); await page.waitForTimeout(500); }
+      await ready('remover');
+      g = (await st()).geo;
+      const [bx, by, br] = g.bowl;
+      await page.mouse.move(box.x + bx + br * .6, box.y + by); await page.mouse.down();
+      for (let k = 0; k < 24; k++) await page.mouse.move(box.x + bx + Math.cos(k * .45) * br * .6, box.y + by + Math.sin(k * .45) * br * .6, { steps: 2 });
+      await shot(page, h, 'cocina-remover');
+      await page.mouse.up();
+      const s1 = await st();
+      h.ok(s1.stir > .3, `cocina: remover en círculos llena la barra (${Math.round(s1.stir * 100)} %)`);
+      if (s1.kind === 'remover' && !s1.locked) await solve();
+      await until(() => window.TYO.test.cocina.state()?.oven);
+      await page.waitForTimeout(2600);
+      await shot(page, h, 'cocina-horno'); // la Abu abre el horno; el reloj se vacía
+      const { before: o0 } = await pauseCheck(page, h, '#kitchen', 'cocina', st);
+      h.ok(o0.oven && o0.ovenT > 0, 'cocina: la pausa llega con el horno en marcha');
+      await resumeCheck(page, h, 'cocina');
+      await solve(); // sin esperar al horno entero
+      await ready('decorar');
+      g = (await st()).geo;
+      await page.mouse.click(box.x + g.colors[0][0], box.y + g.colors[0][1]);
+      await page.waitForTimeout(300);
+      h.ok((await st()).decor[0] === 'rojo', 'cocina: tocar el rojo pone fideos rojos en la primera magdalena');
+      await shot(page, h, 'cocina-decorar');
+      for (let k = 0; k < 3; k++) { await ready('decorar'); await solve(); await page.waitForTimeout(200); }
+      await until(() => window.TYO.test.cocina.state()?.reward);
+      await page.waitForSelector('#kitchen .win .stk-card', { timeout: 6000 });
+      h.ok(await page.evaluate(() => !!window.TYO.test.cocina.data().done.magdalenas), 'cocina: magdalenas completadas');
+      h.ok(await page.evaluate(() => document.querySelector('#kitchen .win .stk-card').textContent.includes('La magdalena')), 'cocina: la pegatina sale dentro del panel de victoria');
+      await page.waitForTimeout(600);
+      await shot(page, h, 'cocina-premio');
+      tiny = await small();
+      h.ok(tiny.length === 0, 'cocina: botones del panel de 64 px o más');
+      // 2. la mesa: un plato arrastrado a su silueta (con imán) y los cuatro sentados
+      await page.click('#kitchen .win [data-home]');
+      await page.click('#kitchen [data-a="1"]');
+      await ready();
+      g = (await st()).geo;
+      await drag(box, g.trayItem, [g.slot[0] + 25, g.slot[1] + 15]); // suelto cerca: el imán lo encaja
+      await page.waitForTimeout(400);
+      h.ok((await st()).table === 1, 'cocina: el plato soltado cerca encaja en su silueta');
+      await shot(page, h, 'cocina-mesa');
+      for (let k = 0; k < 15; k++) { await ready(); await solve(); await page.waitForTimeout(120); }
+      await until(() => window.TYO.test.cocina.state()?.seated);
+      await page.waitForTimeout(2200);
+      await shot(page, h, 'cocina-sentados');
+      await until(() => window.TYO.test.cocina.state()?.reward);
+      await page.waitForSelector('#kitchen .win .stk-card', { timeout: 6000 });
+      h.ok(await page.evaluate(() => !!window.TYO.test.cocina.data().done.mesa), 'cocina: mesa puesta con premio');
+      // 3. fregar: frotar con el dedo, el grifo con un toque y el plato a su escurridor
+      await page.click('#kitchen .win [data-home]');
+      await page.click('#kitchen [data-a="2"]');
+      await ready('frotar');
+      g = (await st()).geo;
+      const [px, py, pr] = g.plate;
+      await page.mouse.move(box.x + px - pr * .5, box.y + py); await page.mouse.down();
+      for (let k = 0; k < 10; k++) await page.mouse.move(box.x + px + Math.sin(k) * pr * .6, box.y + py + Math.cos(k * 1.3) * pr * .5, { steps: 2 });
+      await shot(page, h, 'cocina-fregar');
+      await page.mouse.up();
+      h.ok((await st()).scrub > 0, 'cocina: frotar con el dedo quita manchas');
+      if ((await st()).kind === 'frotar') await solve();
+      await ready('aclarar');
+      g = (await st()).geo;
+      await page.mouse.click(box.x + g.tap[0], box.y + g.tap[1]);
+      await page.waitForTimeout(700);
+      await shot(page, h, 'cocina-aclarar');
+      await ready('escurrir');
+      g = (await st()).geo;
+      await drag(box, g.plate, g.rack);
+      await page.waitForTimeout(800);
+      const s3 = await st();
+      h.ok(Object.values(s3.racked).reduce((t, n) => t + n, 0) === 1, 'cocina: el plato llevado a su escurridor se queda');
+      for (let k = 0; k < 12; k++) { await ready(); await solve(); await page.waitForTimeout(120); }
+      await until(() => window.TYO.test.cocina.state()?.reward);
+      await page.waitForSelector('#kitchen .win .stk-card', { timeout: 6000 });
+      h.ok(await page.evaluate(() => !!window.TYO.test.cocina.data().done.fregar), 'cocina: platos fregados con premio');
+      await page.waitForTimeout(600);
+      await shot(page, h, 'cocina-premio-fregar');
+      await page.waitForTimeout(3400); // la segunda pegatina (la Abu y el horno) entra en el panel
+      await exit(page, '#kitchen');
+      await page.waitForSelector('#scrLevels:not(.hide)');
+    },
+  },
   ...['thiago', 'olivia'].map(kid => ({
     kid: null,
     async run(page, h) {
       await h.pickKid(page, kid);
       await page.waitForTimeout(1500); // sorpresa diaria
-      const want = kid === 'thiago' ? ['ajedrez:leccion-r', 'piano:estrellita', 'piano:boton', 'rubik:cruz', 'rubik:libre'] : ['escuela:colores', ...['zanahoria', 'cepillo', 'herradura', 'lazo', 'caballito'].map(k => 'cuadra:' + k)];
+      const want = kid === 'thiago' ? ['ajedrez:leccion-r', 'piano:estrellita', 'piano:boton', 'rubik:cruz', 'rubik:libre'] : ['escuela:colores', ...['zanahoria', 'cepillo', 'herradura', 'lazo', 'caballito'].map(k => 'cuadra:' + k), ...['batidor', 'magdalena', 'plato', 'delantal', 'horno'].map(k => 'cocina:' + k)];
       const have = await page.evaluate(k => Object.keys(window.TYO.test.album.data().kids[k].have), kid);
       for (const id of want) h.ok(have.includes(id), `álbum de ${kid}: pegatina ${id}`);
       h.ok(have.some(id => id.startsWith('sorpresa:')), `álbum de ${kid}: sorpresa del día`);

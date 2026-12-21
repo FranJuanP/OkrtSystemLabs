@@ -86,6 +86,13 @@ export const CATALOG = {
       s('lazo', 'Lazos bonitos', 'ribbon', ['#ff9cc6', '#d1307a'], 'heart'),
       s('caballito', 'Caballito', 'horse', ['#9ff7dc', '#139e78'], 'star'),
     ] },
+    { id: 'cocina', name: 'La cocina de la Abu', stickers: [
+      s('batidor', 'El batidor', 'whisk', ['#d9f4ff', '#2f7bd6'], 'circle'),
+      s('magdalena', 'La magdalena', 'cupcake', ['#ffd0e6', '#d1307a'], 'heart'),
+      s('plato', 'La mesa puesta', 'plate', ['#fff2b3', '#d19a00'], 'cloud'),
+      s('delantal', 'El delantal', 'apron', ['#ffe0ee', '#ff5c9a'], 'shield'),
+      s('horno', 'La Abu y el horno', 'oven', ['#ffe0b3', '#e05a00'], 'star'),
+    ] },
   ],
 };
 

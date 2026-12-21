@@ -16,6 +16,7 @@ const AWARDS = {
     ...[3, 4, 5].flatMap(w => [0, 1, 2].map(s => [String(w), 'nivel' + s])),
     ...['colores', 'contar', 'vocales', 'letras'].map(k => ['escuela', k]),
     ...['zanahoria', 'cepillo', 'herradura', 'lazo', 'caballito'].map(k => ['cuadra', k]),
+    ...['batidor', 'magdalena', 'plato', 'delantal', 'horno'].map(k => ['cocina', k]),
   ],
 };
 
