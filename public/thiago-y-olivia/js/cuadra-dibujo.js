@@ -31,10 +31,38 @@ function bow(g, x, y, s, col) {
   g.restore();
 }
 
+/* Ojo grande y amable (side: de perfil, con las pestañas hacia delante). */
+function eye(g, t, happy, side) {
+  if (happy) { g.beginPath(); g.arc(0, 2, 10, Math.PI * 1.1, Math.PI * 1.9); g.lineWidth = 4; g.strokeStyle = INK; g.stroke(); ell(g, side ? 6 : 0, 14, 7, 4); g.fillStyle = 'rgba(255,140,170,.45)'; g.fill(); return; }
+  if ((t % 4.2) > 4.05) { g.beginPath(); g.moveTo(-9, 0); g.lineTo(9, 0); g.lineWidth = 3.5; g.strokeStyle = INK; g.stroke(); }
+  else { ell(g, 0, 0, 10, 12); fillStroke(g, '#4a3326', INK, 2); ell(g, -3, -4, 4, 4.5); g.fillStyle = '#fff'; g.fill(); ell(g, 4, 4, 1.8, 1.8); g.fill(); }
+  g.beginPath(); g.arc(0, -3, 13, Math.PI * (side ? 1.15 : 1.25), Math.PI * (side ? 1.75 : 1.75)); g.lineWidth = 2.5; g.strokeStyle = INK; g.stroke(); // pestañas
+}
+const FRONT = [112, -100]; // centro de la cabeza de frente
+/* Cabeza de frente, mirando a quien mira (la foto con Abu). */
+function headFront(g, t, o) {
+  g.save(); g.translate(FRONT[0], FRONT[1]);
+  for (const d of [-1, 1]) { g.save(); g.translate(d * 18, -36); g.rotate(d * .35); g.beginPath(); g.moveTo(-9, 10); g.lineTo(0, -17); g.lineTo(9, 10); g.closePath(); fillStroke(g, WHITE); g.beginPath(); g.moveTo(-4, 7); g.lineTo(0, -9); g.lineTo(4, 7); g.fillStyle = MUZZLE; g.fill(); g.restore(); }
+  ell(g, 0, 0, 30, 40); fillStroke(g, WHITE);
+  for (const [x, y, c] of [[-10, -35, PEARL], [3, -38, WHITE], [13, -33, PEARL]]) { ell(g, x, y, 10, 8, .3); fillStroke(g, c, LINE, 2); }
+  ell(g, 0, 26, 25, 18); fillStroke(g, MUZZLE, '#e8a0b0');
+  ell(g, -9, 24, 3.5, 4.5); g.fillStyle = '#c97d90'; g.fill(); ell(g, 9, 24, 3.5, 4.5); g.fill();
+  g.beginPath(); g.arc(0, 30, 9, .25, Math.PI - .25); g.lineWidth = 2.5; g.strokeStyle = '#c97d90'; g.stroke();
+  for (const d of [-1, 1]) { g.save(); g.translate(d * 14, -6); eye(g, t, o.happy, false); g.restore(); }
+  if (o.rider) { // cabezada de frente: muserola, carrilleras y anillas del bocado
+    g.lineWidth = 4; g.strokeStyle = '#7a4a2a';
+    g.beginPath(); g.moveTo(-28, 12); g.quadraticCurveTo(0, 6, 28, 12); g.stroke();
+    for (const d of [-1, 1]) { g.beginPath(); g.moveTo(d * 27, 22); g.lineTo(d * 26, -28); g.stroke(); }
+    ell(g, 27, 22, 5, 5); g.lineWidth = 3; g.strokeStyle = '#8a8f9e'; g.stroke();
+  }
+  g.restore();
+}
+
 /**
  * Caballito. o = { t (s), happy, swish (0..1 cola contenta), chew (0..1),
  * outfit: {lazos, manta, silla} en hex, saddle (silla por defecto), gallop (0..1 patas),
- * rider: (g, {seat, bit}) => pinta a quien monta, en unidades de Caballito (asiento y bocado para las riendas) }
+ * rider: (g, {seat, bit}) => pinta a quien monta, en unidades de Caballito (asiento y bocado para las riendas),
+ * front: cabeza de frente, mirando a quien mira }
  */
 export function drawHorse(g, x, y, k, o = {}) {
   const t = o.t || 0, out = o.outfit || {};
@@ -80,45 +108,50 @@ export function drawHorse(g, x, y, k, o = {}) {
       rrect(g, -7, 8, 14, 8, 3); fillStroke(g, '#c9c3b8', 'rgba(0,0,0,.35)', 2);
     }
   }
-  // cabeza
-  g.save(); g.translate(112, -84); g.rotate(-.55);
-  ell(g, 0, 0, 24, 36); fillStroke(g, WHITE);
-  // hocico rosado (se mueve al masticar)
-  const ch = (o.chew || 0) * Math.abs(Math.sin(t * 16)) * 4;
-  ell(g, 4, 30 + ch * .5, 21, 17 + ch * .3); fillStroke(g, MUZZLE, '#e8a0b0');
-  ell(g, -3, 32, 3, 4); g.fillStyle = '#c97d90'; g.fill(); ell(g, 11, 32, 3, 4); g.fill();
-  g.beginPath(); g.arc(4, 38 + ch, 7, .2, Math.PI - .2); g.lineWidth = 2.5; g.strokeStyle = '#c97d90'; g.stroke();
-  // ojo grande y amable
-  g.restore();
-  g.save(); g.translate(108, -96);
-  if (o.happy) { g.beginPath(); g.arc(0, 2, 10, Math.PI * 1.1, Math.PI * 1.9); g.lineWidth = 4; g.strokeStyle = INK; g.stroke(); ell(g, 6, 14, 7, 4); g.fillStyle = 'rgba(255,140,170,.45)'; g.fill(); }
-  else {
-    const blink = (t % 4.2) > 4.05;
-    if (blink) { g.beginPath(); g.moveTo(-9, 0); g.lineTo(9, 0); g.lineWidth = 3.5; g.strokeStyle = INK; g.stroke(); }
-    else { ell(g, 0, 0, 10, 12); fillStroke(g, '#4a3326', INK, 2); ell(g, -3, -4, 4, 4.5); g.fillStyle = '#fff'; g.fill(); ell(g, 4, 4, 1.8, 1.8); g.fill(); }
-    g.beginPath(); g.arc(0, -3, 13, Math.PI * 1.15, Math.PI * 1.75); g.lineWidth = 2.5; g.strokeStyle = INK; g.stroke(); // pestañas
+  if (!o.front) {
+    // cabeza de perfil
+    g.save(); g.translate(112, -84); g.rotate(-.55);
+    ell(g, 0, 0, 24, 36); fillStroke(g, WHITE);
+    // hocico rosado (se mueve al masticar)
+    const ch = (o.chew || 0) * Math.abs(Math.sin(t * 16)) * 4;
+    ell(g, 4, 30 + ch * .5, 21, 17 + ch * .3); fillStroke(g, MUZZLE, '#e8a0b0');
+    ell(g, -3, 32, 3, 4); g.fillStyle = '#c97d90'; g.fill(); ell(g, 11, 32, 3, 4); g.fill();
+    g.beginPath(); g.arc(4, 38 + ch, 7, .2, Math.PI - .2); g.lineWidth = 2.5; g.strokeStyle = '#c97d90'; g.stroke();
+    g.restore();
+    // ojo grande y amable
+    g.save(); g.translate(108, -96);
+    eye(g, t, o.happy, true);
+    g.restore();
   }
-  g.restore();
   // crin: mechones blancos con gris perla a lo largo del cuello
   const mane = [[98, -118], [88, -102], [80, -86], [72, -70], [62, -54], [52, -40]];
   mane.forEach(([mx, my], i) => {
+    if (o.front && i === 0) return; // de frente, ese mechón es el tupé
     const w = Math.sin(t * 3 + i) * 2;
     ell(g, mx - 4 + w, my, 13, 10, -.8); fillStroke(g, i % 2 ? PEARL : WHITE, LINE, 2);
   });
-  // orejas, por delante de la crin para que se vean
-  g.save(); g.translate(112, -84); g.rotate(-.55);
-  for (const [ex, ey] of [[-10, -36], [8, -40]]) { g.beginPath(); g.moveTo(ex - 8, ey + 12); g.lineTo(ex, ey - 14); g.lineTo(ex + 8, ey + 12); g.closePath(); fillStroke(g, WHITE); g.beginPath(); g.moveTo(ex - 3, ey + 8); g.lineTo(ex, ey - 6); g.lineTo(ex + 3, ey + 8); g.fillStyle = MUZZLE; g.fill(); }
-  g.restore();
-  if (out.lazos) for (const i of [0, 2, 4]) bow(g, mane[i][0] - 2, mane[i][1] - 4, 1, out.lazos);
-  if (o.rider) {
-    // cabezada: muserola y carrillera hasta la anilla del bocado, donde llegan las riendas
+  if (!o.front) {
+    // orejas, por delante de la crin para que se vean
     g.save(); g.translate(112, -84); g.rotate(-.55);
-    g.lineWidth = 4; g.strokeStyle = '#7a4a2a';
-    g.beginPath(); g.moveTo(-20, 18); g.lineTo(24, 16); g.stroke();
-    g.beginPath(); g.moveTo(-15, 30); g.lineTo(-16, -26); g.stroke();
+    for (const [ex, ey] of [[-10, -36], [8, -40]]) { g.beginPath(); g.moveTo(ex - 8, ey + 12); g.lineTo(ex, ey - 14); g.lineTo(ex + 8, ey + 12); g.closePath(); fillStroke(g, WHITE); g.beginPath(); g.moveTo(ex - 3, ey + 8); g.lineTo(ex, ey - 6); g.lineTo(ex + 3, ey + 8); g.fillStyle = MUZZLE; g.fill(); }
     g.restore();
-    o.rider(g, { seat: [-2, -47], bit: [115, -51] });
-    ell(g, 115, -51, 5, 5); g.lineWidth = 3; g.strokeStyle = '#8a8f9e'; g.stroke();
+  }
+  if (out.lazos) for (const i of (o.front ? [1, 3, 4] : [0, 2, 4])) bow(g, mane[i][0] - 2, mane[i][1] - 4, 1, out.lazos);
+  if (o.front) headFront(g, t, o);
+  if (o.rider) {
+    let bit;
+    if (o.front) bit = [FRONT[0] - 27, FRONT[1] + 22]; // anilla del lado de Olivia
+    else {
+      // cabezada: muserola y carrillera hasta la anilla del bocado, donde llegan las riendas
+      g.save(); g.translate(112, -84); g.rotate(-.55);
+      g.lineWidth = 4; g.strokeStyle = '#7a4a2a';
+      g.beginPath(); g.moveTo(-20, 18); g.lineTo(24, 16); g.stroke();
+      g.beginPath(); g.moveTo(-15, 30); g.lineTo(-16, -26); g.stroke();
+      g.restore();
+      bit = [115, -51];
+    }
+    o.rider(g, { seat: [-2, -47], bit });
+    ell(g, bit[0], bit[1], 5, 5); g.lineWidth = 3; g.strokeStyle = '#8a8f9e'; g.stroke();
   }
   g.restore();
 }

@@ -536,10 +536,15 @@ function paintWin(cv, a) {
   const draw = () => {
     if (a.id === 'guapo') { // la foto: marco blanco, la cuadra detrás, Abu junto a Caballito
       g.fillStyle = '#fff'; g.fillRect(0, 0, 480, 240);
-      sky(g, 460, 200, '#9fe0ff', '#e9fbff'); g.save(); g.translate(10, 10); sky(g, 460, 200, '#9fe0ff', '#e9fbff'); D.meadow(g, 460, 200, 150, '#7fd36b'); D.barn(g, 380, 140, 70); g.restore();
+      sky(g, 460, 200, '#9fe0ff', '#e9fbff'); g.save(); g.translate(10, 10); sky(g, 460, 200, '#9fe0ff', '#e9fbff'); D.meadow(g, 460, 200, 150, '#7fd36b'); D.barn(g, 418, 138, 62); g.restore();
       g.lineWidth = 10; g.strokeStyle = '#fff'; g.strokeRect(5, 5, 470, 210);
-      D.drawHorse(g, 230, 128, .62, { t: 1, happy: true, outfit: out });
-      D.drawAbu(g, 80, 100, 52, abu);
+      // los tres mirando al frente: Olivia montada en Caballito y Abu de pie a su lado
+      g.save(); g.beginPath(); g.rect(10, 10, 460, 200); g.clip();
+      D.drawHorse(g, 272, 142, .6, { t: 1, happy: true, front: true, outfit: out, rider });
+      const dk = T().drawKid;
+      if (dk) { g.fillStyle = 'rgba(0,0,0,.15)'; g.beginPath(); g.ellipse(120, 204, 30, 6, 0, 0, 7); g.fill(); dk(g, 'abu', 120, 203, { scale: .9 }); }
+      else D.drawAbu(g, 110, 110, 50, abu);
+      g.restore();
       g.fillStyle = '#fff'; g.fillRect(0, 214, 480, 26);
       L.PARTS.forEach((p, i) => { g.beginPath(); g.arc(200 + i * 40, 227, 9, 0, 7); g.fillStyle = out[p.id] || '#ddd'; g.fill(); });
     } else {
