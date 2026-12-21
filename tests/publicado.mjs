@@ -49,6 +49,24 @@ let fallos = 0;
 const ok = (m) => console.log(`   OK    ${m}`);
 const mal = (m) => { fallos++; console.log(`   FALLO ${m}`); };
 
+/*
+ * `navigator.serviceWorker.ready` no tiene plazo: si la instalación falla
+ * (basta una descarga de la precarga que no llegue), el worker se descarta y
+ * la promesa no se resuelve nunca. La prueba se quedaba entonces colgada en
+ * la segunda visita, sin un FALLO que dijera por qué. Con plazo, y con el
+ * estado del registro para el informe. Contra GitHub Pages la instalación
+ * (614 entradas, 4,4 MB) tardó 103-112 s el 21 dic 2026; el plazo es el doble.
+ */
+const PLAZO_SW_MS = 240000;
+const esperarSw = (page) => page.evaluate(async (plazo) => {
+  if (!('serviceWorker' in navigator)) return { listo: false, soportado: false };
+  const listo = await Promise.race([navigator.serviceWorker.ready.then(() => true),
+    new Promise((fin) => setTimeout(() => fin(false), plazo))]);
+  const reg = await navigator.serviceWorker.getRegistration();
+  return { listo, soportado: true, registrado: !!reg, instalando: reg?.installing?.state ?? null,
+    esperando: reg?.waiting?.state ?? null, activo: reg?.active?.state ?? null };
+}, PLAZO_SW_MS).catch((err) => ({ listo: false, error: err.message.split('\n')[0] }));
+
 /** Recoge lo que importa de una página. */
 function diagnosticos(page) {
   const consola = [];
@@ -271,7 +289,14 @@ const TERCEROS = /earthquake\.usgs\.gov|eonet\.gsfc\.nasa\.gov|api\.reliefweb\.i
       await inicio.goto(`${BASE}/index.html`, { waitUntil: 'load', timeout: 90000 });
       /* Esperar a `ready` y al controlador, no un rato fijo: contra GitHub
          Pages la instalación tarda bastante más que contra localhost. */
-      await inicio.evaluate(() => navigator.serviceWorker.ready).catch(() => {});
+      const t0Sw = Date.now();
+      const estadoSw = await esperarSw(inicio);
+      if (!estadoSw.listo) {
+        mal(`${nombreMotor} ${v.nombre}: el service worker no llega a activarse en ${PLAZO_SW_MS / 1000} s · ${JSON.stringify(estadoSw)}`);
+        await ctxSw.close();
+        continue;
+      }
+      console.log(`         ${nombreMotor} ${v.nombre}: service worker activo en ${Math.round((Date.now() - t0Sw) / 1000)} s`);
       await inicio.waitForTimeout(1500);
       await inicio.reload({ waitUntil: 'load', timeout: 90000 });
       await inicio.waitForFunction(() => !!navigator.serviceWorker.controller, null,
@@ -407,8 +432,10 @@ const TERCEROS = /earthquake\.usgs\.gov|eonet\.gsfc\.nasa\.gov|api\.reliefweb\.i
   await primera.goto(`${BASE}/index.html`, { waitUntil: 'load', timeout: 60000 });
 
   // El service worker tiene que quedar activo y con su precache lleno.
-  const sw = await primera.evaluate(async () => {
-    if (!('serviceWorker' in navigator)) return { soportado: false };
+  const t0Sw = Date.now();
+  const estadoSw = await esperarSw(primera);
+  console.log(`         service worker: ${estadoSw.listo ? `activo en ${Math.round((Date.now() - t0Sw) / 1000)} s` : 'sin activar'}`);
+  const sw = !estadoSw.listo ? { ...estadoSw, plazo: `${PLAZO_SW_MS / 1000} s` } : await primera.evaluate(async () => {
     const reg = await navigator.serviceWorker.ready;
     // Esperar a que acabe de precachear.
     for (let i = 0; i < 40; i++) {

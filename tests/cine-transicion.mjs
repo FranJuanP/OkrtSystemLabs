@@ -38,22 +38,56 @@ async function abrir(b, opciones = {}) {
   // con la descarga de los datos de fixture).
   await p.waitForFunction(() => window.__AETHER_CINE__ && window.__AETHER_GLOBE_DIAG__ && window.__AETHER_GLOBE_DIAG__.cine.reserva.length > 0, null, { timeout: 60000 });
   await p.evaluate(() => window.__AETHER_GLOBE_DIAG__.fijarSol(1.25));
+  await marcarZ(p);
   return { ctx, p };
 }
 
-/** Luminancia media del fotograma y del disco del planeta (92 % de su radio en pantalla). */
+/*
+ * La distancia de la cámara, dentro de la propia captura. Leerla con un
+ * evaluate antes de la captura no sirve en pleno vuelo: entre la lectura y
+ * el fotograma que se captura la cámara se mueve (medido en local: hasta
+ * 33 px de radio, y 52 px con capturas lentas como las de CI), el círculo
+ * medido deja de ser el del disco y la luminancia baja sin que
+ * nada se oscurezca (solo el centro, el océano de las antípodas; o un
+ * anillo de espacio negro). Así que un requestAnimationFrame de la prueba,
+ * registrado con el bucle del globo ya en marcha (corre detrás de él en
+ * cada fotograma, con la cámara de lo que se acaba de pintar), escribe z en
+ * un cuadrado de 4×4 px de la esquina: z·1024 en rojo y verde. Cuelga de
+ * <html>: en CINE, globe.css deja a opacidad 0 los demás hijos de <body>.
+ */
+const MARCA = 4;
+const marcarZ = (p) => p.evaluate((lado) => {
+  const m = document.createElement('div');
+  m.style.cssText = `position:fixed;left:0;top:0;width:${lado}px;height:${lado}px;z-index:2147483647;pointer-events:none`;
+  document.documentElement.appendChild(m);
+  const pintar = () => {
+    const c = window.__AETHER_CINE__.plano;
+    const v = c ? Math.round(c.z * 1024) : 0;
+    m.style.background = `rgb(${v >> 8},${v & 255},0)`;
+    requestAnimationFrame(pintar);
+  };
+  requestAnimationFrame(pintar);
+}, MARCA);
+
+/**
+ * Luminancia media del fotograma y del disco del planeta (92 % de su radio
+ * en pantalla, con la z del propio fotograma; ver marcarZ).
+ */
 async function luz(p) {
   const c = await p.evaluate(() => window.__AETHER_CINE__.plano);
   const { data, info: im } = await sharp(await p.screenshot({ type: 'png' })).raw().toBuffer({ resolveWithObject: true });
-  const W = im.width, H = im.height, r = 0.92 * (H / 2) * Math.tan(Math.asin(1 / c.z)) / Math.tan(c.fov * Math.PI / 360);
+  const marca = (data[1 * im.width * im.channels + 1 * im.channels] * 256 + data[1 * im.width * im.channels + 1 * im.channels + 1]) / 1024;
+  const z = marca > 1 ? marca : c.z;
+  const W = im.width, H = im.height, r = 0.92 * (H / 2) * Math.tan(Math.asin(1 / z)) / Math.tan(c.fov * Math.PI / 360);
   let s = 0, sd = 0, nd = 0;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (x < MARCA && y < MARCA) continue;
     const i = (y * W + x) * im.channels;
     const l = 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
     s += l;
     if (Math.hypot(x - W / 2, y - H / 2) < r) { sd += l; nd++; }
   }
-  return { cuadro: s / (W * H), disco: sd / Math.max(1, nd), volando: c.volando, titulo: await p.evaluate(() => [...document.querySelectorAll('#cine-rotulo .cr-capa:not(.sale) .cr-titulo')].map((e) => e.textContent).join('|')) };
+  return { z, zAntes: c.z, cuadro: s / (W * H - MARCA * MARCA), disco: sd / Math.max(1, nd), volando: c.volando, titulo: await p.evaluate(() => [...document.querySelectorAll('#cine-rotulo .cr-capa:not(.sale) .cr-titulo')].map((e) => e.textContent).join('|')) };
 }
 
 const ir = (p, lat, lng, titulo) => p.evaluate(([lat, lng, titulo]) => window.__AETHER_CINE__.siguiente({ lat, lng, titulo, id: 'diag:' + titulo }), [lat, lng, titulo]);
@@ -62,6 +96,10 @@ const asentado = (p) => p.waitForFunction(() => window.__AETHER_CINE__.plano && 
 async function vuelo(p, lat, lng, titulo) {
   const antes = await luz(p);
   await ir(p, lat, lng, titulo);
+  /* Con un plano anterior, CINE pliega primero (PLIEGUE_MS) y despega
+     después: hasta entonces `plano` es el anterior, ya asentado. El vuelo
+     solo ha llegado cuando el asentado es el plano nuevo. */
+  const id = 'diag:' + titulo;
   const serie = [];
   const t0 = Date.now();
   let capas = 0;
@@ -69,7 +107,7 @@ async function vuelo(p, lat, lng, titulo) {
     serie.push(await luz(p));
     capas = Math.max(capas, await p.evaluate(() => document.querySelectorAll('#cine-rotulo .cr-capa').length));
     const e = await p.evaluate(() => window.__AETHER_CINE__.plano);
-    if (e.asentado || Date.now() - t0 > 20000) break;
+    if ((e.id === id && e.asentado) || Date.now() - t0 > 20000) break;
   }
   await p.waitForTimeout(400);
   const despues = await luz(p);
