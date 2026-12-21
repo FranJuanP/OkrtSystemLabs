@@ -937,8 +937,23 @@ const PEOPLE={
    ctx.save();ctx.translate(0,-48);ctx.scale(.55,.55);ctx.beginPath();ctx.moveTo(0,8);ctx.bezierCurveTo(-14,-2,-10,-14,0,-6);ctx.bezierCurveTo(10,-14,14,-2,0,8);ctx.fillStyle='#fff';ctx.fill();ctx.restore()}},
  rosa:{img:'rosa',s:1.25,skin:'#f1ccb0',sleeve:'#1f1f26',long:1,legs:'#2a2a33',shoe:'#1f1f26',
   body(){ctx.beginPath();ctx.roundRect(-15,-62,30,38,[11,11,6,6]);fillOut(fabric('#1f1f26'));ctx.beginPath();ctx.moveTo(-6,-62);ctx.lineTo(0,-46);ctx.lineTo(6,-62);ctx.closePath();ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#4b4b58';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-9,-61);ctx.lineTo(-2,-40);ctx.moveTo(9,-61);ctx.lineTo(2,-40);ctx.stroke();ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.arc(-9,-36,2,0,7);ctx.fill()}},
- abu:{img:'abu',s:1.3,skin:'#e6a982',sleeve:'#8a6a4f',long:1,legs:'#5b6472',shoe:'#3b2a20', // Abu (La cuadra de Abu): rebeca de punto sobre camisa
-  body(){ctx.beginPath();ctx.roundRect(-16,-62,32,38,[11,11,6,6]);fillOut(fabric('#8a6a4f'));ctx.beginPath();ctx.moveTo(-7,-62);ctx.lineTo(0,-46);ctx.lineTo(7,-62);ctx.closePath();ctx.fillStyle='#f4efe6';ctx.fill();ctx.strokeStyle='#a9c1d9';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-6,-61);ctx.lineTo(-2,-56);ctx.moveTo(6,-61);ctx.lineTo(2,-56);ctx.stroke();ctx.strokeStyle='#6b513c';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-46);ctx.lineTo(0,-25);ctx.stroke();ctx.fillStyle='#e8d9b5';for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(2.8,-42+i*7,1.7,0,7);ctx.fill()}ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=1.5;ctx.strokeRect(-13,-40,8,7)}},
+ abu:{img:'abu',s:1.3,skin:'#e6a982',sleeve:'#7b5534',long:1,legs:'#71767e',shoe:'#3b2a20', // Abu (La cuadra de Abu), como en su foto: chaqueta acolchada marrón sobre polo verde oscuro, pantalón gris
+  body(){ctx.beginPath();ctx.roundRect(-17,-62,34,39,[11,11,6,6]);fillOut(fabric('#7b5534'));
+   // polo verde oscuro en el escote de la chaqueta, con su cuello
+   ctx.beginPath();ctx.moveTo(-11,-62);ctx.lineTo(0,-37);ctx.lineTo(11,-62);ctx.closePath();ctx.fillStyle='#2b5139';ctx.fill();
+   ctx.lineWidth=1.5;ctx.strokeStyle='#183323';ctx.lineJoin='round';
+   for(const d of[-1,1]){ctx.beginPath();ctx.moveTo(d*.5,-50);ctx.lineTo(d*11,-51);ctx.lineTo(d*4,-42);ctx.closePath();ctx.fillStyle='#386a4a';ctx.fill();ctx.stroke()}
+   ctx.beginPath();ctx.moveTo(0,-45);ctx.lineTo(0,-38);ctx.stroke();ctx.beginPath();ctx.arc(1.8,-41,1.1,0,7);ctx.fillStyle='#e9eee9';ctx.fill();
+   // acolchado: costuras pespunteadas en horizontal, con brillo debajo
+   for(const y of[-52,-44,-36,-29])for(const d of[-1,1]){const x0=Math.max(2.5,11*(-37-y)/25+2.5);
+    ctx.setLineDash([2.5,2]);ctx.lineWidth=1.4;ctx.strokeStyle='rgba(58,34,16,.75)';ctx.beginPath();ctx.moveTo(d*x0,y);ctx.quadraticCurveTo(d*(x0+15.5)/2,y+1.6,d*15.5,y);ctx.stroke();
+    ctx.setLineDash([]);ctx.lineWidth=1;ctx.strokeStyle='rgba(255,236,210,.22)';ctx.beginPath();ctx.moveTo(d*x0,y+2.2);ctx.quadraticCurveTo(d*(x0+15)/2,y+3.8,d*15,y+2.2);ctx.stroke()}
+   // borde de la chaqueta a lo largo del escote
+   ctx.strokeStyle='#4f331d';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(-11,-62);ctx.lineTo(0,-37);ctx.lineTo(11,-62);ctx.stroke();
+   // cremallera: cinta, dientes y tirador
+   ctx.strokeStyle='#3f2a19';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(0,-37);ctx.lineTo(0,-23.5);ctx.stroke();
+   ctx.strokeStyle='#cfc6b4';ctx.lineWidth=1;for(let y=-35;y<-24;y+=2.6){ctx.beginPath();ctx.moveTo(-1.6,y);ctx.lineTo(1.6,y);ctx.stroke()}
+   ctx.beginPath();ctx.roundRect(-1.8,-37.5,3.6,7,1.4);ctx.fillStyle='#d9dde4';ctx.fill();ctx.strokeStyle='#5d6470';ctx.lineWidth=1;ctx.stroke()}},
  juanfran:{img:'juanfran',s:1.3,skin:'#e3b796',sleeve:'#3d4c63',legs:'#2b4a78',shoe:'#6b4423',
   body(){ctx.beginPath();ctx.roundRect(-16,-62,32,38,[11,11,6,6]);fillOut(fabric('#3d4c63'));ctx.strokeStyle='#22d3ee';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-7,-62);ctx.lineTo(0,-54);ctx.lineTo(7,-62);ctx.stroke();ctx.fillStyle='#cbd5e1';for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(0,-50+i*7,1.5,0,7);ctx.fill()}ctx.strokeStyle='rgba(255,255,255,.3)';ctx.strokeRect(-12,-52,9,8)}}
 };
